@@ -11,5 +11,24 @@
 	"assets": {
 		"directory": "./dist/client",
 		"not_found_handling": "single-page-application"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "KV",
+			"id": "REPLACE_WITH_KV_NAMESPACE_ID"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "shelter-media"
+		}
+	],
+	"vars": {
+		"SHELTER_NAME": "Nome del Rifugio",
+		"SHELTER_ADDRESS": "Indirizzo del Rifugio",
+		"SHELTER_CITY": "Bari",
+		"WHATSAPP_NUMBER": "39XXXXXXXXXX",
+		"WHATSAPP_DEFAULT_MESSAGE": "Ciao! Sono interessato/a ad adottare un cane dal vostro rifugio."
 	}
 }

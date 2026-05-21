@@ -1,0 +1,268 @@
+import type { Dog } from "./kv";
+
+/**
+ * Shelter display configuration returned by `GET /api/config`.
+ * Mirrors `SiteConfig` from `config/site.config.ts` — redefined here so the
+ * React app does not import from the worker-side config module.
+ */
+export interface SiteConfig {
+  shelterName: string;
+  shelterAddress: string;
+  shelterCity: string;
+  /** International format without leading `+` (e.g. `"393331234567"`). */
+  whatsappNumber: string;
+  /** Pre-filled message used in WhatsApp deep-links. */
+  whatsappDefaultMessage: string;
+}
+
+/**
+ * Response shape returned by `GET /api/admin/stats`.
+ */
+export interface StatsResponse {
+  /** Daily page-view counts keyed by date (`YYYY-MM-DD`) then page name. */
+  views: Record<string, Record<string, number>>;
+  /** Total contact-link clicks keyed by dog UUID. */
+  contacts: Record<string, number>;
+}
+
+// ---------------------------------------------------------------------------
+// Internal helpers
+// ---------------------------------------------------------------------------
+
+async function fetchJSON<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} — ${url}`);
+  return res.json() as Promise<T>;
+}
+
+// ---------------------------------------------------------------------------
+// Public API
+// ---------------------------------------------------------------------------
+
+/**
+ * Fetches the shelter's display configuration from the worker.
+ *
+ * @returns Resolved `SiteConfig` with shelter name, address, city, and
+ *   WhatsApp contact details.
+ * @endpoint `GET /api/config`
+ */
+export async function getSiteConfig(): Promise<SiteConfig> {
+  return fetchJSON<SiteConfig>("/api/config");
+}
+
+/**
+ * Returns every dog profile available for adoption.
+ *
+ * @returns Array of `Dog` objects in insertion order, or `[]` if none exist.
+ * @endpoint `GET /api/dogs`
+ */
+export async function getAllDogs(): Promise<Dog[]> {
+  return fetchJSON<Dog[]>("/api/dogs");
+}
+
+/**
+ * Returns a single dog profile by its UUID.
+ *
+ * @param id - The dog's UUID.
+ * @returns The matching `Dog`, or `null` if the worker returned 404.
+ * @endpoint `GET /api/dogs/:id`
+ */
+export async function getDogById(id: string): Promise<Dog | null> {
+  const res = await fetch(`/api/dogs/${id}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/dogs/${id}`);
+  return res.json() as Promise<Dog>;
+}
+
+/**
+ * Records a WhatsApp contact-link click for a dog.
+ * Call this when the visitor taps the WhatsApp CTA for a specific dog.
+ *
+ * @param dogId - UUID of the dog whose contact counter should be incremented.
+ * @endpoint `POST /api/dogs/:id/contact`
+ */
+export async function recordContact(dogId: string): Promise<void> {
+  const res = await fetch(`/api/dogs/${dogId}/contact`, { method: "POST" });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/dogs/${dogId}/contact`);
+}
+
+/** Payload for creating a new dog via `POST /api/dogs`. */
+export interface CreateDogPayload {
+  name: string;
+  breed: string;
+  ageYears: number;
+  ageMonths: number;
+  sex: "M" | "F";
+  size: "piccolo" | "medio" | "grande";
+  description: string;
+  isVaccinated: boolean;
+  isSterilized: boolean;
+  isMicrochipped: boolean;
+  personalityTags: string[];
+  arrivalDate: string;
+  mediaKeys: string[];
+}
+
+/**
+ * Uploads a single media file to R2 via the worker.
+ * @returns The R2 object key assigned to the uploaded file.
+ * @endpoint `POST /api/imagesVideo/upload`
+ */
+export async function uploadMedia(file: File): Promise<{ key: string }> {
+  const fd = new FormData();
+  fd.append("file", file);
+  return fetchJSON<{ key: string }>("/api/imagesVideo/upload", { method: "POST", body: fd });
+}
+
+/**
+ * Creates a new dog profile in KV with the given payload.
+ * Media must be uploaded first via `uploadMedia()`; pass their keys in `mediaKeys`.
+ * @returns The newly created `Dog` as persisted.
+ * @endpoint `POST /api/dogs`
+ */
+export async function createDog(payload: CreateDogPayload): Promise<Dog> {
+  return fetchJSON<Dog>("/api/dogs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+/**
+ * Updates the adoption status of a dog.
+ *
+ * @param id - UUID of the dog to update.
+ * @param status - The new adoption status.
+ * @returns The updated `Dog` as persisted.
+ * @endpoint `PATCH /api/dogs/:id`
+ */
+export async function updateDogStatus(id: string, status: Dog["status"]): Promise<Dog> {
+  return fetchJSON<Dog>(`/api/dogs/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status }),
+  });
+}
+
+/**
+ * Deletes a dog profile and all associated R2 media.
+ *
+ * @param id - UUID of the dog to delete.
+ * @endpoint `DELETE /api/dogs/:id`
+ */
+export async function removeDog(id: string): Promise<void> {
+  const res = await fetch(`/api/dogs/${id}`, { method: "DELETE" });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/dogs/${id}`);
+}
+
+// ---------------------------------------------------------------------------
+// Admin API
+// ---------------------------------------------------------------------------
+
+/**
+ * Returns all dog profiles (admin view — may include non-public entries).
+ *
+ * @returns Array of all `Dog` objects.
+ * @endpoint `GET /api/admin/dogs`
+ */
+export async function adminGetAllDogs(): Promise<Dog[]> {
+  return fetchJSON<Dog[]>("/api/admin/dogs");
+}
+
+/**
+ * Creates a new dog profile, including optional media uploads.
+ *
+ * @param data - `FormData` containing the dog's fields and any attached media
+ *   files. The worker is responsible for uploading files to R2 and generating
+ *   the resulting `primaryMediaKey` / `mediaKeys`.
+ * @returns The newly created `Dog` as persisted in KV.
+ * @endpoint `POST /api/admin/dogs`
+ */
+export async function adminSaveDog(data: FormData): Promise<Dog> {
+  return fetchJSON<Dog>("/api/admin/dogs", { method: "POST", body: data });
+}
+
+/**
+ * Updates an existing dog profile.
+ *
+ * @param id - UUID of the dog to update.
+ * @param data - `FormData` containing the updated fields and any new media
+ *   files. Fields omitted from the form are left unchanged by the worker.
+ * @returns The updated `Dog` as persisted in KV.
+ * @endpoint `PUT /api/admin/dogs/:id`
+ */
+export async function adminUpdateDog(id: string, data: FormData): Promise<Dog> {
+  return fetchJSON<Dog>(`/api/admin/dogs/${id}`, { method: "PUT", body: data });
+}
+
+/**
+ * Deletes a dog profile and its associated media from R2.
+ *
+ * @param id - UUID of the dog to delete.
+ * @endpoint `DELETE /api/admin/dogs/:id`
+ */
+export async function adminDeleteDog(id: string): Promise<void> {
+  const res = await fetch(`/api/admin/dogs/${id}`, { method: "DELETE" });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/admin/dogs/${id}`);
+}
+
+/**
+ * Returns the current public shelter stats: available and adopted dog counts.
+ *
+ * @returns `PublicStatsResponse` with `disponibili` and `adottati` counts.
+ * @endpoint `GET /api/stats`
+ */
+export interface PublicStatsResponse {
+  /** Number of dogs currently with status "disponibile". */
+  disponibili: number;
+  /** Number of dogs currently with status "adottato". */
+  adottati: number;
+}
+
+export async function getPublicStats(): Promise<PublicStatsResponse> {
+  return fetchJSON<PublicStatsResponse>("/api/stats");
+}
+
+/**
+ * Records a page view for the given page identifier.
+ * Call this on mount for every public page.
+ *
+ * @param page - Free-form page identifier (e.g. `"/"`, `"dog:abc123"`).
+ * @endpoint `POST /api/stats/pageview`
+ */
+export async function recordPageView(page: string): Promise<void> {
+  const res = await fetch("/api/stats/pageview", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ page }),
+  });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/stats/pageview`);
+}
+
+/**
+ * Tracks a general (non-dog-specific) WhatsApp contact event.
+ *
+ * @endpoint `POST /api/stats/contact`
+ */
+export async function trackGeneralContact(): Promise<void> {
+  const res = await fetch("/api/stats/contact", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ dog_id: "general" }),
+  });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/stats/contact`);
+}
+
+/**
+ * Returns aggregated view and contact stats for the given date range.
+ *
+ * @param from - Start date, inclusive, in `YYYY-MM-DD` format.
+ * @param to   - End date, inclusive, in `YYYY-MM-DD` format.
+ * @returns `StatsResponse` containing daily view counts and per-dog contact
+ *   click totals.
+ * @endpoint `GET /api/admin/stats?from=YYYY-MM-DD&to=YYYY-MM-DD`
+ */
+export async function adminGetStats(from: string, to: string): Promise<StatsResponse> {
+  const params = new URLSearchParams({ from, to });
+  return fetchJSON<StatsResponse>(`/api/admin/stats?${params}`);
+}
