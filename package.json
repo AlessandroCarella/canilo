@@ -29,6 +29,8 @@
 		"eslint-plugin-react-hooks": "7.0.1",
 		"eslint-plugin-react-refresh": "0.4.24",
 		"globals": "16.5.0",
+		"ts-morph": "^28.0.0",
+		"tsx": "^4.22.3",
 		"typescript": "5.8.3",
 		"typescript-eslint": "8.48.0",
 		"vite": "^6.0.0",
@@ -41,6 +43,9 @@
 		"check": "tsc && vite build && wrangler deploy --dry-run",
 		"deploy": "wrangler deploy",
 		"dev": "vite",
+		"docs": "npm run docs:generate && npm run docs:check",
+		"docs:check": "npx tsx scripts/check-docstrings.ts",
+		"docs:generate": "npx tsx scripts/generate-readme.ts",
 		"lint": "eslint .",
 		"preview": "npm run build && vite preview"
 	},

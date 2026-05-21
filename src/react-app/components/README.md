@@ -96,3 +96,13 @@ Reusable modal for generating an Instagram post for a shelter dog.
 Fetches `GET /api/config` on mount for shelter name/city used in the caption footer.
 
 **Used in:** `AdminManageDogsPage` (per-dog action button), `AdminAddDogPage` (post-submit shortcut card)
+
+<!-- auto-generated: do not edit below this line -->
+
+## Exports
+
+### `InstagramGenerator.tsx`
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `InstagramGenerator` | function | Reusable modal for generating, previewing, and copying an Instagram post for |

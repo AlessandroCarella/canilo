@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
+/** Top navigation bar rendered on every public page. Manages a hamburger mobile menu via internal state. */
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 

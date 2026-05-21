@@ -219,6 +219,7 @@ export interface PublicStatsResponse {
   adottati: number;
 }
 
+/** Fetches public adoption statistics (disponibili/adottati counts) from the API. */
 export async function getPublicStats(): Promise<PublicStatsResponse> {
   return fetchJSON<PublicStatsResponse>("/api/stats");
 }

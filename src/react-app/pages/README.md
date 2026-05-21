@@ -137,3 +137,43 @@ Table or card list of all dog profiles with inline edit and delete actions. Uses
 **Route:** `/admin/statistiche`
 
 Date-range picker and charts for page-view and WhatsApp contact analytics. Fetches from `GET /api/admin/stats?from=&to=`. Stub — not yet implemented.
+
+<!-- auto-generated: do not edit below this line -->
+
+## Exports
+
+### `ContactPage.tsx`
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `default` | function | Public contact page for the shelter (`/contatti`). |
+
+### `CookiePolicyPage.tsx`
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `default` | function | _no docstring_ |
+
+### `DogDetailPage.tsx`
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `default` | function | Full profile page for a single shelter dog. |
+
+### `DogsListPage.tsx`
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `default` | function | Public listing page for all shelter dogs available for adoption. |
+
+### `LandingPage.tsx`
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `default` | function | Public homepage for the dog shelter. |
+
+### `PrivacyPolicyPage.tsx`
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `default` | function | _no docstring_ |

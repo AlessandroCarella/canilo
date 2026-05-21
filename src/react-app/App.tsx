@@ -13,6 +13,7 @@ import AdminManageDogsPage from "./pages/admin/AdminManageDogsPage";
 import AdminStatsPage from "./pages/admin/AdminStatsPage";
 import AdminEditDogPage from "./pages/admin/AdminEditDogPage";
 
+/** Root application component. Defines the full react-router-dom v7 route tree for public and admin pages. */
 export default function App() {
   return (
     <BrowserRouter>

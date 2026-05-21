@@ -212,3 +212,56 @@ All functions throw `Error` if the response status is not ok. `getDogById` retur
 | `SEX_LABELS` | `Record<Dog["sex"], string>` | `M` → `"Maschio"`, `F` → `"Femmina"` |
 | `STATUS_LABELS` | `Record<Dog["status"], string>` | `disponibile` → `"Disponibile"`, `riservato` → `"Riservato"`, `adottato` → `"Adottato"` |
 | `PERSONALITY_TAGS` | `string[]` | 14 predefined Italian trait tags shown in dog profile forms |
+
+<!-- auto-generated: do not edit below this line -->
+
+## Exports
+
+### `api.ts`
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `getSiteConfig` | function | Fetches the shelter's display configuration from the worker. |
+| `getAllDogs` | function | Returns every dog profile available for adoption. |
+| `getDogById` | function | Returns a single dog profile by its UUID. |
+| `recordContact` | function | Records a WhatsApp contact-link click for a dog. |
+| `uploadMedia` | function | Uploads a single media file to R2 via the worker. |
+| `createDog` | function | Creates a new dog profile in KV with the given payload. |
+| `updateDogStatus` | function | Updates the adoption status of a dog. |
+| `removeDog` | function | Deletes a dog profile and all associated R2 media. |
+| `adminGetAllDogs` | function | Returns all dog profiles (admin view — may include non-public entries). |
+| `adminSaveDog` | function | Creates a new dog profile, including optional media uploads. |
+| `adminUpdateDog` | function | Updates an existing dog profile. |
+| `adminDeleteDog` | function | Deletes a dog profile and its associated media from R2. |
+| `getPublicStats` | function | _no docstring_ |
+| `recordPageView` | function | Records a page view for the given page identifier. |
+| `trackGeneralContact` | function | Tracks a general (non-dog-specific) WhatsApp contact event. |
+| `adminGetStats` | function | Returns aggregated view and contact stats for the given date range. |
+| `SiteConfig` | interface | Shelter display configuration returned by `GET /api/config`. |
+| `StatsResponse` | interface | Response shape returned by `GET /api/admin/stats`. |
+| `CreateDogPayload` | interface | Payload for creating a new dog via `POST /api/dogs`. |
+| `PublicStatsResponse` | interface | Returns the current public shelter stats: available and adopted dog counts. |
+
+### `constants.ts`
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `SIZE_LABELS` | constant | Italian display labels for dog size values. |
+| `SEX_LABELS` | constant | Italian display labels for dog sex values. |
+| `STATUS_LABELS` | constant | Italian display labels for adoption status values. |
+| `PERSONALITY_TAGS` | constant | Predefined personality trait tags shown in the dog profile form and detail |
+
+### `kv.ts`
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `getAllDogs` | function | Returns all dog profiles stored in KV, in insertion order. |
+| `getDogById` | function | Returns a single dog by its UUID, or `null` if not found. |
+| `saveDog` | function | Persists a dog to KV, writing both the individual entry and the aggregated |
+| `deleteDog` | function | Removes a dog from KV, deleting its individual entry and removing it from |
+| `incrementPageView` | function | Increments the page-view counter for a given page on a given date. |
+| `incrementContact` | function | Increments the WhatsApp/contact-click counter for a given dog. |
+| `getViewsForDateRange` | function | Returns daily page-view counts for every date in the inclusive range |
+| `getContactCount` | function | Returns the total number of contact-link clicks recorded for a dog. |
+| `KV_KEYS` | constant | All KV key patterns used by the shelter application. |
+| `Dog` | interface | A dog profile stored in the shelter's KV namespace. |

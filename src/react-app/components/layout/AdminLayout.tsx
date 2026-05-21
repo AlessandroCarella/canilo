@@ -10,6 +10,7 @@ const navLinkStyle = ({ isActive }: { isActive: boolean }): React.CSSProperties 
   fontWeight: isActive ? 600 : 400,
 });
 
+/** Admin-page shell: fixed 220px sidebar with NavLinks + flex-grow Outlet for content. */
 export default function AdminLayout() {
   return (
     <div style={{ display: "flex", minHeight: "100vh" }}>

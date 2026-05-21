@@ -108,3 +108,37 @@ Admin statistics dashboard. Fetches `GET /api/dogs` and `GET /api/admin/stats` (
 **Custom hook:** `useStats()` encapsulates the parallel fetch and returns `{ dogs, stats, loading, error }`.
 
 **Data used:** `GET /api/dogs`, `GET /api/admin/stats?from=YYYY-MM-DD&to=YYYY-MM-DD`
+
+<!-- auto-generated: do not edit below this line -->
+
+## Exports
+
+### `AdminAddDogPage.tsx`
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `default` | function | Admin form for adding a new shelter dog. |
+
+### `AdminDashboard.tsx`
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `default` | function | _no docstring_ |
+
+### `AdminEditDogPage.tsx`
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `default` | function | Stub for the dog edit page — full pre-populated form planned for a future task. |
+
+### `AdminManageDogsPage.tsx`
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `default` | function | Admin page listing all dog profiles with status management, inline delete |
+
+### `AdminStatsPage.tsx`
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `default` | function | Admin statistics dashboard (`/admin/statistiche`). |

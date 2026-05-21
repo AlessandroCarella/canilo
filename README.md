@@ -1,90 +1,121 @@
-# React + Vite + Hono + Cloudflare Workers
+# Canilo
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/templates/tree/main/vite-react-template)
+Dog shelter adoption website. Italian-language platform for shelter staff and public visitors — staff can manage dog profiles, upload photos, track adoption status, and generate Instagram posts; visitors can browse available dogs and contact the shelter.
 
-This template provides a minimal setup for building a React application with TypeScript and Vite, designed to run on Cloudflare Workers. It features hot module replacement, ESLint integration, and the flexibility of Workers deployments.
+Runs entirely on Cloudflare's free tier: Workers (backend), KV (data), R2 (media).
 
-![React + TypeScript + Vite + Cloudflare Workers](https://imagedelivery.net/wSMYJvS3Xw-n339CbDyDIA/fc7b4b62-442b-4769-641b-ad4422d74300/public)
+---
 
-<!-- dash-content-start -->
+## Tech Stack
 
-🚀 Supercharge your web development with this powerful stack:
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 19 + Vite 6 + TypeScript |
+| Routing | react-router-dom v7 |
+| Backend | Hono v4 on Cloudflare Workers |
+| Data store | Cloudflare KV (dog profiles, view/contact counters) |
+| Media store | Cloudflare R2 (photos, videos) |
+| Charts | recharts |
+| Deployment | Wrangler v4 |
 
-- [**React**](https://react.dev/) - A modern UI library for building interactive interfaces
-- [**Vite**](https://vite.dev/) - Lightning-fast build tooling and development server
-- [**Hono**](https://hono.dev/) - Ultralight, modern backend framework
-- [**Cloudflare Workers**](https://developers.cloudflare.com/workers/) - Edge computing platform for global deployment
+---
 
-### ✨ Key Features
+## Cloudflare Setup
 
-- 🔥 Hot Module Replacement (HMR) for rapid development
-- 📦 TypeScript support out of the box
-- 🛠️ ESLint configuration included
-- ⚡ Zero-config deployment to Cloudflare's global network
-- 🎯 API routes with Hono's elegant routing
-- 🔄 Full-stack development setup
-- 🔎 Built-in Observability to monitor your Worker
-
-Get started in minutes with local development or deploy directly via the Cloudflare dashboard. Perfect for building modern, performant web applications at the edge.
-
-<!-- dash-content-end -->
-
-## Getting Started
-
-To start a new project with this template, run:
+**1. Create a KV namespace:**
 
 ```bash
-npm create cloudflare@latest -- --template=cloudflare/templates/vite-react-template
+npx wrangler kv namespace create KV
 ```
 
-A live deployment of this template is available at:
-[https://react-vite-template.templates.workers.dev](https://react-vite-template.templates.workers.dev)
+Copy the output `id` into `wrangler.json` under `kv_namespaces[0].id`.
+
+**2. Create an R2 bucket:**
+
+```bash
+npx wrangler r2 bucket create shelter-media
+```
+
+The bucket name `shelter-media` is already configured in `wrangler.json`.
+
+**3. Configure environment variables:**
+
+Edit the `vars` block in `wrangler.json`:
+
+| Variable | Description | Example |
+| --- | --- | --- |
+| `SHELTER_NAME` | Shelter display name | `"Rifugio Amici a 4 Zampe"` |
+| `SHELTER_ADDRESS` | Street address | `"Via Roma 1"` |
+| `SHELTER_CITY` | City | `"Bari"` |
+| `WHATSAPP_NUMBER` | International format, no `+` | `"393331234567"` |
+| `WHATSAPP_DEFAULT_MESSAGE` | Pre-filled WhatsApp message | `"Ciao! Vorrei adottare..."` |
+
+**4. Deploy:**
+
+```bash
+npm run deploy
+```
+
+---
 
 ## Development
 
-Install dependencies:
-
 ```bash
 npm install
+npm run dev       # Vite dev server at http://localhost:5173
 ```
 
-Start the development server with:
+---
 
-```bash
-npm run dev
+## npm Scripts
+
+| Script | Description |
+| --- | --- |
+| `dev` | Start Vite dev server with HMR |
+| `build` | TypeScript check + Vite production build |
+| `preview` | Build and serve locally |
+| `deploy` | Deploy to Cloudflare Workers |
+| `check` | Full pre-deploy check: `tsc` + `vite build` + `wrangler deploy --dry-run` |
+| `lint` | Run ESLint across the project |
+| `cf-typegen` | Regenerate `worker-configuration.d.ts` from `wrangler.json` bindings |
+| `docs` | Generate READMEs then check docstrings (runs `docs:generate` + `docs:check`) |
+| `docs:generate` | Update the auto-generated Exports section in every `src/` folder README |
+| `docs:check` | Report any exported function/component missing a JSDoc comment; exits 1 if any |
+
+---
+
+## Folder Structure
+
+```text
+canilo/
+├── config/                  # Shelter site config (shelterName, whatsappNumber, etc.)
+├── public/                  # Static assets served as-is by Vite
+├── scripts/                 # Developer tooling (docstring check, README generator)
+│   ├── check-docstrings.ts
+│   ├── generate-readme.ts
+│   └── README.md
+├── src/
+│   ├── lib/                 # Shared types, KV helpers, API client, constants
+│   │   ├── api.ts           # Frontend API functions (fetch wrappers)
+│   │   ├── constants.ts     # Label maps, personality tag list
+│   │   └── kv.ts            # Dog type, KV read/write helpers
+│   ├── react-app/           # React frontend
+│   │   ├── assets/          # SVG logos
+│   │   ├── components/      # Shared UI components
+│   │   │   └── layout/      # Navbar, Footer, Layout, AdminLayout
+│   │   ├── pages/           # Public route pages
+│   │   │   └── admin/       # Admin route pages
+│   │   ├── App.tsx          # Route tree
+│   │   └── main.tsx         # Vite entry point
+│   └── worker/              # Hono backend
+│       └── index.ts         # All API routes + R2 media serving
+├── package.json
+├── wrangler.json            # Cloudflare Workers config (bindings, vars)
+└── vite.config.ts
 ```
 
-Your application will be available at [http://localhost:5173](http://localhost:5173).
+---
 
-## Production
+## Documentation
 
-Build your project for production:
-
-```bash
-npm run build
-```
-
-Preview your build locally:
-
-```bash
-npm run preview
-```
-
-Deploy your project to Cloudflare Workers:
-
-```bash
-npm run build && npm run deploy
-```
-
-Monitor your workers:
-
-```bash
-npx wrangler tail
-```
-
-## Additional Resources
-
-- [Cloudflare Workers Documentation](https://developers.cloudflare.com/workers/)
-- [Vite Documentation](https://vitejs.dev/guide/)
-- [React Documentation](https://reactjs.org/)
-- [Hono Documentation](https://hono.dev/)
+Each folder in `src/` has a `README.md` with purpose, file list, and export contracts. Run `npm run docs:generate` to keep the Exports tables in sync with the code.

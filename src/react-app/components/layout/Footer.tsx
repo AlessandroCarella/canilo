@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 
+/** Site footer with shelter name, address, WhatsApp link, and links to /privacy and /cookie. */
 export default function Footer() {
   return (
     <footer style={{ borderTop: "1px solid #e5e7eb", padding: "2rem 1rem", marginTop: "auto" }}>
