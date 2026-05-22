@@ -1,6 +1,6 @@
 import { useState, useEffect, Fragment } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
-import type { Dog } from "../../lib/kv";
+import type { Dog } from "../../lib/types";
 import {
   getDogById,
   getSiteConfig,

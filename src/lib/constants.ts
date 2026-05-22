@@ -1,4 +1,4 @@
-import type { Dog } from "./kv";
+import type { Dog } from "./types";
 
 /** Italian display labels for dog size values. */
 export const SIZE_LABELS: Record<Dog["size"], string> = {

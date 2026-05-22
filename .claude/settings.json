@@ -20,7 +20,10 @@
       "PowerShell(Get-ChildItem -Path \"c:\\\\Users\\\\alex1\\\\Desktop\\\\canilo\" -Recurse -Depth 2 | Where-Object { $_.PSIsContainer } | Select-Object FullName)",
       "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\alex1\\\\Desktop\\\\canilo\\\\src\" -Recurse -Directory)",
       "Bash(Select-Object -ExpandProperty FullName)",
-      "PowerShell(Get-ChildItem -Path \"c:\\\\Users\\\\alex1\\\\Desktop\\\\canilo\" -Force | Select-Object Name, @{Name=\"Type\";Expression={if\\($_.PSIsContainer\\){\"Folder\"}else{\"File\"}}} | Format-Table -AutoSize)"
+      "PowerShell(Get-ChildItem -Path \"c:\\\\Users\\\\alex1\\\\Desktop\\\\canilo\" -Force | Select-Object Name, @{Name=\"Type\";Expression={if\\($_.PSIsContainer\\){\"Folder\"}else{\"File\"}}} | Format-Table -AutoSize)",
+      "Bash(grep -E \"\\\\.tsx$\")",
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\alex1\\\\Desktop\\\\canilo\" -Recurse -Directory -Filter \"api\")",
+      "Bash(Read \"C:\\\\Users\\\\alex1\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-alex1-Desktop-canilo\\\\c98979a1-50ab-43ba-be14-61c67c270075\\\\tasks\\\\bcxp7pirx.output\")"
     ],
     "additionalDirectories": [
       "c:\\Users\\alex1\\.claude\\plans"

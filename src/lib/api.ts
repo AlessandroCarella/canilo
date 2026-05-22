@@ -1,4 +1,4 @@
-import type { Dog } from "./kv";
+import type { Dog } from "./types";
 
 /**
  * Shelter display configuration returned by `GET /api/config`.

@@ -1,7 +1,7 @@
 import { useState, useEffect, Fragment } from "react";
 import type { CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import type { Dog } from "../../../lib/kv";
+import type { Dog } from "../../../lib/types";
 import { getAllDogs, updateDogStatus, removeDog } from "../../../lib/api";
 import { SIZE_LABELS, STATUS_LABELS } from "../../../lib/constants";
 import { InstagramGenerator } from "../../components/InstagramGenerator";

@@ -55,7 +55,7 @@ app.delete("/api/dogs/:id", async (c) => {
   const id = c.req.param("id");
   const existing = await getDogById(c.env.KV, id);
   if (!existing) return c.json({ error: "Not found" }, 404);
-  await Promise.all(existing.mediaKeys.map((key) => c.env.MEDIA.delete(key)));
+  await Promise.all(existing.mediaKeys.map((key: string) => c.env.MEDIA.delete(key)));
   await deleteDog(c.env.KV, id);
   return c.json({ ok: true });
 });
@@ -218,7 +218,7 @@ app.delete("/api/admin/dogs/:id", async (c) => {
   const id = c.req.param("id");
   const existing = await getDogById(c.env.KV, id);
   if (!existing) return c.json({ error: "Not found" }, 404);
-  await Promise.all(existing.mediaKeys.map((key) => c.env.MEDIA.delete(key)));
+  await Promise.all(existing.mediaKeys.map((key: string) => c.env.MEDIA.delete(key)));
   await deleteDog(c.env.KV, id);
   return c.json({ ok: true });
 });

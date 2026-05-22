@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import type { Dog } from "../../lib/kv";
+import type { Dog } from "../../lib/types";
 import { getAllDogs, getPublicStats, type PublicStatsResponse } from "../../lib/api";
 import { usePageView } from "../hooks/usePageView";
 

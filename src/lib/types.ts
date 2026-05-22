@@ -1,0 +1,38 @@
+/**
+ * A dog profile stored in the shelter's KV namespace.
+ *
+ * `ageYears` and `ageMonths` are kept separate so puppies under one year can
+ * be described accurately (e.g. `ageYears: 0, ageMonths: 6`).
+ *
+ * `primaryMediaKey` and `mediaKeys` hold R2 object keys (not URLs).
+ * Generate signed or public URLs in the worker layer when needed.
+ */
+export interface Dog {
+  /** UUID v4 assigned at creation. */
+  id: string;
+  name: string;
+  breed: string;
+  ageYears: number;
+  /** Additional months on top of `ageYears`. Useful for puppies under 1 year. */
+  ageMonths: number;
+  sex: "M" | "F";
+  size: "piccolo" | "medio" | "grande";
+  description: string;
+  isVaccinated: boolean;
+  isSterilized: boolean;
+  isMicrochipped: boolean;
+  personalityTags: string[];
+  /** ISO date string (e.g. `"2024-03-15"`). */
+  arrivalDate: string;
+  status: "disponibile" | "riservato" | "adottato";
+  /** True once a visitor has opened the WhatsApp contact flow for this dog. */
+  isContacted: boolean;
+  /** R2 object key for the main listing photo. */
+  primaryMediaKey: string;
+  /** R2 object keys for all photos and videos associated with this dog. */
+  mediaKeys: string[];
+  /** ISO 8601 timestamp set at creation. */
+  createdAt: string;
+  /** ISO 8601 timestamp updated on every save. */
+  updatedAt: string;
+}

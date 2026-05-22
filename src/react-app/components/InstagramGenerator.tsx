@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import type { CSSProperties } from "react";
-import type { Dog } from "../../lib/kv";
+import type { Dog } from "../../lib/types";
 import type { SiteConfig } from "../../lib/api";
 import { getSiteConfig } from "../../lib/api";
 

@@ -12,7 +12,7 @@ import {
   Line,
   ResponsiveContainer,
 } from "recharts";
-import type { Dog } from "../../../lib/kv";
+import type { Dog } from "../../../lib/types";
 import type { StatsResponse } from "../../../lib/api";
 import { getAllDogs, adminGetStats } from "../../../lib/api";
 
