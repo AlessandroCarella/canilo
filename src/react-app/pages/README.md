@@ -152,7 +152,7 @@ Date-range picker and charts for page-view and WhatsApp contact analytics. Fetch
 
 | Export | Kind | Description |
 | --- | --- | --- |
-| `default` | function | _no docstring_ |
+| `default` | function | Cookie policy page — stub, content to be added. Route: /cookie |
 
 ### `DogDetailPage.tsx`
 
@@ -176,4 +176,4 @@ Date-range picker and charts for page-view and WhatsApp contact analytics. Fetch
 
 | Export | Kind | Description |
 | --- | --- | --- |
-| `default` | function | _no docstring_ |
+| `default` | function | Privacy policy page — stub, content to be added. Route: /privacy |

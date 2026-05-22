@@ -56,7 +56,7 @@ No props. Self-contained router root. Should be used only once, at the `<App />`
 
 | Export | Kind | Description |
 | --- | --- | --- |
-| `default` | function | _no docstring_ |
+| `default` | function | Root application component. Defines the full react-router-dom v7 route tree for public and admin pages. |
 
 ### `main.tsx`
 

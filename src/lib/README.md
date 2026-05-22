@@ -233,7 +233,7 @@ All functions throw `Error` if the response status is not ok. `getDogById` retur
 | `adminSaveDog` | function | Creates a new dog profile, including optional media uploads. |
 | `adminUpdateDog` | function | Updates an existing dog profile. |
 | `adminDeleteDog` | function | Deletes a dog profile and its associated media from R2. |
-| `getPublicStats` | function | _no docstring_ |
+| `getPublicStats` | function | Fetches public adoption statistics (disponibili/adottati counts) from the API. |
 | `recordPageView` | function | Records a page view for the given page identifier. |
 | `trackGeneralContact` | function | Tracks a general (non-dog-specific) WhatsApp contact event. |
 | `adminGetStats` | function | Returns aggregated view and contact stats for the given date range. |

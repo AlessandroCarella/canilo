@@ -123,7 +123,7 @@ Admin statistics dashboard. Fetches `GET /api/dogs` and `GET /api/admin/stats` (
 
 | Export | Kind | Description |
 | --- | --- | --- |
-| `default` | function | _no docstring_ |
+| `default` | function | Admin dashboard overview — stub, summary counters and quick links to be implemented. Route: /admin |
 
 ### `AdminEditDogPage.tsx`
 

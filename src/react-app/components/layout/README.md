@@ -68,22 +68,22 @@ All four are zero-prop components; all configuration is internal or comes from t
 
 | Export | Kind | Description |
 | --- | --- | --- |
-| `default` | function | _no docstring_ |
+| `default` | function | Admin-page shell: fixed 220px sidebar with NavLinks + flex-grow Outlet for content. |
 
 ### `Footer.tsx`
 
 | Export | Kind | Description |
 | --- | --- | --- |
-| `default` | function | _no docstring_ |
+| `default` | function | Site footer with shelter name, address, WhatsApp link, and links to /privacy and /cookie. |
 
 ### `Layout.tsx`
 
 | Export | Kind | Description |
 | --- | --- | --- |
-| `default` | function | _no docstring_ |
+| `default` | function | Public-page shell: renders Navbar → Outlet → Footer in a min-height 100vh flex column. |
 
 ### `Navbar.tsx`
 
 | Export | Kind | Description |
 | --- | --- | --- |
-| `default` | function | _no docstring_ |
+| `default` | function | Top navigation bar rendered on every public page. Manages a hamburger mobile menu via internal state. |
