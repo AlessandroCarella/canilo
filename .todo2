@@ -1,0 +1,101 @@
+## 1. Infrastructure
+
+- [ ] Open a terminal, run `npx wrangler dev` — wait until you see `Ready on http://127.0.0.1:8787`
+- [ ] Open `http://127.0.0.1:8787` in Chrome
+- [ ] Check the page title / footer — it should show the placeholder name "Nome del Rifugio" (confirms env vars reach the UI)
+- [ ] Open the Cloudflare dashboard → Workers & Pages → your worker → Settings → Bindings — confirm `KV` and `MEDIA` (R2) are listed with real IDs (not placeholders)
+
+---
+
+## 2. Core CRUD
+
+- [ ] Go to `http://127.0.0.1:8787/admin` → click "Aggiungi cane"
+- [ ] Fill in name + upload 1 photo → click "Salva cane" — confirm toast "Cane aggiunto con successo!"
+- [ ] Go to the public dog list (`/cani`) — confirm the new dog appears
+- [ ] Back in admin → click the edit (✏️) button on that dog
+- [ ] Change the name → submit — confirm the new name shows in `/cani`
+- [ ] In admin → click delete (🗑️) on the dog → confirm the confirmation dialog appears → confirm deletion → dog disappears from `/cani`
+
+---
+
+## 3. Media system
+
+- [ ] Add a new dog, drag-and-drop 3 images + 1 video into the upload zone
+- [ ] While uploading, confirm each file shows "⏳ Caricamento…" then "✅ Caricato"
+- [ ] Use the ↑ ↓ buttons to reorder — confirm the one at position 1 gets the "Principale" yellow badge
+- [ ] Save the dog → open its public page → confirm the first photo shown matches what was position 1 in your reorder
+- [ ] Edit the dog → click × on one of the existing images → save → open the public page → confirm that image is gone
+
+---
+
+## 4. Public browsing UX
+
+- [ ] Open `/` (landing) on a desktop browser
+- [ ] Click "Scopri i cani" → lands on `/cani`
+- [ ] Use the size/sex/tag filters — confirm the list updates correctly
+- [ ] Click a dog card → confirm detail page loads with photos, description, and WhatsApp button
+- [ ] With no dogs matching a filter, confirm the empty-state message is visible (not a blank page)
+- [ ] Resize the browser to 375 px wide — confirm all filters and cards are usable (no overflow)
+
+---
+
+## 5. Admin UX
+
+- [ ] Open `/admin/gestisci` — confirm dog cards show name, breed, status, edit/delete buttons
+- [ ] On a dog card, change its status (e.g. "In adozione" → "Adottato") — confirm the badge updates
+- [ ] Resize to 375 px — confirm the admin cards are readable without horizontal scroll
+- [ ] Delete a dog — confirm the confirmation dialog appears and blocks background interaction until dismissed
+
+---
+
+## 6. Stats & analytics
+
+- [ ] Open `/admin/stats`
+- [ ] Visit a public dog page 3 times — go back to stats and refresh — confirm "Visite" counter incremented
+- [ ] Click the WhatsApp button on a dog page — refresh stats — confirm "Contatti WhatsApp" incremented
+- [ ] Click "Esporta CSV" — confirm a `.csv` file downloads and opens correctly in Excel/Numbers with the right columns
+
+---
+
+## 7. WhatsApp flow
+
+- [ ] On a dog's detail page, tap the WhatsApp button — confirm it opens WhatsApp (or wa.me on desktop)
+- [ ] Verify the pre-filled message includes the dog's name (e.g. "Sono interessato/a ad adottare Fido")
+- [ ] On `/contatti`, tap the WhatsApp button — confirm it opens with the default message (no dog name)
+- [ ] On mobile: confirm the sticky WhatsApp button appears at the bottom of the dog detail page
+
+---
+
+## 8. Cookie & GDPR
+
+- [ ] Open the site in an incognito window — confirm the cookie banner appears at the bottom
+- [ ] Verify no network requests to `/api/analytics` or `/api/stats` fire before clicking "Accetto" (check Network tab → filter by `/api`)
+- [ ] Click "Accetto" — confirm the banner disappears and a `cookie_consent = true` entry appears in DevTools → Application → Local Storage
+- [ ] Reload the page — confirm the banner does not reappear
+- [ ] Click "Scopri di più" on the banner (before accepting) — confirm it goes to `/cookie`
+- [ ] Visit `/privacy` and `/cookie` — confirm both pages render full text content (not blank)
+
+---
+
+## 9. Instagram generator
+
+- [ ] Add a new dog → after saving, click "📸 Genera post Instagram"
+- [ ] Edit an existing dog → find the Instagram button in the edit page and open the modal
+- [ ] Confirm the generated caption includes the dog's name, breed, age, personality tags
+- [ ] Click "Copia testo" — paste into a text editor and confirm the full caption is there
+- [ ] On mobile: confirm the modal is scrollable and the copy buttons are tappable
+
+---
+
+## 10. Documentation
+
+- [ ] Open `src/react-app/README.md` and skim it — confirm it would help a new developer understand the folder structure
+
+---
+
+## 11. Final smoke test
+
+- [ ] Open DevTools Console — do a full journey (landing → list → dog detail → WhatsApp click) — confirm zero red errors
+- [ ] Open DevTools Network tab — reload each page — confirm no 4xx/5xx requests
+- [ ] Do the full admin journey: add dog → edit dog → delete dog → check stats — all in one session
+- [ ] Test on your phone (real device): confirm text is readable, buttons are large enough to tap, no layout breaks

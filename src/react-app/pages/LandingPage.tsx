@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import type { Dog } from "../../lib/kv";
-import { getAllDogs, getPublicStats, recordPageView, type PublicStatsResponse } from "../../lib/api";
+import { getAllDogs, getPublicStats, type PublicStatsResponse } from "../../lib/api";
+import { usePageView } from "../hooks/usePageView";
 
 const ANNI_ATTIVITA = 10; // update to reflect actual shelter founding year
 
@@ -38,8 +39,9 @@ export default function LandingPage() {
   const [dogs, setDogs] = useState<Dog[]>([]);
   const [stats, setStats] = useState<PublicStatsResponse | null>(null);
 
+  usePageView("/");
+
   useEffect(() => {
-    recordPageView("/").catch(() => {});
     getAllDogs().then(setDogs).catch(() => {});
     getPublicStats().then(setStats).catch(() => {});
   }, []);

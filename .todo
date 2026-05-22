@@ -1,6 +1,7 @@
-# checks
+using  @downloader/ig_downloader.py  script i donwloaded the last 30 days posts of the ig page of the shelter, i need to load the initial dogs using the pics in the subfolders at C:\Users\alex1\Desktop\canilo\downloader\ig_downloads\canile_sanitario_di_bari which contain each the posts metadata and pics
+there is also a post.csv in the same folder which contains most of the info that are present in the website
+check the csv, find the posts that are actually regarding a new dog in the shelter, upload the files and info about the dogs to the cloudflare dataset so that everything works correctly 
 
-Here’s the reorganized **Notion-ready checklist split cleanly into LLM vs Human verification**.
 
 ---
 

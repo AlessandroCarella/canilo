@@ -5,9 +5,9 @@ import {
   getDogById,
   getSiteConfig,
   recordContact,
-  recordPageView,
   type SiteConfig,
 } from "../../lib/api";
+import { usePageView } from "../hooks/usePageView";
 import { SIZE_LABELS, SEX_LABELS } from "../../lib/constants";
 
 function formatAge(years: number, months: number): string {
@@ -363,8 +363,9 @@ export default function DogDetailPage() {
   const [notFound, setNotFound] = useState(false);
   const [isWide, setIsWide] = useState(() => window.innerWidth >= 768);
 
+  usePageView(id ? `/cani/${id}` : "/cani");
+
   useEffect(() => {
-    recordPageView(`/cani/${id!}`).catch(() => {});
     Promise.all([getDogById(id!), getSiteConfig()])
       .then(([d, cfg]) => {
         if (!d) setNotFound(true);

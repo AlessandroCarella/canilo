@@ -101,6 +101,12 @@ Fetches `GET /api/config` on mount for shelter name/city used in the caption foo
 
 ## Exports
 
+### `CookieBanner.tsx`
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `default` | function | Cookie consent banner fixed at the bottom of the viewport. Appears on every |
+
 ### `InstagramGenerator.tsx`
 
 | Export | Kind | Description |

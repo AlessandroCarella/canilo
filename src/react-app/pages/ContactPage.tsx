@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import type { CSSProperties } from "react";
 import type { SiteConfig } from "../../lib/api";
-import { getSiteConfig, recordPageView, trackGeneralContact } from "../../lib/api";
+import { getSiteConfig, trackGeneralContact } from "../../lib/api";
+import { usePageView } from "../hooks/usePageView";
 
 // ─── FAQ data ─────────────────────────────────────────────────────────────────
 
@@ -272,8 +273,9 @@ function FaqAccordion() {
 export default function ContactPage() {
   const [config, setConfig] = useState<SiteConfig | null>(null);
 
+  usePageView("/contatti");
+
   useEffect(() => {
-    recordPageView("/contatti").catch(() => {});
     getSiteConfig()
       .then((cfg) => setConfig(cfg))
       .catch(() => {});

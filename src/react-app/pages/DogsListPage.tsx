@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import type { Dog } from "../../lib/kv";
-import { getAllDogs, recordPageView } from "../../lib/api";
+import { getAllDogs } from "../../lib/api";
+import { usePageView } from "../hooks/usePageView";
 import { SIZE_LABELS, SEX_LABELS } from "../../lib/constants";
 
 function formatAge(years: number, months: number): string {
@@ -318,8 +319,9 @@ export default function DogsListPage() {
   const [sexFilter, setSexFilter] = useState<"" | Dog["sex"]>("");
   const [query, setQuery] = useState("");
 
+  usePageView("/cani");
+
   useEffect(() => {
-    recordPageView("/cani").catch(() => {});
     getAllDogs()
       .then((dogs) => setAllDogs(dogs))
       .catch(() => {})

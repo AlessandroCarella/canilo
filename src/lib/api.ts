@@ -183,16 +183,42 @@ export async function adminSaveDog(data: FormData): Promise<Dog> {
 }
 
 /**
- * Updates an existing dog profile.
+ * Payload for fully updating an existing dog via `PUT /api/admin/dogs/:id`.
+ * All fields must be provided; the worker merges with timestamps automatically.
+ */
+export interface UpdateDogPayload {
+  name: string;
+  breed: string;
+  ageYears: number;
+  ageMonths: number;
+  sex: "M" | "F";
+  size: "piccolo" | "medio" | "grande";
+  description: string;
+  isVaccinated: boolean;
+  isSterilized: boolean;
+  isMicrochipped: boolean;
+  personalityTags: string[];
+  arrivalDate: string;
+  mediaKeys: string[];
+  status: Dog["status"];
+  isContacted: boolean;
+}
+
+/**
+ * Updates an existing dog profile with the provided JSON payload.
  *
  * @param id - UUID of the dog to update.
- * @param data - `FormData` containing the updated fields and any new media
- *   files. Fields omitted from the form are left unchanged by the worker.
+ * @param payload - All dog fields. Media must be uploaded first via
+ *   `uploadMedia()`; pass their keys in `payload.mediaKeys`.
  * @returns The updated `Dog` as persisted in KV.
  * @endpoint `PUT /api/admin/dogs/:id`
  */
-export async function adminUpdateDog(id: string, data: FormData): Promise<Dog> {
-  return fetchJSON<Dog>(`/api/admin/dogs/${id}`, { method: "PUT", body: data });
+export async function adminUpdateDog(id: string, payload: UpdateDogPayload): Promise<Dog> {
+  return fetchJSON<Dog>(`/api/admin/dogs/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
 }
 
 /**

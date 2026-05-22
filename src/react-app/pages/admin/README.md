@@ -129,7 +129,7 @@ Admin statistics dashboard. Fetches `GET /api/dogs` and `GET /api/admin/stats` (
 
 | Export | Kind | Description |
 | --- | --- | --- |
-| `default` | function | Stub for the dog edit page — full pre-populated form planned for a future task. |
+| `default` | function | Admin form for editing an existing shelter dog profile. |
 
 ### `AdminManageDogsPage.tsx`
 

@@ -231,7 +231,7 @@ All functions throw `Error` if the response status is not ok. `getDogById` retur
 | `removeDog` | function | Deletes a dog profile and all associated R2 media. |
 | `adminGetAllDogs` | function | Returns all dog profiles (admin view — may include non-public entries). |
 | `adminSaveDog` | function | Creates a new dog profile, including optional media uploads. |
-| `adminUpdateDog` | function | Updates an existing dog profile. |
+| `adminUpdateDog` | function | Updates an existing dog profile with the provided JSON payload. |
 | `adminDeleteDog` | function | Deletes a dog profile and its associated media from R2. |
 | `getPublicStats` | function | Fetches public adoption statistics (disponibili/adottati counts) from the API. |
 | `recordPageView` | function | Records a page view for the given page identifier. |
@@ -240,6 +240,7 @@ All functions throw `Error` if the response status is not ok. `getDogById` retur
 | `SiteConfig` | interface | Shelter display configuration returned by `GET /api/config`. |
 | `StatsResponse` | interface | Response shape returned by `GET /api/admin/stats`. |
 | `CreateDogPayload` | interface | Payload for creating a new dog via `POST /api/dogs`. |
+| `UpdateDogPayload` | interface | Payload for fully updating an existing dog via `PUT /api/admin/dogs/:id`. |
 | `PublicStatsResponse` | interface | Returns the current public shelter stats: available and adopted dog counts. |
 
 ### `constants.ts`
