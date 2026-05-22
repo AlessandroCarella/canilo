@@ -61,8 +61,8 @@ export interface SiteConfig {
  */
 export function getSiteConfig(env: SiteEnv): SiteConfig {
   return {
-    shelterName: env.SHELTER_NAME ?? "Nome del Rifugio",
-    shelterAddress: env.SHELTER_ADDRESS ?? "Indirizzo del Rifugio",
+    shelterName: env.SHELTER_NAME ?? "Canile Sanitario Bari",
+    shelterAddress: env.SHELTER_ADDRESS ?? "Via dei Fiordalisi 24 Zona industriale",
     shelterCity: env.SHELTER_CITY ?? "Bari",
     whatsappNumber: env.WHATSAPP_NUMBER ?? "39XXXXXXXXXX",
     whatsappDefaultMessage:

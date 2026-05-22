@@ -1,8 +1,16 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { Dog } from "../../lib/types";
-import { getAllDogs, getPublicStats, type PublicStatsResponse } from "../../lib/api";
+import {
+  getAllDogs,
+  getPublicStats,
+  getSiteConfig,
+  type PublicStatsResponse,
+  type SiteConfig,
+} from "../../lib/api";
 import { usePageView } from "../hooks/usePageView";
+import { SHELTER_INFO, SHELTER_LINKS, buildWhatsAppUrl } from "../../lib/shelter";
 
 const ANNI_ATTIVITA = 10; // update to reflect actual shelter founding year
 
@@ -30,26 +38,123 @@ const PawIcon = ({ size = 48, color = "#f59e0b" }: { size?: number; color?: stri
 );
 
 /**
+ * A single "How adoption works" step. Renders as a clickable card linking to
+ * the target URL (internal route or external link); the whole card is the
+ * hit area.
+ */
+function StepCard({
+  n,
+  title,
+  desc,
+  href,
+  external = false,
+}: {
+  n: string;
+  title: string;
+  desc: string;
+  href: string;
+  external?: boolean;
+}) {
+  const cardStyle: CSSProperties = {
+    flex: "1 1 220px",
+    background: "#fafafa",
+    border: "1px solid #e8e0d4",
+    borderRadius: "0.75rem",
+    padding: "1.75rem",
+    textAlign: "center",
+    textDecoration: "none",
+    color: "inherit",
+    display: "block",
+    cursor: "pointer",
+    transition:
+      "transform 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms cubic-bezier(0.4, 0, 0.2, 1)",
+  };
+
+  const content: ReactNode = (
+    <>
+      <div
+        style={{
+          width: "40px",
+          height: "40px",
+          borderRadius: "50%",
+          background: "#f59e0b",
+          color: "#fff",
+          fontWeight: 700,
+          fontSize: "1.125rem",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          margin: "0 auto 1rem",
+        }}
+      >
+        {n}
+      </div>
+      <h3
+        style={{
+          fontSize: "1.1rem",
+          fontWeight: 700,
+          color: "#1e3a5f",
+          marginBottom: "0.5rem",
+        }}
+      >
+        {title}
+      </h3>
+      <p style={{ fontSize: "0.9rem", color: "#6b7280", lineHeight: 1.6, margin: 0 }}>
+        {desc}
+      </p>
+    </>
+  );
+
+  if (external) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={cardStyle}
+        className="step-card"
+      >
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <Link to={href} style={cardStyle} className="step-card">
+      {content}
+    </Link>
+  );
+}
+
+/**
  * Public homepage for the dog shelter.
  *
- * Sections: Hero → Stats strip → How adoption works → Featured dogs → CTA banner → Map placeholder.
- * Tracks a page view on mount and fetches live dog and stats data from the worker API.
+ * Sections: Hero → Stats strip → How adoption works → Featured dogs → CTA banner → Map.
+ * Tracks a page view on mount and fetches live dog, stats and config data
+ * from the worker API. The three "how adoption works" cards link to /cani,
+ * the WhatsApp deep-link, and the shelter's Google Maps page respectively.
  */
 export default function LandingPage() {
   const [dogs, setDogs] = useState<Dog[]>([]);
+  const [featured, setFeatured] = useState<Dog[]>([]);
   const [stats, setStats] = useState<PublicStatsResponse | null>(null);
+  const [config, setConfig] = useState<SiteConfig | null>(null);
 
   usePageView("/");
 
   useEffect(() => {
-    getAllDogs().then(setDogs).catch(() => {});
+    getAllDogs()
+      .then((all) => {
+        setDogs(all);
+        const pool = all.filter((d) => d.status === "disponibile");
+        setFeatured([...pool].sort(() => Math.random() - 0.5).slice(0, 4));
+      })
+      .catch(() => {});
     getPublicStats().then(setStats).catch(() => {});
+    getSiteConfig().then(setConfig).catch(() => {});
   }, []);
 
-  const featured = useMemo(() => {
-    const pool = dogs.filter((d) => d.status === "disponibile");
-    return [...pool].sort(() => Math.random() - 0.5).slice(0, 4);
-  }, [dogs]);
+  const waUrl = buildWhatsAppUrl(config?.whatsappNumber, config?.whatsappDefaultMessage);
 
   return (
     <main>
@@ -159,56 +264,26 @@ export default function LandingPage() {
             margin: "0 auto",
           }}
         >
-          {[
-            {
-              n: "1",
-              title: "Sfoglia i cani",
-              desc: "Esplora i profili dei cani disponibili e scopri il loro carattere, età e storia.",
-            },
-            {
-              n: "2",
-              title: "Contattaci su WhatsApp",
-              desc: "Mettiti in contatto con noi tramite WhatsApp per prenotare una visita.",
-            },
-            {
-              n: "3",
-              title: "Vieni a conoscerli",
-              desc: "Vieni al rifugio, conosci il cane di persona e inizia la tua nuova avventura.",
-            },
-          ].map(({ n, title, desc }) => (
-            <div
-              key={n}
-              style={{
-                flex: "1 1 220px",
-                background: "#fafafa",
-                borderRadius: "0.75rem",
-                padding: "1.75rem",
-                textAlign: "center",
-              }}
-            >
-              <div
-                style={{
-                  width: "40px",
-                  height: "40px",
-                  borderRadius: "50%",
-                  background: "#f59e0b",
-                  color: "#fff",
-                  fontWeight: 700,
-                  fontSize: "1.125rem",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  margin: "0 auto 1rem",
-                }}
-              >
-                {n}
-              </div>
-              <h3 style={{ fontSize: "1.1rem", fontWeight: 700, color: "#1e3a5f", marginBottom: "0.5rem" }}>
-                {title}
-              </h3>
-              <p style={{ fontSize: "0.9rem", color: "#6b7280", lineHeight: 1.6, margin: 0 }}>{desc}</p>
-            </div>
-          ))}
+          <StepCard
+            n="1"
+            title="Sfoglia i cani"
+            desc="Esplora i profili dei cani disponibili e scopri il loro carattere, età e storia."
+            href="/cani"
+          />
+          <StepCard
+            n="2"
+            title="Contattaci su WhatsApp"
+            desc="Mettiti in contatto con noi tramite WhatsApp per prenotare una visita."
+            href={waUrl}
+            external
+          />
+          <StepCard
+            n="3"
+            title="Vieni a conoscerli"
+            desc="Vieni al rifugio, conosci il cane di persona e inizia la tua nuova avventura."
+            href={SHELTER_LINKS.mapsUrl}
+            external
+          />
         </div>
       </section>
 
@@ -252,19 +327,25 @@ export default function LandingPage() {
                   display: "block",
                 }}
               >
-                {/* TODO: replace placeholder with <img src={imageUrl} alt={dog.name} style={{width:"100%",height:"180px",objectFit:"cover"}} />
-                    once GET /r2/:key media route is implemented in the worker */}
-                <div
-                  style={{
-                    height: "180px",
-                    background: "#fde68a",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <PawIcon size={48} color="#f59e0b" />
-                </div>
+                {dog.primaryMediaKey ? (
+                  <img
+                    src={`/r2/${dog.primaryMediaKey}`}
+                    alt={dog.name}
+                    style={{ width: "100%", height: "180px", objectFit: "cover", display: "block" }}
+                  />
+                ) : (
+                  <div
+                    style={{
+                      height: "180px",
+                      background: "#fde68a",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <PawIcon size={48} color="#f59e0b" />
+                  </div>
+                )}
                 <div style={{ padding: "1rem" }}>
                   <div style={{ fontWeight: 700, fontSize: "1rem", color: "#1e3a5f" }}>
                     {dog.name}
@@ -291,14 +372,22 @@ export default function LandingPage() {
           textAlign: "center",
         }}
       >
-        <h2 style={{ fontSize: "1.5rem", fontWeight: 700, marginBottom: "0.75rem" }}>
+        <h2
+          style={{
+            fontSize: "1.5rem",
+            fontWeight: 700,
+            marginBottom: "0.75rem",
+            color: "#f5bb5e",
+            fontFamily: "var(--font-display)",
+          }}
+        >
           Sei un rifugio o un'associazione?
         </h2>
         <p style={{ color: "#cbd5e1", marginBottom: "1.5rem", maxWidth: "480px", margin: "0 auto 1.5rem" }}>
           Contattaci per collaborare e aiutare più cani a trovare una famiglia.
         </p>
-        <a
-          href="mailto:info@canilo.it"
+        <Link
+          to="/contatti"
           style={{
             display: "inline-block",
             border: "2px solid #fff",
@@ -311,26 +400,20 @@ export default function LandingPage() {
           }}
         >
           Scrivici
-        </a>
+        </Link>
       </section>
 
-      {/* ── 6. Map placeholder ──────────────────────────────────────── */}
-      {/* TODO: insert Google Maps embed <iframe> here — replace this entire div */}
-      <div
-        style={{
-          height: "320px",
-          background: "#f3f4f6",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flexDirection: "column" as const,
-          gap: "0.5rem",
-        }}
-      >
-        <span style={{ fontSize: "2rem" }}>📍</span>
-        <p style={{ color: "#9ca3af", margin: 0, fontSize: "0.9rem" }}>
-          Mappa non disponibile
-        </p>
+      {/* ── 6. Map ──────────────────────────────────────────────────── */}
+      <div style={{ background: "#f5f0eb" }}>
+        <iframe
+          title={`Mappa: ${SHELTER_INFO.name}`}
+          src="https://www.google.com/maps?q=Canile+Sanitario+BARI,+Via+dei+Fiordalisi+24,+Bari&output=embed"
+          width="100%"
+          height="320"
+          style={{ border: 0, display: "block" }}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
       </div>
     </main>
   );

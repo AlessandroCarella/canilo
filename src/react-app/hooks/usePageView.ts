@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { recordPageView } from "../../lib/api";
-import { useConsentContext } from "../contexts/ConsentContext";
+import { useConsentContext } from "./useConsentContext";
 
 /**
  * Tracks a page view for the given page slug once the user has granted cookie

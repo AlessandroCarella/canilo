@@ -1,52 +1,80 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import "./Navbar.css";
 
-/** Top navigation bar rendered on every public page. Manages a hamburger mobile menu via internal state. */
+const NAV_LINKS = [
+  { to: "/", label: "Home" },
+  { to: "/cani", label: "Cani in cerca di casa" },
+  { to: "/contatti", label: "Contatti" },
+];
+
+function MenuIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <line x1="3" y1="6" x2="21" y2="6" />
+      <line x1="3" y1="12" x2="21" y2="12" />
+      <line x1="3" y1="18" x2="21" y2="18" />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  );
+}
+
+/**
+ * Top navigation bar rendered on every public page.
+ * Desktop (≥ 768 px) shows the link list; mobile shows the hamburger toggle
+ * which expands a stacked menu. Visibility is driven by CSS media queries in
+ * `Navbar.css`, not JS — so there is no flash on resize.
+ */
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <nav style={{ borderBottom: "1px solid #e5e7eb", padding: "0 1rem" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: "56px", maxWidth: "1200px", margin: "0 auto" }}>
-        <Link to="/" style={{ fontWeight: 700, fontSize: "1.125rem", textDecoration: "none", color: "inherit" }}>
+    <nav className="navbar" aria-label="Navigazione principale">
+      <div className="navbar-inner">
+        <Link to="/" className="navbar-brand" aria-label="Canilo Sanitario Bari — Home">
           Canilo
         </Link>
 
-        {/* Desktop links */}
-        <ul style={{ display: "flex", gap: "1.5rem", listStyle: "none", margin: 0, padding: 0, "@media (max-width: 640px)": { display: "none" } } as React.CSSProperties}>
-          <li><Link to="/" style={{ textDecoration: "none", color: "inherit" }}>Home</Link></li>
-          <li><Link to="/cani" style={{ textDecoration: "none", color: "inherit" }}>Cani in cerca di casa</Link></li>
-          <li><Link to="/contatti" style={{ textDecoration: "none", color: "inherit" }}>Contatti</Link></li>
+        <ul className="navbar-links">
+          {NAV_LINKS.map((link) => (
+            <li key={link.to}>
+              <Link to={link.to}>{link.label}</Link>
+            </li>
+          ))}
         </ul>
 
-        {/* Hamburger */}
         <button
+          type="button"
           onClick={() => setMenuOpen((open) => !open)}
-          aria-label="Apri menu"
-          style={{ background: "none", border: "none", cursor: "pointer", fontSize: "1.5rem", lineHeight: 1 }}
+          aria-label={menuOpen ? "Chiudi menu" : "Apri menu"}
+          aria-expanded={menuOpen}
+          aria-controls="navbar-mobile-menu"
+          className="navbar-toggle"
         >
-          {menuOpen ? "✕" : "☰"}
+          {menuOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
       </div>
 
-      {/* Mobile menu */}
       {menuOpen && (
-        <ul
-          style={{
-            listStyle: "none",
-            margin: 0,
-            padding: "0.5rem 0 1rem",
-            display: "flex",
-            flexDirection: "column",
-            gap: "0.75rem",
-            maxWidth: "1200px",
-            marginInline: "auto",
-          }}
-        >
-          <li><Link to="/" onClick={() => setMenuOpen(false)} style={{ textDecoration: "none", color: "inherit" }}>Home</Link></li>
-          <li><Link to="/cani" onClick={() => setMenuOpen(false)} style={{ textDecoration: "none", color: "inherit" }}>Cani in cerca di casa</Link></li>
-          <li><Link to="/contatti" onClick={() => setMenuOpen(false)} style={{ textDecoration: "none", color: "inherit" }}>Contatti</Link></li>
-        </ul>
+        <div id="navbar-mobile-menu" className="navbar-mobile">
+          <ul>
+            {NAV_LINKS.map((link) => (
+              <li key={link.to}>
+                <Link to={link.to} onClick={() => setMenuOpen(false)}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </nav>
   );

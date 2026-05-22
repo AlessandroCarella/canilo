@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useConsentContext } from "../contexts/ConsentContext";
+import { useConsentContext } from "../hooks/useConsentContext";
 
 /**
  * Cookie consent banner fixed at the bottom of the viewport. Appears on every

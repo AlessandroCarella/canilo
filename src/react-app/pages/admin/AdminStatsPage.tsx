@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -15,6 +15,15 @@ import {
 import type { Dog } from "../../../lib/types";
 import type { StatsResponse } from "../../../lib/api";
 import { getAllDogs, adminGetStats } from "../../../lib/api";
+
+// ─── Module-level constants ───────────────────────────────────────────────────
+
+// Computed once when the module loads so Date.now() never runs during render.
+const LAST_30_DAYS: string[] = Array.from({ length: 30 }, (_, i) => {
+  const d = new Date();
+  d.setDate(d.getDate() - (29 - i));
+  return d.toISOString().slice(0, 10);
+});
 
 // ─── Custom hook ──────────────────────────────────────────────────────────────
 
@@ -274,11 +283,14 @@ export default function AdminStatsPage() {
   const top5 = dogContacts.slice(0, 5);
 
   // 30-day line chart — fill missing dates with 0, label as MM-DD
-  const dailyViews = Array.from({ length: 30 }, (_, i) => {
-    const full = new Date(Date.now() - (29 - i) * 86_400_000).toISOString().slice(0, 10);
-    const total = Object.values(stats?.views[full] ?? {}).reduce((s, n) => s + n, 0);
-    return { date: full.slice(5), visite: total };
-  });
+  const dailyViews = useMemo(
+    () =>
+      LAST_30_DAYS.map((full) => ({
+        date: full.slice(5),
+        visite: Object.values(stats?.views[full] ?? {}).reduce((s, n) => s + n, 0),
+      })),
+    [stats]
+  );
 
   // ── Styles ──────────────────────────────────────────────────────────────────
 

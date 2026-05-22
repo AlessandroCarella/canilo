@@ -53,8 +53,9 @@ export default function PrivacyPolicyPage() {
           </p>
           <p style={pStyle}>
             Per esercitare i tuoi diritti o per qualsiasi domanda relativa al trattamento dei tuoi
-            dati personali, puoi contattarci all'indirizzo email:{" "}
-            <strong>[email del rifugio da inserire]</strong>.
+            dati personali, puoi contattarci tramite WhatsApp dalla{" "}
+            <a href="/contatti" style={{ color: "#1e3a5f", fontWeight: 600 }}>pagina contatti</a>{" "}
+            del nostro sito.
           </p>
         </div>
 
@@ -157,8 +158,10 @@ export default function PrivacyPolicyPage() {
           </ul>
           <p style={pStyle}>
             Dato che i dati raccolti sono completamente anonimi, non è possibile associarli a una
-            specifica persona fisica. Tuttavia, per qualsiasi richiesta puoi contattarci a:{" "}
-            <strong>[email del rifugio da inserire]</strong>.
+            specifica persona fisica. Tuttavia, per qualsiasi richiesta puoi contattarci tramite
+            WhatsApp dalla{" "}
+            <a href="/contatti" style={{ color: "#1e3a5f", fontWeight: 600 }}>pagina contatti</a>{" "}
+            del nostro sito.
           </p>
         </div>
 

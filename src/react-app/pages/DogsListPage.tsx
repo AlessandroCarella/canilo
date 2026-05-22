@@ -28,7 +28,6 @@ const PawIcon = ({ size = 48, color = "#f59e0b" }: { size?: number; color?: stri
   </svg>
 );
 
-/** Placeholder card shown while the dog list is loading. */
 function SkeletonCard() {
   return (
     <div
@@ -72,7 +71,6 @@ function SkeletonCard() {
   );
 }
 
-/** Single dog listing card linking to the dog's detail page. */
 function DogCard({ dog }: { dog: Dog }) {
   return (
     <Link
@@ -178,6 +176,41 @@ function DogCard({ dog }: { dog: Dog }) {
   );
 }
 
+const labelStyle: React.CSSProperties = {
+  fontSize: "0.8rem",
+  fontWeight: 600,
+  color: "#6b7280",
+  textTransform: "uppercase",
+  letterSpacing: "0.05em",
+  margin: "0 0 0.5rem",
+};
+
+function pillStyle(active: boolean): React.CSSProperties {
+  return {
+    borderRadius: "9999px",
+    padding: "0.3rem 0.85rem",
+    fontSize: "0.85rem",
+    fontWeight: 500,
+    cursor: "pointer",
+    border: active ? "1px solid #1e3a5f" : "1px solid #d1d5db",
+    background: active ? "#1e3a5f" : "#fff",
+    color: active ? "#fff" : "#1e3a5f",
+  };
+}
+
+const sizeOptions: Array<["" | Dog["size"], string]> = [
+  ["", "Tutti"],
+  ["piccolo", "Piccolo"],
+  ["medio", "Medio"],
+  ["grande", "Grande"],
+];
+
+const sexOptions: Array<["" | Dog["sex"], string]> = [
+  ["", "Tutti"],
+  ["M", "Maschio"],
+  ["F", "Femmina"],
+];
+
 interface FilterBarProps {
   sizeFilter: "" | Dog["size"];
   setSizeFilter: (v: "" | Dog["size"]) => void;
@@ -186,83 +219,23 @@ interface FilterBarProps {
   query: string;
   setQuery: (v: string) => void;
   isWide: boolean;
+  filtersOpen: boolean;
+  onToggleFilters: () => void;
 }
 
-/** Filter controls for size, sex, and name/breed text search. */
-function FilterBar({
+function FilterGroups({
   sizeFilter,
   setSizeFilter,
   sexFilter,
   setSexFilter,
   query,
   setQuery,
-  isWide,
-}: FilterBarProps) {
-  const containerStyle: React.CSSProperties = isWide
-    ? {
-        background: "#fff",
-        borderRadius: "0.75rem",
-        padding: "1.25rem",
-        boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
-        display: "flex",
-        flexDirection: "column",
-        gap: "1.25rem",
-      }
-    : {
-        position: "sticky",
-        top: 0,
-        zIndex: 10,
-        background: "#fff",
-        borderBottom: "1px solid #e5e7eb",
-        padding: "0.75rem 1rem",
-        display: "flex",
-        gap: "1rem",
-        overflowX: "auto" as const,
-        alignItems: "flex-start",
-      };
-
-  const labelStyle: React.CSSProperties = {
-    fontSize: "0.8rem",
-    fontWeight: 600,
-    color: "#6b7280",
-    textTransform: "uppercase",
-    letterSpacing: "0.05em",
-    margin: "0 0 0.5rem",
-  };
-
-  const groupStyle: React.CSSProperties = isWide ? {} : { flexShrink: 0 };
-
-  function pillStyle(active: boolean): React.CSSProperties {
-    return {
-      borderRadius: "9999px",
-      padding: "0.3rem 0.85rem",
-      fontSize: "0.85rem",
-      fontWeight: 500,
-      cursor: "pointer",
-      border: active ? "1px solid #1e3a5f" : "1px solid #d1d5db",
-      background: active ? "#1e3a5f" : "#fff",
-      color: active ? "#fff" : "#1e3a5f",
-    };
-  }
-
-  const sizeOptions: Array<["" | Dog["size"], string]> = [
-    ["", "Tutti"],
-    ["piccolo", "Piccolo"],
-    ["medio", "Medio"],
-    ["grande", "Grande"],
-  ];
-
-  const sexOptions: Array<["" | Dog["sex"], string]> = [
-    ["", "Tutti"],
-    ["M", "Maschio"],
-    ["F", "Femmina"],
-  ];
-
+}: Pick<FilterBarProps, "sizeFilter" | "setSizeFilter" | "sexFilter" | "setSexFilter" | "query" | "setQuery">) {
   return (
-    <div style={containerStyle}>
-      <div style={groupStyle}>
+    <>
+      <div>
         <p style={labelStyle}>Taglia</p>
-        <div style={{ display: "flex", gap: "0.4rem", flexWrap: isWide ? ("wrap" as const) : ("nowrap" as const) }}>
+        <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
           {sizeOptions.map(([val, label]) => (
             <button key={val} style={pillStyle(sizeFilter === val)} onClick={() => setSizeFilter(val)}>
               {label}
@@ -271,9 +244,9 @@ function FilterBar({
         </div>
       </div>
 
-      <div style={groupStyle}>
+      <div>
         <p style={labelStyle}>Sesso</p>
-        <div style={{ display: "flex", gap: "0.4rem" }}>
+        <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
           {sexOptions.map(([val, label]) => (
             <button key={val} style={pillStyle(sexFilter === val)} onClick={() => setSexFilter(val)}>
               {label}
@@ -282,7 +255,7 @@ function FilterBar({
         </div>
       </div>
 
-      <div style={{ ...groupStyle, ...(isWide ? {} : { flexShrink: 0, minWidth: "200px" }) }}>
+      <div>
         <p style={labelStyle}>Cerca</p>
         <input
           type="text"
@@ -300,6 +273,97 @@ function FilterBar({
           }}
         />
       </div>
+    </>
+  );
+}
+
+function FilterBar({
+  sizeFilter,
+  setSizeFilter,
+  sexFilter,
+  setSexFilter,
+  query,
+  setQuery,
+  isWide,
+  filtersOpen,
+  onToggleFilters,
+}: FilterBarProps) {
+  const groupProps = { sizeFilter, setSizeFilter, sexFilter, setSexFilter, query, setQuery };
+
+  if (isWide) {
+    return (
+      <div
+        style={{
+          background: "#fff",
+          borderRadius: "0.75rem",
+          padding: "1.25rem",
+          boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
+          display: "flex",
+          flexDirection: "column",
+          gap: "1.25rem",
+          minWidth: 0,
+        }}
+      >
+        <FilterGroups {...groupProps} />
+      </div>
+    );
+  }
+
+  // Mobile: sticky toggle bar + collapsible vertical filter body
+  return (
+    <div
+      style={{
+        position: "sticky",
+        top: "var(--navbar-height)",
+        zIndex: 10,
+        background: "#fff",
+        borderBottom: "1px solid #e5e7eb",
+      }}
+    >
+      {/* Toggle row — always visible */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          padding: "0.75rem 1rem",
+        }}
+      >
+        <span style={{ fontWeight: 600, fontSize: "0.9rem", color: "#1e3a5f" }}>Filtri</span>
+        <button
+          onClick={onToggleFilters}
+          style={{
+            background: "none",
+            border: "1px solid #d1d5db",
+            borderRadius: "0.5rem",
+            padding: "0.3rem 0.75rem",
+            fontSize: "0.85rem",
+            cursor: "pointer",
+            color: "#1e3a5f",
+            fontWeight: 500,
+            display: "flex",
+            alignItems: "center",
+            gap: "0.35rem",
+          }}
+        >
+          {filtersOpen ? "Nascondi ▲" : "Mostra filtri ▼"}
+        </button>
+      </div>
+
+      {/* Collapsible filter body */}
+      {filtersOpen && (
+        <div
+          style={{
+            padding: "0 1rem 1rem",
+            display: "flex",
+            flexDirection: "column",
+            gap: "1rem",
+            borderTop: "1px solid #f3f4f6",
+          }}
+        >
+          <FilterGroups {...groupProps} />
+        </div>
+      )}
     </div>
   );
 }
@@ -308,7 +372,7 @@ function FilterBar({
  * Public listing page for all shelter dogs available for adoption.
  * Fetches all dogs on mount, excludes adopted dogs, and applies client-side
  * filters for size, sex, and name/breed text search.
- * Shows a sticky filter bar on mobile and a sidebar layout on desktop (≥768 px).
+ * Shows a sticky collapsible filter bar on mobile and a sidebar layout on desktop (≥768 px).
  * Tracks a page view on mount.
  */
 export default function DogsListPage() {
@@ -318,6 +382,7 @@ export default function DogsListPage() {
   const [sizeFilter, setSizeFilter] = useState<"" | Dog["size"]>("");
   const [sexFilter, setSexFilter] = useState<"" | Dog["sex"]>("");
   const [query, setQuery] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   usePageView("/cani");
 
@@ -354,6 +419,8 @@ export default function DogsListPage() {
     query,
     setQuery,
     isWide,
+    filtersOpen,
+    onToggleFilters: () => setFiltersOpen((o) => !o),
   };
 
   const grid = (
@@ -393,7 +460,7 @@ export default function DogsListPage() {
 
   return (
     <main style={{ background: "#f5f0eb", minHeight: "calc(100vh - 128px)", width: "100%" }}>
-      {/* ── Header ─────────────────────────────────────────────────────── */}
+      {/* Header — scrolls away on mobile, revealing the sticky filter bar */}
       <div style={{ background: "#1e3a5f", padding: "2.5rem 1.5rem" }}>
         <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
           <h1 style={{ color: "#fff", fontWeight: 800, fontSize: "2rem", margin: 0 }}>
@@ -405,7 +472,7 @@ export default function DogsListPage() {
         </div>
       </div>
 
-      {/* ── Layout: sidebar on desktop, stacked on mobile ─────────────── */}
+      {/* Desktop: sidebar + grid */}
       {isWide ? (
         <div
           style={{
@@ -422,7 +489,7 @@ export default function DogsListPage() {
               width: "220px",
               flexShrink: 0,
               position: "sticky",
-              top: "1rem",
+              top: "calc(var(--navbar-height) + 1rem)",
               alignSelf: "flex-start",
             }}
           >
@@ -431,6 +498,7 @@ export default function DogsListPage() {
           <div style={{ flex: 1, minWidth: 0 }}>{content}</div>
         </div>
       ) : (
+        /* Mobile: sticky filter toggle, then card grid below */
         <>
           <FilterBar {...filterBarProps} />
           <div style={{ padding: "1rem" }}>{content}</div>
