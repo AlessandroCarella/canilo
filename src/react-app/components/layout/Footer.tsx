@@ -28,110 +28,105 @@ function MapPinIcon() {
   );
 }
 
-const footerStyles = {
-  footer: {
-    borderTop: "1px solid var(--color-border)",
-    background: "var(--color-surface-2)",
-    padding: "2.5rem 0 2rem",
-    marginTop: "auto",
-  } as React.CSSProperties,
-  inner: {
-    width: "100%",
-    maxWidth: "var(--container-max)",
-    margin: "0 auto",
-    padding: "0 var(--container-px)",
-    display: "grid",
-    gridTemplateColumns: "1fr",
-    gap: "2rem",
-  } as React.CSSProperties,
-  brand: {
-    fontFamily: "var(--font-display)",
-    fontSize: "var(--text-lg)",
-    fontWeight: 700,
-    color: "var(--color-anchor-800)",
-    margin: 0,
-  } as React.CSSProperties,
-  addressLink: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "0.5rem",
-    color: "var(--color-text-muted)",
-    fontSize: "var(--text-sm)",
-    marginTop: "0.5rem",
-    transition: "color var(--duration-base) var(--ease)",
-  } as React.CSSProperties,
-  socialRow: {
-    display: "flex",
-    gap: "0.75rem",
-    marginTop: "1rem",
-  } as React.CSSProperties,
-  socialBtn: {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    width: "40px",
-    height: "40px",
-    borderRadius: "var(--radius-full)",
-    background: "var(--color-surface)",
-    color: "var(--color-anchor-700)",
-    border: "1px solid var(--color-border)",
-    transition:
-      "background-color var(--duration-base) var(--ease), color var(--duration-base) var(--ease), border-color var(--duration-base) var(--ease)",
-  } as React.CSSProperties,
-  legal: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "0.5rem",
-  } as React.CSSProperties,
-  legalLink: {
-    color: "var(--color-text-muted)",
-    fontSize: "var(--text-sm)",
-  } as React.CSSProperties,
-  bottom: {
-    maxWidth: "var(--container-max)",
-    margin: "1.5rem auto 0",
-    padding: "1rem var(--container-px) 0",
-    borderTop: "1px solid var(--color-border)",
-    color: "var(--color-text-subtle)",
-    fontSize: "var(--text-xs)",
-    textAlign: "center" as const,
-  } as React.CSSProperties,
-};
-
 /**
- * Site footer with shelter name, address (linked to Google Maps), social
- * media buttons (Instagram + Facebook), and legal links (/privacy, /cookie).
- * No email contact — visitors reach the shelter via WhatsApp from /contatti.
+ * Site footer — deep warm brown background, cream text, terracotta top border.
  */
 export default function Footer() {
+  const FOOTER_BG = "#2E241C";
+  const TEXT_PRIMARY = "#FDF7ED";
+  const TEXT_SECONDARY = "rgba(253, 247, 237, 0.70)";
+  const ACCENT = "#D4A84B";
+  const BORDER_TOP = "#C4704A";
+
   return (
-    <footer style={footerStyles.footer}>
+    <footer
+      style={{
+        background: FOOTER_BG,
+        borderTop: `3px solid ${BORDER_TOP}`,
+        padding: "2.5rem 0 2rem",
+        marginTop: "auto",
+      }}
+    >
+      {/* Wave separator at the top — draws the preceding section into the footer */}
       <div
         style={{
-          ...footerStyles.inner,
+          width: "100%",
+          maxWidth: "var(--container-max)",
+          margin: "0 auto",
+          padding: "0 var(--container-px)",
+          display: "grid",
           gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)",
+          gap: "2rem",
         }}
         className="footer-grid"
       >
+        {/* Brand + address + social */}
         <div>
-          <p style={footerStyles.brand}>{SHELTER_INFO.name}</p>
+          <p
+            style={{
+              fontFamily: "var(--font-display)",
+              fontSize: "var(--text-lg)",
+              fontWeight: 700,
+              color: TEXT_PRIMARY,
+              margin: 0,
+            }}
+          >
+            {SHELTER_INFO.name}
+          </p>
+
           <a
             href={SHELTER_LINKS.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            style={footerStyles.addressLink}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              color: TEXT_SECONDARY,
+              fontSize: "var(--text-sm)",
+              marginTop: "0.5rem",
+              transition: "color var(--duration-base) ease-out",
+              fontFamily: "var(--font-sans)",
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = ACCENT)}
+            onMouseLeave={(e) => (e.currentTarget.style.color = TEXT_SECONDARY)}
             aria-label="Apri indirizzo del rifugio in Google Maps"
           >
             <MapPinIcon />
             {SHELTER_INFO.address}, {SHELTER_INFO.city}
           </a>
 
-          <div style={footerStyles.socialRow} aria-label="Profili social del rifugio">
+          <div
+            style={{ display: "flex", gap: "0.75rem", marginTop: "1rem" }}
+            aria-label="Profili social del rifugio"
+          >
             <a
               href={SHELTER_LINKS.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              style={footerStyles.socialBtn}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: "40px",
+                height: "40px",
+                borderRadius: "var(--radius-full)",
+                background: "rgba(253, 247, 237, 0.08)",
+                color: TEXT_SECONDARY,
+                border: "1px solid rgba(253, 247, 237, 0.15)",
+                cursor: "pointer",
+                transition: "all var(--duration-base) ease-out",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = ACCENT;
+                e.currentTarget.style.borderColor = ACCENT;
+                e.currentTarget.style.background = "rgba(212, 168, 75, 0.12)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = TEXT_SECONDARY;
+                e.currentTarget.style.borderColor = "rgba(253, 247, 237, 0.15)";
+                e.currentTarget.style.background = "rgba(253, 247, 237, 0.08)";
+              }}
               aria-label="Instagram del Canile Sanitario di Bari"
             >
               <InstagramIcon />
@@ -140,7 +135,29 @@ export default function Footer() {
               href={SHELTER_LINKS.facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
-              style={footerStyles.socialBtn}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: "40px",
+                height: "40px",
+                borderRadius: "var(--radius-full)",
+                background: "rgba(253, 247, 237, 0.08)",
+                color: TEXT_SECONDARY,
+                border: "1px solid rgba(253, 247, 237, 0.15)",
+                cursor: "pointer",
+                transition: "all var(--duration-base) ease-out",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = ACCENT;
+                e.currentTarget.style.borderColor = ACCENT;
+                e.currentTarget.style.background = "rgba(212, 168, 75, 0.12)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = TEXT_SECONDARY;
+                e.currentTarget.style.borderColor = "rgba(253, 247, 237, 0.15)";
+                e.currentTarget.style.background = "rgba(253, 247, 237, 0.08)";
+              }}
               aria-label="Facebook del Canile Sanitario di Bari"
             >
               <FacebookIcon />
@@ -148,15 +165,49 @@ export default function Footer() {
           </div>
         </div>
 
+        {/* Legal links */}
         <nav aria-label="Link legali">
-          <ul style={{ listStyle: "none", margin: 0, padding: 0, ...footerStyles.legal }}>
+          <p
+            style={{
+              fontFamily: "var(--font-sans)",
+              fontWeight: 600,
+              fontSize: "var(--text-sm)",
+              color: TEXT_PRIMARY,
+              margin: "0 0 0.75rem",
+              textTransform: "uppercase",
+              letterSpacing: "0.06em",
+            }}
+          >
+            Legale
+          </p>
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "0.5rem" }}>
             <li>
-              <Link to="/privacy" style={footerStyles.legalLink}>
+              <Link
+                to="/privacy"
+                style={{
+                  color: TEXT_SECONDARY,
+                  fontSize: "var(--text-sm)",
+                  fontFamily: "var(--font-sans)",
+                  transition: "color var(--duration-base) ease-out",
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = ACCENT)}
+                onMouseLeave={(e) => (e.currentTarget.style.color = TEXT_SECONDARY)}
+              >
                 Privacy Policy
               </Link>
             </li>
             <li>
-              <Link to="/cookie" style={footerStyles.legalLink}>
+              <Link
+                to="/cookie"
+                style={{
+                  color: TEXT_SECONDARY,
+                  fontSize: "var(--text-sm)",
+                  fontFamily: "var(--font-sans)",
+                  transition: "color var(--duration-base) ease-out",
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = ACCENT)}
+                onMouseLeave={(e) => (e.currentTarget.style.color = TEXT_SECONDARY)}
+              >
                 Cookie Policy
               </Link>
             </li>
@@ -164,7 +215,18 @@ export default function Footer() {
         </nav>
       </div>
 
-      <p style={footerStyles.bottom}>
+      <p
+        style={{
+          maxWidth: "var(--container-max)",
+          margin: "1.5rem auto 0",
+          padding: "1rem var(--container-px) 0",
+          borderTop: "1px solid rgba(253, 247, 237, 0.10)",
+          color: TEXT_SECONDARY,
+          fontSize: "var(--text-xs)",
+          textAlign: "center",
+          fontFamily: "var(--font-sans)",
+        }}
+      >
         © {new Date().getFullYear()} {SHELTER_INFO.name}. Tutti i diritti riservati.
       </p>
     </footer>

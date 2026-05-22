@@ -47,7 +47,7 @@ function ChevronDownIcon({ open }: { open: boolean }) {
       aria-hidden="true"
       style={{
         transform: open ? "rotate(180deg)" : "rotate(0deg)",
-        transition: "transform var(--duration-base) var(--ease)",
+        transition: "transform var(--duration-base) ease-out",
         flexShrink: 0,
       }}
     >
@@ -81,62 +81,67 @@ const FAQ_ITEMS = [
   },
 ];
 
+// ─── Shared card style ────────────────────────────────────────────────────────
+
+const cardStyle: CSSProperties = {
+  background: "var(--color-bg-surface)",
+  border: "1px solid var(--color-border)",
+  borderRadius: "var(--radius-lg)",
+  padding: "2rem",
+  marginBottom: "1.5rem",
+  boxShadow: "var(--shadow-sm)",
+};
+
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 /**
- * Prominent WhatsApp call-to-action block. On click, fires a general contact
- * tracking event and opens the WhatsApp deep-link in a new tab.
+ * Prominent WhatsApp call-to-action block.
  */
 function WhatsAppSection({ config }: { config: SiteConfig | null }) {
   const waUrl = buildWhatsAppUrl(config?.whatsappNumber, config?.whatsappDefaultMessage);
 
-  const sectionStyle: CSSProperties = {
-    background: "var(--color-surface)",
-    border: "1px solid var(--color-border)",
-    borderRadius: "var(--radius-lg)",
-    padding: "2.5rem 2rem",
-    textAlign: "center",
-    marginBottom: "1.5rem",
-    boxShadow: "var(--shadow-sm)",
-  };
-
-  const buttonStyle: CSSProperties = {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "0.5rem",
-    background: "var(--color-whatsapp)",
-    color: "#fff",
-    fontWeight: 700,
-    fontSize: "1.0625rem",
-    padding: "0.875rem 2rem",
-    borderRadius: "var(--radius-full)",
-    textDecoration: "none",
-    cursor: "pointer",
-    border: "none",
-    boxShadow: "0 4px 14px rgba(18, 140, 79, 0.30)",
-    transition:
-      "background-color var(--duration-base) var(--ease), transform var(--duration-fast) var(--ease)",
-    minHeight: "48px",
-  };
-
   return (
-    <section style={sectionStyle}>
+    <section style={{ ...cardStyle, textAlign: "center", padding: "2.5rem 2rem" }}>
       <a
         href={waUrl}
         target="_blank"
         rel="noopener noreferrer"
-        style={buttonStyle}
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "0.5rem",
+          background: "var(--color-whatsapp)",
+          color: "var(--color-text-on-primary)",
+          fontFamily: "var(--font-sans)",
+          fontWeight: 700,
+          fontSize: "1.0625rem",
+          padding: "0.9rem 2rem",
+          borderRadius: "var(--radius-full)",
+          textDecoration: "none",
+          cursor: "pointer",
+          border: "none",
+          boxShadow: "0 4px 14px rgba(18, 140, 79, 0.30)",
+          transition: "all var(--duration-base) ease-out",
+          minHeight: "48px",
+        }}
         onClick={() => trackGeneralContact().catch(() => {})}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.background = "var(--color-whatsapp-hover)";
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.background = "var(--color-whatsapp)";
+        }}
       >
         <WhatsAppIcon />
         Scrivici su WhatsApp
       </a>
       <p
         style={{
-          color: "var(--color-text-muted)",
+          color: "var(--color-text-secondary)",
           marginTop: "1rem",
           marginBottom: 0,
           fontSize: "0.875rem",
+          fontFamily: "var(--font-sans)",
         }}
       >
         Rispondiamo durante gli orari di apertura
@@ -146,50 +151,38 @@ function WhatsAppSection({ config }: { config: SiteConfig | null }) {
 }
 
 /**
- * Shelter address and opening hours card. Address text is linked to Google Maps.
+ * Shelter address and opening hours card.
  */
 function ShelterInfoSection() {
-  const sectionStyle: CSSProperties = {
-    background: "var(--color-surface)",
-    border: "1px solid var(--color-border)",
-    borderRadius: "var(--radius-lg)",
-    padding: "2rem",
-    marginBottom: "1.5rem",
-    boxShadow: "var(--shadow-sm)",
-  };
-
   const labelStyle: CSSProperties = {
+    fontFamily: "var(--font-sans)",
     fontWeight: 700,
-    color: "var(--color-anchor-700)",
+    color: "var(--color-primary)",
     marginBottom: "0.25rem",
     marginTop: 0,
-    fontSize: "0.75rem",
+    fontSize: "0.7rem",
     textTransform: "uppercase",
-    letterSpacing: "0.06em",
+    letterSpacing: "0.07em",
   };
 
   const valueStyle: CSSProperties = {
-    color: "var(--color-text)",
+    color: "var(--color-text-primary)",
+    fontFamily: "var(--font-sans)",
     margin: "0 0 1.5rem",
-    lineHeight: 1.6,
-  };
-
-  const mapsLinkStyle: CSSProperties = {
-    color: "var(--color-anchor-700)",
-    textDecoration: "underline",
-    textUnderlineOffset: "3px",
-    transition: "color var(--duration-base) var(--ease)",
+    lineHeight: 1.65,
   };
 
   return (
-    <section style={sectionStyle}>
+    <section style={cardStyle}>
       <h2
         style={{
-          color: "var(--color-anchor-800)",
-          fontWeight: 800,
+          fontFamily: "var(--font-display)",
+          color: "var(--color-text-primary)",
+          fontWeight: 700,
           fontSize: "1.25rem",
           marginTop: 0,
           marginBottom: "1.5rem",
+          fontStyle: "italic",
         }}
       >
         Dove siamo
@@ -204,7 +197,15 @@ function ShelterInfoSection() {
           href={SHELTER_LINKS.mapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          style={mapsLinkStyle}
+          style={{
+            color: "var(--color-primary)",
+            textDecoration: "underline",
+            textUnderlineOffset: "3px",
+            fontFamily: "var(--font-sans)",
+            transition: "color var(--duration-base) ease-out",
+          }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-primary-dark)")}
+          onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-primary)")}
         >
           {SHELTER_INFO.address}, {SHELTER_INFO.city}
         </a>
@@ -226,41 +227,35 @@ function ShelterInfoSection() {
  * Social media row — Instagram + Facebook buttons.
  */
 function SocialSection() {
-  const sectionStyle: CSSProperties = {
-    background: "var(--color-surface)",
-    border: "1px solid var(--color-border)",
-    borderRadius: "var(--radius-lg)",
-    padding: "2rem",
-    marginBottom: "1.5rem",
-    boxShadow: "var(--shadow-sm)",
-  };
-
   const linkStyle: CSSProperties = {
     display: "inline-flex",
     alignItems: "center",
     gap: "0.6rem",
-    padding: "0.6rem 1.1rem",
+    padding: "0.6rem 1.25rem",
     borderRadius: "var(--radius-full)",
-    background: "var(--color-surface-2)",
-    color: "var(--color-anchor-700)",
+    background: "var(--color-bg-muted)",
+    color: "var(--color-text-secondary)",
+    fontFamily: "var(--font-sans)",
     fontWeight: 600,
     fontSize: "0.95rem",
     textDecoration: "none",
     border: "1px solid var(--color-border)",
-    transition:
-      "background-color var(--duration-base) var(--ease), color var(--duration-base) var(--ease), border-color var(--duration-base) var(--ease)",
+    transition: "all var(--duration-base) ease-out",
     minHeight: "44px",
+    cursor: "pointer",
   };
 
   return (
-    <section style={sectionStyle}>
+    <section style={cardStyle}>
       <h2
         style={{
-          color: "var(--color-anchor-800)",
-          fontWeight: 800,
+          fontFamily: "var(--font-display)",
+          color: "var(--color-text-primary)",
+          fontWeight: 700,
           fontSize: "1.25rem",
           marginTop: 0,
           marginBottom: "1.25rem",
+          fontStyle: "italic",
         }}
       >
         Seguici sui social
@@ -271,6 +266,16 @@ function SocialSection() {
           target="_blank"
           rel="noopener noreferrer"
           style={linkStyle}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = "var(--color-primary)";
+            e.currentTarget.style.color = "var(--color-text-on-primary)";
+            e.currentTarget.style.borderColor = "var(--color-primary)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = "var(--color-bg-muted)";
+            e.currentTarget.style.color = "var(--color-text-secondary)";
+            e.currentTarget.style.borderColor = "var(--color-border)";
+          }}
         >
           <InstagramIcon />
           Instagram
@@ -280,6 +285,16 @@ function SocialSection() {
           target="_blank"
           rel="noopener noreferrer"
           style={linkStyle}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = "var(--color-primary)";
+            e.currentTarget.style.color = "var(--color-text-on-primary)";
+            e.currentTarget.style.borderColor = "var(--color-primary)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = "var(--color-bg-muted)";
+            e.currentTarget.style.color = "var(--color-text-secondary)";
+            e.currentTarget.style.borderColor = "var(--color-border)";
+          }}
         >
           <FacebookIcon />
           Facebook
@@ -293,18 +308,18 @@ function SocialSection() {
  * Embedded Google Maps iframe for the shelter location.
  */
 function MapSection() {
-  const style: CSSProperties = {
-    background: "var(--color-surface)",
-    border: "1px solid var(--color-border)",
-    borderRadius: "var(--radius-lg)",
-    overflow: "hidden",
-    minHeight: "300px",
-    marginBottom: "1.5rem",
-    boxShadow: "var(--shadow-sm)",
-  };
-
   return (
-    <div style={style}>
+    <div
+      style={{
+        background: "var(--color-bg-surface)",
+        border: "1px solid var(--color-border)",
+        borderRadius: "var(--radius-lg)",
+        overflow: "hidden",
+        minHeight: "300px",
+        marginBottom: "1.5rem",
+        boxShadow: "var(--shadow-sm)",
+      }}
+    >
       <iframe
         title={`Mappa: ${SHELTER_INFO.name}`}
         src="https://www.google.com/maps?q=Canile+Sanitario+BARI,+Via+dei+Fiordalisi+24,+Bari&output=embed"
@@ -319,8 +334,7 @@ function MapSection() {
 }
 
 /**
- * Accordion with hardcoded Italian FAQ items about the adoption process.
- * Multiple items can be open simultaneously — each item toggles independently.
+ * Accordion FAQ — multiple items can be open simultaneously.
  */
 function FaqAccordion() {
   const [openIndexes, setOpenIndexes] = useState<Set<number>>(new Set());
@@ -334,28 +348,30 @@ function FaqAccordion() {
     });
   };
 
-  const containerStyle: CSSProperties = {
-    background: "var(--color-surface)",
-    border: "1px solid var(--color-border)",
-    borderRadius: "var(--radius-lg)",
-    overflow: "hidden",
-    boxShadow: "var(--shadow-sm)",
-    marginBottom: "1.5rem",
-  };
-
   return (
     <section>
       <h2
         style={{
-          color: "var(--color-anchor-800)",
-          fontWeight: 800,
+          fontFamily: "var(--font-display)",
+          color: "var(--color-text-primary)",
+          fontWeight: 700,
           fontSize: "1.25rem",
           marginBottom: "1rem",
+          fontStyle: "italic",
         }}
       >
         Domande frequenti
       </h2>
-      <div style={containerStyle}>
+      <div
+        style={{
+          background: "var(--color-bg-surface)",
+          border: "1px solid var(--color-border)",
+          borderRadius: "var(--radius-lg)",
+          overflow: "hidden",
+          boxShadow: "var(--shadow-sm)",
+          marginBottom: "1.5rem",
+        }}
+      >
         {FAQ_ITEMS.map((item, i) => {
           const isOpen = openIndexes.has(i);
           const isLast = i === FAQ_ITEMS.length - 1;
@@ -364,7 +380,9 @@ function FaqAccordion() {
           return (
             <div
               key={i}
-              style={{ borderBottom: isLast ? "none" : "1px solid var(--color-border)" }}
+              style={{
+                borderBottom: isLast ? "none" : "1px solid var(--color-border)",
+              }}
             >
               <button
                 id={headerId}
@@ -377,20 +395,22 @@ function FaqAccordion() {
                   justifyContent: "space-between",
                   alignItems: "center",
                   gap: "1rem",
-                  padding: "1rem 1.5rem",
-                  background: "none",
+                  padding: "1.125rem 1.5rem",
+                  background: isOpen ? "var(--color-bg-muted)" : "none",
                   border: "none",
                   cursor: "pointer",
                   textAlign: "left",
+                  fontFamily: "var(--font-sans)",
                   fontWeight: 600,
-                  color: "var(--color-anchor-800)",
+                  color: "var(--color-text-primary)",
                   fontSize: "1rem",
                   lineHeight: 1.4,
                   minHeight: "56px",
+                  transition: "background-color var(--duration-base) ease-out",
                 }}
               >
                 {item.question}
-                <span style={{ color: "var(--color-text-muted)" }}>
+                <span style={{ color: "var(--color-primary)", flexShrink: 0 }}>
                   <ChevronDownIcon open={isOpen} />
                 </span>
               </button>
@@ -400,10 +420,13 @@ function FaqAccordion() {
                   role="region"
                   aria-labelledby={headerId}
                   style={{
-                    padding: "0 1.5rem 1.25rem",
-                    color: "var(--color-text-muted)",
-                    lineHeight: 1.65,
+                    padding: "0 1.5rem 1.5rem",
+                    color: "var(--color-text-secondary)",
+                    lineHeight: 1.75,
                     fontSize: "0.9375rem",
+                    fontFamily: "var(--font-sans)",
+                    borderTop: "1px solid var(--color-border)",
+                    paddingTop: "1rem",
                   }}
                 >
                   {item.answer}
@@ -421,9 +444,6 @@ function FaqAccordion() {
 
 /**
  * Public contact page for the shelter (`/contatti`).
- * Tracks a page view on mount and loads shelter config for WhatsApp data.
- * Shelter name/address are static (from `shelter.ts`); WhatsApp values come
- * from the runtime API config.
  */
 export default function ContactPage() {
   const [config, setConfig] = useState<SiteConfig | null>(null);
@@ -437,14 +457,22 @@ export default function ContactPage() {
   }, []);
 
   return (
-    <main style={{ background: "var(--color-surface-2)", minHeight: "100vh" }}>
-      <div style={{ background: "var(--color-anchor-700)", padding: "3rem 1.5rem" }}>
-        <div style={{ maxWidth: "720px", margin: "0 auto", textAlign: "center" }}>
+    <main style={{ background: "var(--color-bg-base)", minHeight: "100vh" }}>
+      {/* Header */}
+      <div
+        style={{
+          background: "var(--color-primary)",
+          padding: "3rem 1.5rem 0",
+          position: "relative",
+        }}
+      >
+        <div style={{ maxWidth: "720px", margin: "0 auto", textAlign: "center", paddingBottom: "3rem" }}>
           <h1
             style={{
-              color: "#fff",
-              fontWeight: 800,
-              fontSize: "2rem",
+              fontFamily: "var(--font-display)",
+              color: "var(--color-text-on-primary)",
+              fontWeight: 700,
+              fontSize: "clamp(1.75rem, 1rem + 2.5vw, 2.5rem)",
               margin: 0,
             }}
           >
@@ -452,15 +480,24 @@ export default function ContactPage() {
           </h1>
           <p
             style={{
-              color: "var(--color-anchor-100)",
+              color: "rgba(253, 247, 237, 0.85)",
               marginTop: "0.75rem",
               marginBottom: 0,
               fontSize: "1.0625rem",
+              fontFamily: "var(--font-sans)",
             }}
           >
             Scrivici su WhatsApp per informazioni sulle adozioni
           </p>
         </div>
+        <svg
+          viewBox="0 0 1440 48"
+          preserveAspectRatio="none"
+          style={{ display: "block", width: "100%", height: "48px", marginBottom: "-1px" }}
+          aria-hidden="true"
+        >
+          <path d="M0,24 C360,48 1080,0 1440,24 L1440,48 L0,48 Z" fill="var(--color-bg-base)" />
+        </svg>
       </div>
 
       <div

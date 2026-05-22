@@ -1,144 +1,154 @@
 /* ============================================================
-   Navbar — desktop links + mobile hamburger menu
+   Navbar — Organic Biophilic design
    ============================================================ */
 
 .navbar {
-	background: var(--color-surface);
-	border-bottom: 1px solid var(--color-border);
-	position: sticky;
-	top: 0;
-	z-index: 50;
+  background: var(--color-bg-surface);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
 }
 
 .navbar-inner {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	height: var(--navbar-height);
-	max-width: var(--container-max);
-	margin-inline: auto;
-	padding-inline: var(--container-px);
-	gap: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--navbar-height);
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-px);
+  gap: var(--space-4);
 }
 
 .navbar-brand {
-	font-family: var(--font-display);
-	font-weight: 800;
-	font-size: var(--text-xl);
-	color: var(--color-anchor-700);
-	letter-spacing: var(--tracking-tight);
-	transition: color var(--duration-base) var(--ease);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-xl);
+  color: var(--color-text-primary);
+  letter-spacing: var(--tracking-tight);
+  transition: color var(--duration-base) ease-out;
 }
 
 .navbar-brand:hover {
-	color: var(--color-primary-600);
+  color: var(--color-primary);
 }
 
 /* Desktop links — hidden on mobile */
 .navbar-links {
-	display: none;
-	gap: var(--space-8);
-	list-style: none;
-	margin: 0;
-	padding: 0;
+  display: none;
+  gap: var(--space-8);
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .navbar-links a {
-	display: inline-block;
-	padding: var(--space-2) 0;
-	color: var(--color-text);
-	font-weight: 500;
-	font-size: var(--text-base);
-	position: relative;
-	transition: color var(--duration-base) var(--ease);
+  display: inline-block;
+  padding: var(--space-2) 0;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  font-size: var(--text-base);
+  font-family: var(--font-sans);
+  letter-spacing: 0.01em;
+  position: relative;
+  transition: color var(--duration-base) ease-out;
 }
 
 .navbar-links a::after {
-	content: "";
-	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: -2px;
-	height: 2px;
-	background: var(--color-primary-500);
-	transform: scaleX(0);
-	transform-origin: left;
-	transition: transform var(--duration-base) var(--ease);
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-base) ease-out;
+  border-radius: var(--radius-full);
 }
 
-.navbar-links a:hover {
-	color: var(--color-primary-600);
+.navbar-links a:hover,
+.navbar-links a[aria-current="page"] {
+  color: var(--color-primary);
 }
 
 .navbar-links a:hover::after,
-.navbar-links a:focus-visible::after {
-	transform: scaleX(1);
+.navbar-links a:focus-visible::after,
+.navbar-links a[aria-current="page"]::after {
+  transform: scaleX(1);
 }
 
 /* Hamburger — visible on mobile only */
 .navbar-toggle {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 44px;
-	height: 44px;
-	border-radius: var(--radius-md);
-	background: transparent;
-	color: var(--color-anchor-700);
-	cursor: pointer;
-	transition: background-color var(--duration-base) var(--ease);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: background-color var(--duration-base) ease-out;
 }
 
 .navbar-toggle:hover {
-	background: var(--color-surface-2);
+  background: var(--color-bg-muted);
+  color: var(--color-primary);
 }
 
 .navbar-toggle:focus-visible {
-	box-shadow: var(--shadow-focus);
-	outline: none;
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
 }
 
 /* Mobile menu panel */
 .navbar-mobile {
-	border-top: 1px solid var(--color-border);
-	background: var(--color-surface);
-	padding: var(--space-2) var(--container-px) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-surface);
+  padding: var(--space-2) var(--container-px) var(--space-4);
 }
 
 .navbar-mobile ul {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-1);
-	max-width: var(--container-max);
-	margin-inline: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: var(--container-max);
+  margin-inline: auto;
 }
 
 .navbar-mobile a {
-	display: block;
-	padding: var(--space-3) var(--space-2);
-	color: var(--color-text);
-	font-weight: 500;
-	font-size: var(--text-lg);
-	border-radius: var(--radius-md);
-	transition: background-color var(--duration-base) var(--ease);
+  display: block;
+  padding: var(--space-3) var(--space-2);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  font-family: var(--font-sans);
+  font-size: var(--text-lg);
+  border-radius: var(--radius-md);
+  transition: all var(--duration-base) ease-out;
 }
 
 .navbar-mobile a:hover {
-	background: var(--color-surface-2);
-	color: var(--color-primary-600);
+  background: var(--color-bg-muted);
+  color: var(--color-primary);
+  padding-left: var(--space-4);
 }
 
 /* Responsive switch — desktop ≥ 768px */
 @media (min-width: 768px) {
-	.navbar-links {
-		display: flex;
-	}
+  .navbar-links {
+    display: flex;
+  }
 
-	.navbar-toggle,
-	.navbar-mobile {
-		display: none !important;
-	}
+  .navbar-toggle,
+  .navbar-mobile {
+    display: none !important;
+  }
 }
