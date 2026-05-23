@@ -29,10 +29,43 @@ export interface StatsResponse {
 // Internal helpers
 // ---------------------------------------------------------------------------
 
+const TOKEN_KEY = "canilo_auth_token";
+
+export function getStoredToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function storeToken(token: string): void {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearStoredToken(): void {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
 async function fetchJSON<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} — ${url}`);
   return res.json() as Promise<T>;
+}
+
+function authHeaders(extra?: HeadersInit): Headers {
+  const h = new Headers(extra);
+  const token = getStoredToken();
+  if (token) h.set("Authorization", `Bearer ${token}`);
+  return h;
+}
+
+async function authFetchJSON<T>(url: string, init: RequestInit = {}): Promise<T> {
+  const headers = authHeaders(init.headers);
+  const res = await fetch(url, { ...init, headers });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} — ${url}`);
+  return res.json() as Promise<T>;
+}
+
+async function authFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const headers = authHeaders(init.headers);
+  return fetch(url, { ...init, headers });
 }
 
 // ---------------------------------------------------------------------------
@@ -111,7 +144,7 @@ export interface CreateDogPayload {
 export async function uploadMedia(file: File): Promise<{ key: string }> {
   const fd = new FormData();
   fd.append("file", file);
-  return fetchJSON<{ key: string }>("/api/imagesVideo/upload", { method: "POST", body: fd });
+  return authFetchJSON<{ key: string }>("/api/imagesVideo/upload", { method: "POST", body: fd });
 }
 
 /**
@@ -121,7 +154,7 @@ export async function uploadMedia(file: File): Promise<{ key: string }> {
  * @endpoint `POST /api/dogs`
  */
 export async function createDog(payload: CreateDogPayload): Promise<Dog> {
-  return fetchJSON<Dog>("/api/dogs", {
+  return authFetchJSON<Dog>("/api/dogs", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -137,7 +170,7 @@ export async function createDog(payload: CreateDogPayload): Promise<Dog> {
  * @endpoint `PATCH /api/dogs/:id`
  */
 export async function updateDogStatus(id: string, status: Dog["status"]): Promise<Dog> {
-  return fetchJSON<Dog>(`/api/dogs/${id}`, {
+  return authFetchJSON<Dog>(`/api/dogs/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ status }),
@@ -151,7 +184,7 @@ export async function updateDogStatus(id: string, status: Dog["status"]): Promis
  * @endpoint `DELETE /api/dogs/:id`
  */
 export async function removeDog(id: string): Promise<void> {
-  const res = await fetch(`/api/dogs/${id}`, { method: "DELETE" });
+  const res = await authFetch(`/api/dogs/${id}`, { method: "DELETE" });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/dogs/${id}`);
 }
 
@@ -166,7 +199,7 @@ export async function removeDog(id: string): Promise<void> {
  * @endpoint `GET /api/admin/dogs`
  */
 export async function adminGetAllDogs(): Promise<Dog[]> {
-  return fetchJSON<Dog[]>("/api/admin/dogs");
+  return authFetchJSON<Dog[]>("/api/admin/dogs");
 }
 
 /**
@@ -179,7 +212,7 @@ export async function adminGetAllDogs(): Promise<Dog[]> {
  * @endpoint `POST /api/admin/dogs`
  */
 export async function adminSaveDog(data: FormData): Promise<Dog> {
-  return fetchJSON<Dog>("/api/admin/dogs", { method: "POST", body: data });
+  return authFetchJSON<Dog>("/api/admin/dogs", { method: "POST", body: data });
 }
 
 /**
@@ -214,7 +247,7 @@ export interface UpdateDogPayload {
  * @endpoint `PUT /api/admin/dogs/:id`
  */
 export async function adminUpdateDog(id: string, payload: UpdateDogPayload): Promise<Dog> {
-  return fetchJSON<Dog>(`/api/admin/dogs/${id}`, {
+  return authFetchJSON<Dog>(`/api/admin/dogs/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -228,7 +261,7 @@ export async function adminUpdateDog(id: string, payload: UpdateDogPayload): Pro
  * @endpoint `DELETE /api/admin/dogs/:id`
  */
 export async function adminDeleteDog(id: string): Promise<void> {
-  const res = await fetch(`/api/admin/dogs/${id}`, { method: "DELETE" });
+  const res = await authFetch(`/api/admin/dogs/${id}`, { method: "DELETE" });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/admin/dogs/${id}`);
 }
 
@@ -291,5 +324,38 @@ export async function trackGeneralContact(): Promise<void> {
  */
 export async function adminGetStats(from: string, to: string): Promise<StatsResponse> {
   const params = new URLSearchParams({ from, to });
-  return fetchJSON<StatsResponse>(`/api/admin/stats?${params}`);
+  return authFetchJSON<StatsResponse>(`/api/admin/stats?${params}`);
+}
+
+// ---------------------------------------------------------------------------
+// Auth & user management API
+// ---------------------------------------------------------------------------
+
+/** Lists all registered usernames. Admin only. */
+export async function listUsers(): Promise<string[]> {
+  return authFetchJSON<string[]>("/api/admin/users");
+}
+
+/** Creates a new user account. Admin only. */
+export async function createUser(username: string, password: string): Promise<void> {
+  await authFetchJSON("/api/admin/users", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+}
+
+/** Changes the password for a user. Non-admins must supply their current password. */
+export async function changePassword(username: string, currentPassword: string, newPassword: string): Promise<void> {
+  await authFetchJSON(`/api/admin/users/${encodeURIComponent(username)}/password`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+}
+
+/** Deletes a user account. Admin only. */
+export async function deleteAdminUser(username: string): Promise<void> {
+  const res = await authFetch(`/api/admin/users/${encodeURIComponent(username)}`, { method: "DELETE" });
+  if (!res.ok) throw new Error(`${res.status} — eliminazione utente fallita`);
 }

@@ -1,3 +1,5 @@
+remove the option to generate ig post via user web page
+
 ## 1. Infrastructure
 
 - [ ] Open a terminal, run `npx wrangler dev` — wait until you see `Ready on http://127.0.0.1:8787`

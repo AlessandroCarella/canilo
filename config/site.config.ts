@@ -64,7 +64,7 @@ export function getSiteConfig(env: SiteEnv): SiteConfig {
     shelterName: env.SHELTER_NAME ?? "Canile Sanitario Bari",
     shelterAddress: env.SHELTER_ADDRESS ?? "Via dei Fiordalisi 24 Zona industriale",
     shelterCity: env.SHELTER_CITY ?? "Bari",
-    whatsappNumber: env.WHATSAPP_NUMBER ?? "39XXXXXXXXXX",
+    whatsappNumber: env.WHATSAPP_NUMBER ?? "393518053605",
     whatsappDefaultMessage:
       env.WHATSAPP_DEFAULT_MESSAGE ??
       "Ciao! Sono interessato/a ad adottare un cane dal vostro rifugio.",

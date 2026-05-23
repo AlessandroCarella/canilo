@@ -42,7 +42,13 @@ function DogThumbnail({ mediaKey, name, size = 48 }: { mediaKey: string; name: s
           flexShrink: 0,
         }}
       >
-        🐾
+        <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 64 64" fill="#a16207" aria-hidden="true">
+          <ellipse cx="16" cy="14" rx="6" ry="8" />
+          <ellipse cx="30" cy="10" rx="6" ry="8" />
+          <ellipse cx="44" cy="14" rx="6" ry="8" />
+          <ellipse cx="56" cy="26" rx="6" ry="8" />
+          <path d="M32 24c-10 0-22 8-22 18 0 8 6 14 14 14 3 0 6-1 8-3 2 2 5 3 8 3 8 0 14-6 14-14 0-10-12-18-22-22z" />
+        </svg>
       </div>
     );
   }
@@ -311,18 +317,6 @@ export default function AdminManageDogsPage() {
       {/* Header */}
       <div style={{ background: "#1e3a5f", padding: "2rem 1.5rem" }}>
         <div style={{ maxWidth: "960px", margin: "0 auto" }}>
-          <Link
-            to="/admin"
-            style={{
-              color: "#93c5fd",
-              fontSize: "0.875rem",
-              textDecoration: "none",
-              display: "block",
-              marginBottom: "0.5rem",
-            }}
-          >
-            ← Admin
-          </Link>
           <h1 style={{ color: "#fff", fontWeight: 800, fontSize: "1.75rem", margin: 0 }}>
             Gestisci cani
           </h1>
@@ -393,7 +387,6 @@ export default function AdminManageDogsPage() {
               boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
             }}
           >
-            <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>🐾</div>
             <p style={{ color: "#6b7280", marginBottom: "1.25rem" }}>
               Nessun cane presente. Inizia aggiungendo il primo!
             </p>
@@ -483,7 +476,7 @@ export default function AdminManageDogsPage() {
                         <StatusBadge status={dog.status} />
                       </td>
                       <td style={{ padding: "0.75rem 0.5rem", textAlign: "center" }}>
-                        {dog.isContacted ? "💬" : ""}
+                        {dog.isContacted ? "•" : ""}
                       </td>
                       <td style={{ padding: "0.75rem 1rem", color: "#6b7280", fontSize: "0.8rem", whiteSpace: "nowrap" }}>
                         {dog.arrivalDate}
@@ -506,13 +499,13 @@ export default function AdminManageDogsPage() {
                             onClick={() => navigate(`/admin/modifica/${dog.id}`)}
                             style={{ ...actionBtn, background: "#eff6ff", color: "#1e3a5f" }}
                           >
-                            ✏️ Modifica
+                            Modifica
                           </button>
                           <button
                             onClick={() => setInstagramDog(dog)}
                             style={{ ...actionBtn, background: "#fef9c3", color: "#92400e" }}
                           >
-                            📸 Instagram
+                            Instagram
                           </button>
                           <button
                             onClick={() =>
@@ -522,7 +515,7 @@ export default function AdminManageDogsPage() {
                             }
                             style={{ ...actionBtn, background: "#fee2e2", color: "#dc2626" }}
                           >
-                            🗑️ Elimina
+                            Elimina
                           </button>
                         </div>
                       </td>
@@ -564,7 +557,7 @@ export default function AdminManageDogsPage() {
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem" }}>
                       <div>
                         <div style={{ fontWeight: 700, color: "#1e3a5f", fontSize: "1rem" }}>
-                          {dog.name} {dog.isContacted && "💬"}
+                          {dog.name}
                         </div>
                         <div style={{ color: "#6b7280", fontSize: "0.8rem" }}>{dog.breed || "—"}</div>
                       </div>

@@ -7,7 +7,7 @@ interface __BaseEnv_Env {
 	SHELTER_NAME: "Nome del Rifugio";
 	SHELTER_ADDRESS: "Indirizzo del Rifugio";
 	SHELTER_CITY: "Bari";
-	WHATSAPP_NUMBER: "39XXXXXXXXXX";
+	WHATSAPP_NUMBER: "393518053605";
 	WHATSAPP_DEFAULT_MESSAGE: "Ciao! Sono interessato/a ad adottare un cane dal vostro rifugio.";
 }
 declare namespace Cloudflare {

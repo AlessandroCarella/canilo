@@ -244,7 +244,7 @@ export default function AdminAddDogPage() {
       </div>
 
       <div style={{ maxWidth: "800px", margin: "0 auto", padding: "2rem 1.5rem" }}>
-        <SectionCard title="📷 Foto e video">
+        <SectionCard title="Foto e video">
           <MediaUploader
             items={mediaItems}
             onFilesSelected={handleFilesSelected}
@@ -259,7 +259,7 @@ export default function AdminAddDogPage() {
           )}
         </SectionCard>
 
-        <SectionCard title="📋 Informazioni base">
+        <SectionCard title="Informazioni base">
           <div style={{ marginBottom: "1rem" }}>
             {fieldLabel("Nome", true)}
             <input
@@ -339,7 +339,7 @@ export default function AdminAddDogPage() {
           </div>
         </SectionCard>
 
-        <SectionCard title="🏥 Salute">
+        <SectionCard title="Salute">
           <div style={{ display: "flex", flexDirection: "column" as const, gap: "0.85rem" }}>
             <Toggle value={isVaccinated} onChange={setIsVaccinated} label="Vaccinato" />
             <Toggle value={isSterilized} onChange={setIsSterilized} label="Sterilizzato" />
@@ -347,7 +347,7 @@ export default function AdminAddDogPage() {
           </div>
         </SectionCard>
 
-        <SectionCard title="🐾 Personalità">
+        <SectionCard title="Personalità">
           <TagChipPicker
             selected={selectedTags}
             onToggle={handleToggleTag}
@@ -359,7 +359,7 @@ export default function AdminAddDogPage() {
           />
         </SectionCard>
 
-        <SectionCard title="📝 Descrizione">
+        <SectionCard title="Descrizione">
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -374,7 +374,7 @@ export default function AdminAddDogPage() {
           />
         </SectionCard>
 
-        <SectionCard title="📅 Data arrivo">
+        <SectionCard title="Data arrivo">
           <input
             type="date"
             value={arrivalDate}
@@ -420,7 +420,7 @@ export default function AdminAddDogPage() {
                 margin: "0 0 0.5rem",
               }}
             >
-              ✅ Cane aggiunto! Vuoi generare il post Instagram?
+              Cane aggiunto! Vuoi generare il post Instagram?
             </p>
             <button
               onClick={() => {
@@ -438,7 +438,7 @@ export default function AdminAddDogPage() {
                 fontSize: "0.9rem",
               }}
             >
-              📸 Genera post Instagram
+              Genera post Instagram
             </button>
           </div>
         )}

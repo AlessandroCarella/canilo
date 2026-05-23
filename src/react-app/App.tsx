@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ConsentProvider } from "./contexts/ConsentContext";
+import { AuthProvider } from "./contexts/AuthContext";
 import CookieBanner from "./components/CookieBanner";
 import ScrollToTop from "./components/ScrollToTop";
 import Layout from "./components/layout/Layout";
@@ -15,11 +16,12 @@ const PrivacyPolicyPage   = lazy(() => import("./pages/PrivacyPolicyPage"));
 const CookiePolicyPage    = lazy(() => import("./pages/CookiePolicyPage"));
 
 // Admin pages — isolated chunk keeps Recharts out of the public bundle
-const AdminDashboard      = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminAddDogPage     = lazy(() => import("./pages/admin/AdminAddDogPage"));
 const AdminManageDogsPage = lazy(() => import("./pages/admin/AdminManageDogsPage"));
 const AdminStatsPage      = lazy(() => import("./pages/admin/AdminStatsPage"));
 const AdminEditDogPage    = lazy(() => import("./pages/admin/AdminEditDogPage"));
+const AdminLoginPage      = lazy(() => import("./pages/admin/AdminLoginPage"));
+const AdminUsersPage      = lazy(() => import("./pages/admin/AdminUsersPage"));
 
 function PageLoader() {
   return (
@@ -42,29 +44,33 @@ function PageLoader() {
 export default function App() {
   return (
     <ConsentProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <Suspense fallback={<PageLoader />}>
-          <Routes>
-            <Route element={<Layout />}>
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/cani" element={<DogsListPage />} />
-              <Route path="/cani/:id" element={<DogDetailPage />} />
-              <Route path="/contatti" element={<ContactPage />} />
-              <Route path="/privacy" element={<PrivacyPolicyPage />} />
-              <Route path="/cookie" element={<CookiePolicyPage />} />
-            </Route>
-            <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<AdminDashboard />} />
-              <Route path="aggiungi" element={<AdminAddDogPage />} />
-              <Route path="gestisci" element={<AdminManageDogsPage />} />
-              <Route path="statistiche" element={<AdminStatsPage />} />
-              <Route path="modifica/:id" element={<AdminEditDogPage />} />
-            </Route>
-          </Routes>
-        </Suspense>
-        <CookieBanner />
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route element={<Layout />}>
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/cani" element={<DogsListPage />} />
+                <Route path="/cani/:id" element={<DogDetailPage />} />
+                <Route path="/contatti" element={<ContactPage />} />
+                <Route path="/privacy" element={<PrivacyPolicyPage />} />
+                <Route path="/cookie" element={<CookiePolicyPage />} />
+              </Route>
+              <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<AdminManageDogsPage />} />
+                <Route path="aggiungi" element={<AdminAddDogPage />} />
+                <Route path="gestisci" element={<AdminManageDogsPage />} />
+                <Route path="statistiche" element={<AdminStatsPage />} />
+                <Route path="modifica/:id" element={<AdminEditDogPage />} />
+                <Route path="utenti" element={<AdminUsersPage />} />
+              </Route>
+            </Routes>
+          </Suspense>
+          <CookieBanner />
+        </BrowserRouter>
+      </AuthProvider>
     </ConsentProvider>
   );
 }

@@ -37,29 +37,18 @@ const PawIcon = ({ size = 48, color = "#C4704A" }: { size?: number; color?: stri
   </svg>
 );
 
-/** SVG wave divider — fill is the background colour of the NEXT section. */
-function WaveDivider({ fill, flipY = false }: { fill: string; flipY?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 1440 72"
-      preserveAspectRatio="none"
-      style={{
-        display: "block",
-        width: "100%",
-        height: "72px",
-        transform: flipY ? "scaleY(-1)" : undefined,
-        marginBottom: flipY ? undefined : "-1px",
-        marginTop: flipY ? "-1px" : undefined,
-      }}
-      aria-hidden="true"
-    >
-      <path
-        d="M0,36 C240,72 480,0 720,36 C960,72 1200,4 1440,36 L1440,72 L0,72 Z"
-        fill={fill}
-      />
-    </svg>
-  );
-}
+const HeartIcon = ({ size = 20, color = "currentColor" }: { size?: number; color?: string }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill={color}
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+  </svg>
+);
 
 /**
  * A single "How adoption works" step. Renders as a clickable card linking to
@@ -185,7 +174,7 @@ export default function LandingPage() {
       <section
         style={{
           background: "var(--color-bg-base)",
-          padding: "5rem 1.5rem 0",
+          padding: "5rem 1.5rem 5rem",
           textAlign: "center",
           position: "relative",
           overflow: "hidden",
@@ -196,11 +185,7 @@ export default function LandingPage() {
           className="blob-hero"
           style={{
             position: "absolute",
-            top: "-10%",
-            left: "50%",
-            transform: "translateX(-50%)",
-            width: "600px",
-            height: "500px",
+            inset: "-20%",
             background: "rgba(107, 158, 126, 0.13)",
             zIndex: 0,
             pointerEvents: "none",
@@ -208,9 +193,11 @@ export default function LandingPage() {
           aria-hidden="true"
         />
 
-        <div style={{ position: "relative", zIndex: 1, paddingBottom: "5rem" }}>
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: "1.5rem" }}>
-            <PawIcon size={56} color="var(--color-primary)" />
+        <div style={{ position: "relative", zIndex: 1 }}>
+          <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "0.75rem", marginBottom: "1.5rem" }}>
+            <PawIcon size={48} color="var(--color-primary)" />
+            <HeartIcon size={36} color="var(--color-accent)" />
+            <PawIcon size={48} color="var(--color-primary)" />
           </div>
 
           <h1
@@ -225,9 +212,9 @@ export default function LandingPage() {
             }}
           >
             Ogni cane merita{" "}
-            <em style={{ fontStyle: "italic", color: "var(--color-primary)" }}>
+            <span style={{ color: "var(--color-primary)", fontWeight: 700 }}>
               una famiglia
-            </em>
+            </span>
           </h1>
 
           <p
@@ -270,6 +257,7 @@ export default function LandingPage() {
                 e.currentTarget.style.background = "var(--color-primary)";
               }}
             >
+              <HeartIcon size={18} color="var(--color-text-on-primary)" />
               Conosci i nostri cani
             </Link>
 
@@ -307,15 +295,13 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Wave into the stats section (terracotta) */}
-        <WaveDivider fill="var(--color-primary)" />
       </section>
 
       {/* ── 2. Stats strip ──────────────────────────────────────────── */}
       <section
         style={{
           background: "var(--color-primary)",
-          padding: "3rem 1.5rem 0",
+          padding: "3rem 1.5rem",
           display: "flex",
           justifyContent: "center",
           gap: "4rem",
@@ -365,8 +351,6 @@ export default function LandingPage() {
           ))}
         </div>
 
-        {/* Wave transition into adoption steps (uses base cream) */}
-        <WaveDivider fill="var(--color-bg-base)" />
       </section>
 
       {/* ── 3. How adoption works ───────────────────────────────────── */}
@@ -377,7 +361,6 @@ export default function LandingPage() {
             fontFamily: "var(--font-display)",
             fontSize: "clamp(1.75rem, 1rem + 2vw, 2.25rem)",
             fontWeight: 700,
-            fontStyle: "italic",
             color: "var(--color-text-primary)",
             marginBottom: "3rem",
           }}
@@ -395,28 +378,26 @@ export default function LandingPage() {
         >
           <StepCard
             n="1"
-            title="Sfoglia i cani"
+            title="Conosci i nostri cani"
             desc="Esplora i profili dei cani disponibili e scopri il loro carattere, età e storia."
             href="/cani"
           />
           <StepCard
             n="2"
             title="Contattaci su WhatsApp"
-            desc="Mettiti in contatto con noi tramite WhatsApp per prenotare una visita."
+            desc="Mettiti in contatto con noi tramite WhatsApp per fissare un incontro."
             href={waUrl}
             external
           />
           <StepCard
             n="3"
             title="Vieni a conoscerli"
-            desc="Vieni al rifugio, conosci il cane di persona e inizia la tua nuova avventura."
+            desc="Vieni al rifugio, conosci il cane e inizia la tua nuova avventura."
             href={SHELTER_LINKS.mapsUrl}
             external
           />
         </div>
 
-        {/* Wave into featured dogs section */}
-        <WaveDivider fill="var(--color-bg-muted)" />
       </section>
 
       {/* ── 4. Featured dogs ────────────────────────────────────────── */}
@@ -426,7 +407,6 @@ export default function LandingPage() {
             fontFamily: "var(--font-display)",
             fontSize: "clamp(1.75rem, 1rem + 2vw, 2.25rem)",
             fontWeight: 700,
-            fontStyle: "italic",
             color: "var(--color-text-primary)",
             marginBottom: "2rem",
             textAlign: "center",
@@ -537,7 +517,9 @@ export default function LandingPage() {
                   <div
                     style={{
                       marginTop: "0.875rem",
-                      display: "inline-block",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "0.3rem",
                       background: "var(--color-primary)",
                       color: "var(--color-text-on-primary)",
                       fontFamily: "var(--font-sans)",
@@ -547,6 +529,7 @@ export default function LandingPage() {
                       borderRadius: "var(--radius-full)",
                     }}
                   >
+                    <HeartIcon size={13} color="var(--color-text-on-primary)" />
                     Conosci {dog.name}
                   </div>
                 </div>
@@ -586,8 +569,6 @@ export default function LandingPage() {
           </Link>
         </div>
 
-        {/* Wave into CTA section */}
-        <WaveDivider fill="var(--color-primary)" />
       </section>
 
       {/* ── 5. CTA banner ───────────────────────────────────────────── */}
@@ -649,15 +630,13 @@ export default function LandingPage() {
           Scrivici
         </Link>
 
-        {/* Wave into map section */}
-        <WaveDivider fill="var(--color-bg-base)" />
       </section>
 
       {/* ── 6. Map ──────────────────────────────────────────────────── */}
       <div style={{ background: "var(--color-bg-base)", paddingTop: "2rem" }}>
         <iframe
           title={`Mappa: ${SHELTER_INFO.name}`}
-          src="https://www.google.com/maps?q=Canile+Sanitario+BARI,+Via+dei+Fiordalisi+24,+Bari&output=embed"
+          src="https://www.google.com/maps?q=41.1129183,16.7602744&output=embed"
           width="100%"
           height="340"
           style={{

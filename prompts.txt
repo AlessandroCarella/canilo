@@ -209,7 +209,7 @@ Sections (top to bottom):
    - Cani adottati (total)
    - Anni di attività (hardcoded from config)
 
-3. **How adoption works** — 3-step visual cards in Italian: (1) Sfoglia i cani, (2) Contattaci su WhatsApp, (3) Vieni a conoscerli
+3. **How adoption works** — 3-step visual cards in Italian: (1) Conosci i nostri cani, (2) Contattaci su WhatsApp, (3) Vieni a conoscerli
 
 4. **Featured dogs** — horizontal scroll of 3-4 random "disponibile" dogs fetched from the API, each as a card with photo, name, breed, age. Clicking goes to /cani/:id.
 

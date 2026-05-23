@@ -1,5 +1,5 @@
 import { useState, useEffect, Fragment } from "react";
-import { Link, useParams, useNavigate } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import type { Dog } from "../../lib/types";
 import {
   getDogById,
@@ -51,14 +51,15 @@ function XIcon({ color = "#9C8C7E" }: { color?: string }) {
 }
 
 /** Photo gallery with a large main image and a clickable thumbnail strip. */
-function PhotoGallery({ dog }: { dog: Dog }) {
+function PhotoGallery({ dog, isWide }: { dog: Dog; isWide: boolean }) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   if (dog.mediaKeys.length === 0) {
     return (
       <div
         style={{
-          height: "380px",
+          width: "100%",
+          aspectRatio: "1 / 1",
           background: "var(--color-bg-muted)",
           display: "flex",
           alignItems: "center",
@@ -71,55 +72,89 @@ function PhotoGallery({ dog }: { dog: Dog }) {
     );
   }
 
-  return (
-    <div>
+  const hasThumbs = dog.mediaKeys.length > 1;
+
+  const thumbList = (thumbSize: number, activeOutline: string) =>
+    dog.mediaKeys.map((key, i) => (
       <img
-        src={`/r2/${dog.mediaKeys[activeIndex]}`}
-        alt={dog.name}
+        key={key}
+        src={`/r2/${key}`}
+        alt={`${dog.name} foto ${i + 1}`}
+        onClick={() => setActiveIndex(i)}
         style={{
-          width: "100%",
-          height: "380px",
+          width: thumbSize,
+          height: thumbSize,
           objectFit: "cover",
-          borderRadius: "var(--radius-xl)",
-          display: "block",
-          boxShadow: "var(--shadow-lg)",
+          borderRadius: "var(--radius-sm)",
+          flexShrink: 0,
+          cursor: "pointer",
+          opacity: i === activeIndex ? 1 : 0.6,
+          outline: i === activeIndex ? activeOutline : "2px solid transparent",
+          outlineOffset: "2px",
+          transition: "opacity var(--duration-base) ease-out",
         }}
       />
-      {dog.mediaKeys.length > 1 && (
+    ));
+
+  return (
+    <>
+      <div style={{ position: "relative" as const }}>
+        <img
+          src={`/r2/${dog.mediaKeys[activeIndex]}`}
+          alt={dog.name}
+          style={{
+            width: "100%",
+            aspectRatio: "1 / 1",
+            objectFit: "cover",
+            borderRadius: "var(--radius-xl)",
+            display: "block",
+            boxShadow: "var(--shadow-lg)",
+          }}
+        />
+        {hasThumbs && isWide && (
+          <div
+            style={{
+              position: "absolute" as const,
+              bottom: "1rem",
+              left: 0,
+              right: 0,
+              display: "flex",
+              justifyContent: "center",
+              pointerEvents: "none",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                gap: "0.5rem",
+                background: "rgba(0, 0, 0, 0.50)",
+                backdropFilter: "blur(6px)",
+                WebkitBackdropFilter: "blur(6px)",
+                borderRadius: "var(--radius-lg)",
+                padding: "0.5rem 0.625rem",
+                pointerEvents: "auto",
+              }}
+            >
+              {thumbList(56, "2px solid #fff")}
+            </div>
+          </div>
+        )}
+      </div>
+      {hasThumbs && !isWide && (
         <div
           style={{
             display: "flex",
-            gap: "0.625rem",
-            marginTop: "0.875rem",
-            overflowX: "auto" as const,
-            paddingBottom: "0.25rem",
+            justifyContent: "center",
+            gap: "0.75rem",
+            marginTop: "1rem",
+            flexWrap: "wrap" as const,
+            padding: "0.25rem 0.5rem",
           }}
         >
-          {dog.mediaKeys.map((key, i) => (
-            <img
-              key={key}
-              src={`/r2/${key}`}
-              alt={`${dog.name} foto ${i + 1}`}
-              onClick={() => setActiveIndex(i)}
-              style={{
-                width: "76px",
-                height: "76px",
-                objectFit: "cover",
-                borderRadius: "var(--radius-md)",
-                flexShrink: 0,
-                cursor: "pointer",
-                outline:
-                  i === activeIndex
-                    ? "3px solid var(--color-accent)"
-                    : "2px solid transparent",
-                outlineOffset: "2px",
-                transition: "outline var(--duration-base) ease-out",
-              }}
-            />
-          ))}
+          {thumbList(72, "3px solid var(--color-accent)")}
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -369,7 +404,6 @@ function WhatsAppCTA({
           style={{
             fontSize: "0.8rem",
             color: "var(--color-text-secondary)",
-            fontStyle: "italic",
             textAlign: "center" as const,
             margin: "0.5rem 0 0",
             fontFamily: "var(--font-sans)",
@@ -402,79 +436,6 @@ function WhatsAppCTA({
   }
 
   return <div style={{ marginTop: "1.25rem" }}>{inner}</div>;
-}
-
-/** Teaser card inviting the user to generate an Instagram post for this dog. */
-function InstagramStrip({ dog }: { dog: Dog }) {
-  const navigate = useNavigate();
-
-  return (
-    <div
-      style={{
-        background: "var(--color-bg-surface)",
-        borderRadius: "var(--radius-lg)",
-        padding: "1.5rem",
-        boxShadow: "var(--shadow-sm)",
-        border: "1px solid var(--color-border)",
-        marginTop: "1.5rem",
-      }}
-    >
-      <p
-        style={{
-          fontFamily: "var(--font-display)",
-          fontWeight: 600,
-          color: "var(--color-text-primary)",
-          fontSize: "1rem",
-          margin: "0 0 0.25rem",
-        }}
-      >
-        Vuoi condividere {dog.name}?
-      </p>
-      <p
-        style={{
-          color: "var(--color-text-secondary)",
-          fontSize: "0.875rem",
-          margin: "0 0 0.875rem",
-          fontFamily: "var(--font-sans)",
-        }}
-      >
-        Genera un post Instagram pronto da pubblicare
-      </p>
-      <button
-        onClick={() => navigate("/admin/statistiche")}
-        style={{
-          border: "2px solid var(--color-primary)",
-          color: "var(--color-primary)",
-          background: "transparent",
-          borderRadius: "var(--radius-full)",
-          padding: "0.5rem 1.25rem",
-          fontFamily: "var(--font-sans)",
-          fontWeight: 600,
-          cursor: "pointer",
-          fontSize: "0.9rem",
-          transition: "all var(--duration-base) ease-out",
-          display: "inline-flex",
-          alignItems: "center",
-          gap: "0.4rem",
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.background = "var(--color-primary)";
-          e.currentTarget.style.color = "var(--color-text-on-primary)";
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.background = "transparent";
-          e.currentTarget.style.color = "var(--color-primary)";
-        }}
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <rect x="2" y="2" width="20" height="20" rx="5" />
-          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-        </svg>
-        Genera post Instagram
-      </button>
-    </div>
-  );
 }
 
 /**
@@ -592,7 +553,6 @@ export default function DogDetailPage() {
           fontWeight: 600,
           fontSize: "1.125rem",
           margin: "0 0 0.875rem",
-          fontStyle: "italic",
         }}
       >
         Descrizione
@@ -643,23 +603,21 @@ export default function DogDetailPage() {
         {isWide ? (
           <div style={{ display: "flex", gap: "2rem", alignItems: "flex-start" }}>
             <div style={{ flex: "0 0 55%" }}>
-              <PhotoGallery dog={dog} />
+              <PhotoGallery dog={dog} isWide={isWide} />
               {descriptionSection}
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <InfoPanel dog={dog} />
               <WhatsAppCTA dog={dog} config={config} onContact={handleContact} sticky={false} />
-              <InstagramStrip dog={dog} />
             </div>
           </div>
         ) : (
           <>
-            <PhotoGallery dog={dog} />
+            <PhotoGallery dog={dog} isWide={isWide} />
             <div style={{ marginTop: "1rem" }}>
               <InfoPanel dog={dog} />
             </div>
             {descriptionSection}
-            <InstagramStrip dog={dog} />
             <WhatsAppCTA dog={dog} config={config} onContact={handleContact} sticky={true} />
           </>
         )}

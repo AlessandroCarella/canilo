@@ -13,7 +13,7 @@ export const SHELTER_INFO = {
 } as const;
 
 export const SHELTER_LINKS = {
-	mapsUrl: "https://maps.app.goo.gl/3bEaXS31mE9THVg89",
+	mapsUrl: "https://maps.app.goo.gl/5wpM3FaqpvsEPYEt9",
 	instagramUrl: "https://www.instagram.com/canile_sanitario_di_bari/",
 	facebookUrl:
 		"https://www.facebook.com/people/Canile-Sanitario-di-BARI-Nati-per-Amarti-OdV/100064362834829/",

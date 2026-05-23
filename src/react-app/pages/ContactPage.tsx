@@ -182,7 +182,6 @@ function ShelterInfoSection() {
           fontSize: "1.25rem",
           marginTop: 0,
           marginBottom: "1.5rem",
-          fontStyle: "italic",
         }}
       >
         Dove siamo
@@ -255,7 +254,6 @@ function SocialSection() {
           fontSize: "1.25rem",
           marginTop: 0,
           marginBottom: "1.25rem",
-          fontStyle: "italic",
         }}
       >
         Seguici sui social
@@ -322,7 +320,7 @@ function MapSection() {
     >
       <iframe
         title={`Mappa: ${SHELTER_INFO.name}`}
-        src="https://www.google.com/maps?q=Canile+Sanitario+BARI,+Via+dei+Fiordalisi+24,+Bari&output=embed"
+        src="https://www.google.com/maps?q=41.1129183,16.7602744&output=embed"
         width="100%"
         height="320"
         style={{ border: 0, display: "block" }}
@@ -357,7 +355,6 @@ function FaqAccordion() {
           fontWeight: 700,
           fontSize: "1.25rem",
           marginBottom: "1rem",
-          fontStyle: "italic",
         }}
       >
         Domande frequenti
@@ -462,11 +459,11 @@ export default function ContactPage() {
       <div
         style={{
           background: "var(--color-primary)",
-          padding: "3rem 1.5rem 0",
+          padding: "3rem 1.5rem",
           position: "relative",
         }}
       >
-        <div style={{ maxWidth: "720px", margin: "0 auto", textAlign: "center", paddingBottom: "3rem" }}>
+        <div style={{ maxWidth: "720px", margin: "0 auto", textAlign: "center" }}>
           <h1
             style={{
               fontFamily: "var(--font-display)",
@@ -490,14 +487,6 @@ export default function ContactPage() {
             Scrivici su WhatsApp per informazioni sulle adozioni
           </p>
         </div>
-        <svg
-          viewBox="0 0 1440 48"
-          preserveAspectRatio="none"
-          style={{ display: "block", width: "100%", height: "48px", marginBottom: "-1px" }}
-          aria-hidden="true"
-        >
-          <path d="M0,24 C360,48 1080,0 1440,24 L1440,48 L0,48 Z" fill="var(--color-bg-base)" />
-        </svg>
       </div>
 
       <div

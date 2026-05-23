@@ -244,14 +244,13 @@ function DogCard({ dog }: { dog: Dog }) {
               fontSize: "0.78rem",
               color: "var(--color-secondary-dark)",
               fontFamily: "var(--font-sans)",
-              fontStyle: "italic",
               display: "flex",
               alignItems: "center",
               gap: "0.35rem",
             }}
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
             </svg>
             Qualcuno è interessato
           </div>
@@ -580,7 +579,6 @@ export default function DogsListPage() {
               fontWeight: 700,
               fontSize: "clamp(1.75rem, 1rem + 2.5vw, 2.5rem)",
               margin: 0,
-              fontStyle: "italic",
             }}
           >
             Cani in cerca di casa
@@ -596,14 +594,6 @@ export default function DogsListPage() {
             Trova il tuo compagno di vita
           </p>
         </div>
-        <svg
-          viewBox="0 0 1440 48"
-          preserveAspectRatio="none"
-          style={{ display: "block", width: "100%", height: "48px", marginTop: "2rem", marginBottom: "-1px" }}
-          aria-hidden="true"
-        >
-          <path d="M0,24 C360,48 1080,0 1440,24 L1440,48 L0,48 Z" fill="var(--color-bg-base)" />
-        </svg>
       </div>
 
       {/* Desktop: sidebar + grid */}

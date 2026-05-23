@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type MiddlewareHandler } from "hono";
 import {
   getAllDogs,
   getDogById,
@@ -8,21 +8,143 @@ import {
   incrementContact,
   getViewsForDateRange,
   getContactCount,
+  getUserByUsername,
+  saveAuthUser,
+  deleteAuthUser,
+  listUsernames,
+  getSession,
+  saveSession,
+  deleteSession,
+  type SessionRecord,
 } from "../lib/kv";
 import type { Dog } from "../lib/kv";
 import { getSiteConfig } from "../../config/site.config";
 
-const app = new Hono<{ Bindings: Env }>();
+// ---------------------------------------------------------------------------
+// Password helpers (Web Crypto / PBKDF2)
+// ---------------------------------------------------------------------------
+
+async function generateSalt(): Promise<string> {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return btoa(String.fromCharCode(...bytes));
+}
+
+async function hashPassword(password: string, salt: string): Promise<string> {
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt: enc.encode(salt), iterations: 100_000, hash: "SHA-256" },
+    keyMaterial,
+    256
+  );
+  return btoa(String.fromCharCode(...new Uint8Array(bits)));
+}
+
+async function verifyPassword(password: string, salt: string, expectedHash: string): Promise<boolean> {
+  return (await hashPassword(password, salt)) === expectedHash;
+}
+
+/** Seed the admin/admin account if no users exist yet. */
+async function bootstrapAuth(kv: KVNamespace): Promise<void> {
+  const users = await listUsernames(kv);
+  if (users.length === 0) {
+    const salt = await generateSalt();
+    const hash = await hashPassword("admin", salt);
+    await saveAuthUser(kv, { username: "admin", passwordHash: hash, salt });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// App
+// ---------------------------------------------------------------------------
+
+type Variables = { username: string };
+type AppType = { Bindings: Env; Variables: Variables };
+
+const app = new Hono<AppType>();
+
+// ---------------------------------------------------------------------------
+// Middleware
+// ---------------------------------------------------------------------------
+
+const requireAuth: MiddlewareHandler<AppType> = async (c, next) => {
+  const auth = c.req.header("Authorization");
+  const token = auth?.startsWith("Bearer ") ? auth.slice(7) : null;
+  if (!token) return c.json({ error: "Non autenticato" }, 401);
+
+  const session = await getSession(c.env.KV, token);
+  if (!session) return c.json({ error: "Sessione non valida" }, 401);
+  if (Date.now() > session.expiresAt) {
+    await deleteSession(c.env.KV, token);
+    return c.json({ error: "Sessione scaduta" }, 401);
+  }
+
+  c.set("username", session.username);
+  await next();
+};
+
+const requireAdmin: MiddlewareHandler<AppType> = async (c, next) => {
+  if (c.get("username") !== "admin") return c.json({ error: "Accesso negato" }, 403);
+  await next();
+};
+
+// ---------------------------------------------------------------------------
+// Auth routes
+// ---------------------------------------------------------------------------
 
 /** Health-check endpoint. */
 app.get("/api/", (c) => c.json({ name: "Cloudflare" }));
 
 /**
- * Returns the shelter's public display configuration (name, address, city,
- * WhatsApp number and default message) read from `wrangler.json` vars.
+ * Returns the shelter's public display configuration.
  * @endpoint GET /api/config
  */
 app.get("/api/config", (c) => c.json(getSiteConfig(c.env)));
+
+/**
+ * Authenticates a user and returns a session token. Seeds admin/admin on
+ * first call if no users exist.
+ * @endpoint POST /api/auth/login
+ */
+app.post("/api/auth/login", async (c) => {
+  await bootstrapAuth(c.env.KV);
+
+  const { username, password } = await c.req.json<{ username: string; password: string }>();
+  const user = await getUserByUsername(c.env.KV, username);
+  if (!user) return c.json({ error: "Credenziali non valide" }, 401);
+
+  const valid = await verifyPassword(password, user.salt, user.passwordHash);
+  if (!valid) return c.json({ error: "Credenziali non valide" }, 401);
+
+  const token = crypto.randomUUID();
+  const session: SessionRecord = { username, expiresAt: Date.now() + 86_400_000 };
+  await saveSession(c.env.KV, token, session, 86_400);
+
+  return c.json({ token, username });
+});
+
+/**
+ * Invalidates the current session token.
+ * @endpoint POST /api/auth/logout
+ */
+app.post("/api/auth/logout", async (c) => {
+  const auth = c.req.header("Authorization");
+  const token = auth?.startsWith("Bearer ") ? auth.slice(7) : null;
+  if (token) await deleteSession(c.env.KV, token);
+  return c.json({ ok: true });
+});
+
+/**
+ * Returns the username for a valid session token, or 401.
+ * @endpoint GET /api/auth/me
+ */
+app.get("/api/auth/me", requireAuth, (c) => {
+  return c.json({ username: c.get("username") });
+});
+
+// ---------------------------------------------------------------------------
+// Public dog routes
+// ---------------------------------------------------------------------------
 
 /**
  * Returns all dog profiles stored in KV in insertion order.
@@ -34,34 +156,7 @@ app.get("/api/dogs", async (c) => {
 });
 
 /**
- * Updates the `status` field of an existing dog profile.
- * @endpoint PATCH /api/dogs/:id
- */
-app.patch("/api/dogs/:id", async (c) => {
-  const id = c.req.param("id");
-  const existing = await getDogById(c.env.KV, id);
-  if (!existing) return c.json({ error: "Not found" }, 404);
-  const { status } = await c.req.json<{ status: Dog["status"] }>();
-  const updated: Dog = { ...existing, status, updatedAt: new Date().toISOString() };
-  await saveDog(c.env.KV, updated);
-  return c.json(updated);
-});
-
-/**
- * Deletes a dog profile and all associated R2 media objects.
- * @endpoint DELETE /api/dogs/:id
- */
-app.delete("/api/dogs/:id", async (c) => {
-  const id = c.req.param("id");
-  const existing = await getDogById(c.env.KV, id);
-  if (!existing) return c.json({ error: "Not found" }, 404);
-  await Promise.all(existing.mediaKeys.map((key: string) => c.env.MEDIA.delete(key)));
-  await deleteDog(c.env.KV, id);
-  return c.json({ ok: true });
-});
-
-/**
- * Returns a single dog profile by UUID. Returns 404 if not found.
+ * Returns a single dog profile by UUID.
  * @endpoint GET /api/dogs/:id
  */
 app.get("/api/dogs/:id", async (c) => {
@@ -71,8 +166,7 @@ app.get("/api/dogs/:id", async (c) => {
 });
 
 /**
- * Records a WhatsApp contact-link click: increments the dog's contact counter
- * in KV and sets `isContacted = true` on the dog profile if not already set.
+ * Records a WhatsApp contact-link click for a dog.
  * @endpoint POST /api/dogs/:id/contact
  */
 app.post("/api/dogs/:id/contact", async (c) => {
@@ -86,8 +180,7 @@ app.post("/api/dogs/:id/contact", async (c) => {
 });
 
 /**
- * Returns public adoption statistics: count of dogs with status "disponibile"
- * and count with status "adottato".
+ * Returns public adoption statistics.
  * @endpoint GET /api/stats
  */
 app.get("/api/stats", async (c) => {
@@ -99,7 +192,7 @@ app.get("/api/stats", async (c) => {
 });
 
 /**
- * Increments the page-view counter for the given page slug on today's date.
+ * Increments the page-view counter for a page slug on today's date.
  * @endpoint POST /api/stats/pageview
  */
 app.post("/api/stats/pageview", async (c) => {
@@ -110,8 +203,7 @@ app.post("/api/stats/pageview", async (c) => {
 });
 
 /**
- * Increments the general or per-dog contact counter. Pass `dog_id: "general"`
- * for non-dog-specific WhatsApp clicks.
+ * Increments the general or per-dog contact counter.
  * @endpoint POST /api/stats/contact
  */
 app.post("/api/stats/contact", async (c) => {
@@ -120,12 +212,42 @@ app.post("/api/stats/contact", async (c) => {
   return c.json({ ok: true });
 });
 
+// ---------------------------------------------------------------------------
+// Protected dog mutation routes (require auth)
+// ---------------------------------------------------------------------------
+
 /**
- * Accepts a multipart file upload and stores it in the R2 bucket under a UUID
- * key. Returns the assigned key so the client can include it in dog payloads.
+ * Updates the adoption status of an existing dog profile.
+ * @endpoint PATCH /api/dogs/:id
+ */
+app.patch("/api/dogs/:id", requireAuth, async (c) => {
+  const id = c.req.param("id");
+  const existing = await getDogById(c.env.KV, id);
+  if (!existing) return c.json({ error: "Not found" }, 404);
+  const { status } = await c.req.json<{ status: Dog["status"] }>();
+  const updated: Dog = { ...existing, status, updatedAt: new Date().toISOString() };
+  await saveDog(c.env.KV, updated);
+  return c.json(updated);
+});
+
+/**
+ * Deletes a dog profile and all associated R2 media objects.
+ * @endpoint DELETE /api/dogs/:id
+ */
+app.delete("/api/dogs/:id", requireAuth, async (c) => {
+  const id = c.req.param("id");
+  const existing = await getDogById(c.env.KV, id);
+  if (!existing) return c.json({ error: "Not found" }, 404);
+  await Promise.all(existing.mediaKeys.map((key: string) => c.env.MEDIA.delete(key)));
+  await deleteDog(c.env.KV, id);
+  return c.json({ ok: true });
+});
+
+/**
+ * Accepts a multipart file upload and stores it in R2 under a UUID key.
  * @endpoint POST /api/imagesVideo/upload
  */
-app.post("/api/imagesVideo/upload", async (c) => {
+app.post("/api/imagesVideo/upload", requireAuth, async (c) => {
   const fd = await c.req.formData();
   const file = fd.get("file") as File | null;
   if (!file) return c.json({ error: "No file" }, 400);
@@ -138,11 +260,10 @@ app.post("/api/imagesVideo/upload", async (c) => {
 });
 
 /**
- * Creates a new dog profile from a JSON body. Generates a UUID and timestamps
- * automatically. Media must be uploaded first via `POST /api/imagesVideo/upload`.
+ * Creates a new dog profile from a JSON body.
  * @endpoint POST /api/dogs
  */
-app.post("/api/dogs", async (c) => {
+app.post("/api/dogs", requireAuth, async (c) => {
   const body = await c.req.json<{
     name: string;
     breed: string;
@@ -174,11 +295,13 @@ app.post("/api/dogs", async (c) => {
 });
 
 // ---------------------------------------------------------------------------
-// Admin routes
+// Admin dog routes
 // ---------------------------------------------------------------------------
 
+app.use("/api/admin/*", requireAuth);
+
 /**
- * Returns all dog profiles across all statuses (admin view — no filtering).
+ * Returns all dog profiles across all statuses.
  * @endpoint GET /api/admin/dogs
  */
 app.get("/api/admin/dogs", async (c) => {
@@ -187,9 +310,7 @@ app.get("/api/admin/dogs", async (c) => {
 });
 
 /**
- * Fully replaces an existing dog profile with the provided JSON body. All
- * fields should be supplied. Updates `primaryMediaKey` from the first entry of
- * `mediaKeys` and sets `updatedAt` automatically.
+ * Fully replaces an existing dog profile.
  * @endpoint PUT /api/admin/dogs/:id
  */
 app.put("/api/admin/dogs/:id", async (c) => {
@@ -210,8 +331,7 @@ app.put("/api/admin/dogs/:id", async (c) => {
 });
 
 /**
- * Deletes a dog profile and all associated R2 media objects (admin path).
- * Identical behaviour to `DELETE /api/dogs/:id`.
+ * Deletes a dog profile and all associated R2 media (admin path).
  * @endpoint DELETE /api/admin/dogs/:id
  */
 app.delete("/api/admin/dogs/:id", async (c) => {
@@ -225,7 +345,6 @@ app.delete("/api/admin/dogs/:id", async (c) => {
 
 /**
  * Returns aggregated view and contact stats for the given date range.
- * Defaults to the last 30 days when `from`/`to` query params are omitted.
  * @endpoint GET /api/admin/stats?from=YYYY-MM-DD&to=YYYY-MM-DD
  */
 app.get("/api/admin/stats", async (c) => {
@@ -246,9 +365,84 @@ app.get("/api/admin/stats", async (c) => {
   return c.json({ views, contacts });
 });
 
+// ---------------------------------------------------------------------------
+// Admin user management routes
+// ---------------------------------------------------------------------------
+
 /**
- * Serves an R2 object by key, forwarding HTTP metadata headers (content-type,
- * etag) from the stored object.
+ * Lists all registered usernames. Admin only.
+ * @endpoint GET /api/admin/users
+ */
+app.get("/api/admin/users", requireAdmin, async (c) => {
+  const users = await listUsernames(c.env.KV);
+  return c.json(users);
+});
+
+/**
+ * Creates a new user account. Admin only.
+ * @endpoint POST /api/admin/users
+ */
+app.post("/api/admin/users", requireAdmin, async (c) => {
+  const { username, password } = await c.req.json<{ username: string; password: string }>();
+  if (!username || !password) return c.json({ error: "username e password richiesti" }, 400);
+
+  const existing = await getUserByUsername(c.env.KV, username);
+  if (existing) return c.json({ error: `Utente "${username}" già esistente` }, 409);
+
+  const salt = await generateSalt();
+  const hash = await hashPassword(password, salt);
+  await saveAuthUser(c.env.KV, { username, passwordHash: hash, salt });
+  return c.json({ ok: true }, 201);
+});
+
+/**
+ * Changes the password for a user. Admins can change any password without
+ * providing the current one; other users must provide their current password.
+ * @endpoint PUT /api/admin/users/:username/password
+ */
+app.put("/api/admin/users/:username/password", async (c) => {
+  const target = c.req.param("username");
+  const caller = c.get("username");
+
+  if (caller !== "admin" && caller !== target) {
+    return c.json({ error: "Accesso negato" }, 403);
+  }
+
+  const { currentPassword, newPassword } = await c.req.json<{ currentPassword?: string; newPassword: string }>();
+  if (!newPassword) return c.json({ error: "newPassword richiesta" }, 400);
+
+  const user = await getUserByUsername(c.env.KV, target);
+  if (!user) return c.json({ error: "Utente non trovato" }, 404);
+
+  if (caller !== "admin") {
+    if (!currentPassword) return c.json({ error: "Password attuale richiesta" }, 400);
+    const valid = await verifyPassword(currentPassword, user.salt, user.passwordHash);
+    if (!valid) return c.json({ error: "Password attuale non corretta" }, 400);
+  }
+
+  const salt = await generateSalt();
+  const hash = await hashPassword(newPassword, salt);
+  await saveAuthUser(c.env.KV, { ...user, passwordHash: hash, salt });
+  return c.json({ ok: true });
+});
+
+/**
+ * Deletes a user account. Admin only. Cannot delete the "admin" account.
+ * @endpoint DELETE /api/admin/users/:username
+ */
+app.delete("/api/admin/users/:username", requireAdmin, async (c) => {
+  const target = c.req.param("username");
+  if (target === "admin") return c.json({ error: "Impossibile eliminare l'account admin" }, 400);
+  await deleteAuthUser(c.env.KV, target);
+  return c.json({ ok: true });
+});
+
+// ---------------------------------------------------------------------------
+// R2 media serving
+// ---------------------------------------------------------------------------
+
+/**
+ * Serves an R2 object by key.
  * @endpoint GET /r2/:key
  */
 app.get("/r2/:key", async (c) => {

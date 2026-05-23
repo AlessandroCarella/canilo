@@ -296,7 +296,7 @@ export default function AdminEditDogPage() {
 
         {/* Existing media */}
         {existingKeys.length > 0 && (
-          <SectionCard title="📷 Foto/video esistenti">
+          <SectionCard title="Foto/video esistenti">
             <p style={{ fontSize: "0.85rem", color: "#6b7280", margin: "0 0 0.75rem" }}>
               Prima foto = immagine principale. Clicca × per rimuovere.
             </p>
@@ -309,8 +309,8 @@ export default function AdminEditDogPage() {
                     border: "1px solid #e5e7eb" }}>
                     {isVideo ? (
                       <div style={{ width: "48px", height: "48px", background: "#e5e7eb", borderRadius: "0.375rem",
-                        display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem", flexShrink: 0 }}>
-                        📹
+                        display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="7" width="15" height="10" rx="2"/><path d="M17 9l5-2v10l-5-2V9z"/></svg>
                       </div>
                     ) : (
                       <img src={`/r2/${key}`} alt={`media-${i}`}
@@ -343,7 +343,7 @@ export default function AdminEditDogPage() {
         )}
 
         {/* New media upload */}
-        <SectionCard title="📁 Aggiungi nuove foto/video">
+        <SectionCard title="Aggiungi nuove foto/video">
           {errors.media && (
             <p style={{ color: "#dc2626", fontSize: "0.85rem", margin: "0 0 0.75rem" }}>{errors.media}</p>
           )}
@@ -357,7 +357,7 @@ export default function AdminEditDogPage() {
         </SectionCard>
 
         {/* Basic info */}
-        <SectionCard title="🐾 Informazioni base">
+        <SectionCard title="Informazioni base">
           <div style={{ marginBottom: "1rem" }}>
             {fieldLabel("Nome", true)}
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Es. Luna" style={inputStyle} />
@@ -397,7 +397,7 @@ export default function AdminEditDogPage() {
         </SectionCard>
 
         {/* Health */}
-        <SectionCard title="💉 Salute">
+        <SectionCard title="Salute">
           <div style={{ display: "flex", flexDirection: "column" as const, gap: "0.75rem" }}>
             <Toggle value={isVaccinated} onChange={setIsVaccinated} label="Vaccinato" />
             <Toggle value={isSterilized} onChange={setIsSterilized} label="Sterilizzato" />
@@ -406,7 +406,7 @@ export default function AdminEditDogPage() {
         </SectionCard>
 
         {/* Personality */}
-        <SectionCard title="🌟 Personalità">
+        <SectionCard title="Personalità">
           <TagChipPicker
             selected={selectedTags}
             onToggle={handleToggleTag}
@@ -419,7 +419,7 @@ export default function AdminEditDogPage() {
         </SectionCard>
 
         {/* Description */}
-        <SectionCard title="📝 Descrizione">
+        <SectionCard title="Descrizione">
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -430,7 +430,7 @@ export default function AdminEditDogPage() {
         </SectionCard>
 
         {/* Arrival date */}
-        <SectionCard title="📅 Data arrivo">
+        <SectionCard title="Data arrivo">
           <input type="date" value={arrivalDate} onChange={(e) => setArrivalDate(e.target.value)}
             style={{ ...inputStyle, maxWidth: "220px" }} />
         </SectionCard>
@@ -465,7 +465,7 @@ export default function AdminEditDogPage() {
               style={{ border: "2px solid #1e3a5f", color: "#1e3a5f", background: "#fff", borderRadius: "0.5rem",
                 padding: "0.5rem 1.25rem", fontWeight: 600, cursor: "pointer", fontSize: "0.9rem" }}
             >
-              📸 Genera post Instagram
+              Genera post Instagram
             </button>
           </div>
         )}

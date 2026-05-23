@@ -193,3 +193,56 @@ export async function getContactCount(
   if (raw === null) return 0;
   return parseInt(raw, 10);
 }
+
+// ---------------------------------------------------------------------------
+// Auth
+// ---------------------------------------------------------------------------
+
+export interface UserRecord {
+  username: string;
+  passwordHash: string;
+  salt: string;
+}
+
+export interface SessionRecord {
+  username: string;
+  expiresAt: number;
+}
+
+export async function getUserByUsername(kv: KVNamespace, username: string): Promise<UserRecord | null> {
+  const raw = await kv.get(`auth:user:${username}`);
+  return raw ? (JSON.parse(raw) as UserRecord) : null;
+}
+
+export async function saveAuthUser(kv: KVNamespace, user: UserRecord): Promise<void> {
+  await kv.put(`auth:user:${user.username}`, JSON.stringify(user));
+  const list = await listUsernames(kv);
+  if (!list.includes(user.username)) {
+    list.push(user.username);
+    await kv.put("auth:users", JSON.stringify(list));
+  }
+}
+
+export async function deleteAuthUser(kv: KVNamespace, username: string): Promise<void> {
+  await kv.delete(`auth:user:${username}`);
+  const list = await listUsernames(kv);
+  await kv.put("auth:users", JSON.stringify(list.filter((u) => u !== username)));
+}
+
+export async function listUsernames(kv: KVNamespace): Promise<string[]> {
+  const raw = await kv.get("auth:users");
+  return raw ? (JSON.parse(raw) as string[]) : [];
+}
+
+export async function getSession(kv: KVNamespace, token: string): Promise<SessionRecord | null> {
+  const raw = await kv.get(`auth:session:${token}`);
+  return raw ? (JSON.parse(raw) as SessionRecord) : null;
+}
+
+export async function saveSession(kv: KVNamespace, token: string, session: SessionRecord, ttl: number): Promise<void> {
+  await kv.put(`auth:session:${token}`, JSON.stringify(session), { expirationTtl: ttl });
+}
+
+export async function deleteSession(kv: KVNamespace, token: string): Promise<void> {
+  await kv.delete(`auth:session:${token}`);
+}
