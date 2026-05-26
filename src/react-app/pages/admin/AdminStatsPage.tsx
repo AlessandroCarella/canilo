@@ -239,6 +239,13 @@ export default function AdminStatsPage() {
   const [fromInput, setFromInput] = useState(defaultFrom);
   const [toInput, setToInput] = useState(TODAY);
   const [activePreset, setActivePreset] = useState<number | null>(30);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handler = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", handler);
+    return () => window.removeEventListener("resize", handler);
+  }, []);
 
   const { dogs, stats, loading, error } = useStats(fromInput, toInput);
 
@@ -515,7 +522,7 @@ export default function AdminStatsPage() {
 
             {/* 4. Visite giornaliere — line chart */}
             <div style={sectionCard}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "1rem" }}>
+              <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", justifyContent: "space-between", alignItems: isMobile ? "flex-start" : "baseline", gap: "0.25rem", marginBottom: "1rem" }}>
                 <h2 style={{ ...sectionTitle, marginBottom: 0 }}>
                   Visite giornaliere ({fromInput} → {toInput})
                 </h2>

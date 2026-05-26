@@ -215,6 +215,7 @@ export default function AdminAddDogPage() {
           border: active ? "1px solid #1e3a5f" : "1px solid #d1d5db",
           background: active ? "#1e3a5f" : "#fff",
           color: active ? "#fff" : "#1e3a5f",
+          whiteSpace: "normal",
         }}
       >
         {label}
@@ -325,7 +326,7 @@ export default function AdminAddDogPage() {
 
           <div style={{ marginBottom: "1rem" }}>
             {fieldLabel("Sesso")}
-            <div style={{ display: "flex", gap: "0.5rem" }}>
+            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
               {pillToggle("♂ Maschio", sex === "M", () => setSex("M"))}
               {pillToggle("♀ Femmina", sex === "F", () => setSex("F"))}
             </div>
@@ -333,7 +334,7 @@ export default function AdminAddDogPage() {
 
           <div style={{ marginBottom: "1rem" }}>
             {fieldLabel("Taglia")}
-            <div style={{ display: "flex", gap: "0.5rem" }}>
+            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
               {pillToggle("Piccolo", size === "piccolo", () => setSize("piccolo"))}
               {pillToggle("Medio", size === "medio", () => setSize("medio"))}
               {pillToggle("Grande", size === "grande", () => setSize("grande"))}
@@ -342,7 +343,7 @@ export default function AdminAddDogPage() {
 
           <div>
             {fieldLabel("Fascia d'età")}
-            <div style={{ display: "flex", gap: "0.5rem" }}>
+            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
               {pillToggle("Cucciolo", ageCategory === "cucciolo", () => setAgeCategory("cucciolo"))}
               {pillToggle("Adulto", ageCategory === "adulto", () => setAgeCategory("adulto"))}
               {pillToggle("Anziano", ageCategory === "anziano", () => setAgeCategory("anziano"))}

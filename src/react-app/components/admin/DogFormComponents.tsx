@@ -112,6 +112,7 @@ export function TagChipPicker({
       border: active ? "1px solid #1e3a5f" : "1px solid #d1d5db",
       background: active ? "#1e3a5f" : "#fff",
       color: active ? "#fff" : "#1e3a5f",
+      whiteSpace: "normal",
     };
   }
 
@@ -147,6 +148,7 @@ export function TagChipPicker({
           placeholder="Aggiungi tag personalizzato…"
           style={{
             flex: 1,
+            minWidth: 0,
             padding: "0.45rem 0.75rem",
             borderRadius: "0.5rem",
             border: "1px solid #d1d5db",
@@ -157,6 +159,7 @@ export function TagChipPicker({
         <button
           onClick={onAddCustom}
           style={{
+            flexShrink: 0,
             padding: "0.45rem 1rem",
             borderRadius: "0.5rem",
             background: "#f3f4f6",

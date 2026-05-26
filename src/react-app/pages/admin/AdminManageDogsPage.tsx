@@ -288,6 +288,7 @@ export default function AdminManageDogsPage() {
     fontSize: "0.85rem",
     fontWeight: 500,
     background: "none",
+    whiteSpace: "normal",
   };
 
   function pillStyle(active: boolean): CSSProperties {
@@ -360,14 +361,16 @@ export default function AdminManageDogsPage() {
             value={nameSearch}
             onChange={(e) => setNameSearch(e.target.value)}
             style={{
-              marginLeft: "auto",
+              marginLeft: isDesktop ? "auto" : 0,
+              width: isDesktop ? undefined : "100%",
               border: "1px solid #d1d5db",
               borderRadius: "0.5rem",
               padding: "0.4rem 0.75rem",
               fontSize: "0.875rem",
               color: "#1e3a5f",
               outline: "none",
-              minWidth: "180px",
+              minWidth: isDesktop ? "180px" : 0,
+              boxSizing: "border-box" as const,
             }}
           />
         </div>
