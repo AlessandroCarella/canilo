@@ -358,7 +358,7 @@ function WhatsAppCTA({
   const dogUrl = `${window.location.origin}/cani/${dog.id}`;
   const message = encodeURIComponent(
     `Ciao! Sono interessato/a ad adottare ${dog.name}.\n\n` +
-    `${dog.name} · ${dog.breed} · ${formatAge(dog.ageYears, dog.ageMonths)} · ${SEX_LABELS[dog.sex]} · taglia ${SIZE_LABELS[dog.size]}\n` +
+    `Razza: ${dog.breed} · Età: ${formatAge(dog.ageYears, dog.ageMonths)} · Sesso: ${SEX_LABELS[dog.sex]} · Taglia: ${SIZE_LABELS[dog.size]}\n` +
     `Profilo: ${dogUrl}`
   );
   const waUrl = `https://wa.me/${config?.whatsappNumber ?? ""}?text=${message}`;
