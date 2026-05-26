@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import type { CSSProperties } from "react";
 import type { Dog } from "../../lib/types";
 import type { SiteConfig } from "../../lib/api";
-import { getSiteConfig, publishInstagramPost } from "../../lib/api";
+import { getSiteConfig } from "../../lib/api";
 
 // ─── Caption builder ──────────────────────────────────────────────────────────
 
@@ -107,8 +107,7 @@ export function InstagramGenerator({ dog, onClose }: { dog: Dog; onClose: () => 
   const [config, setConfig] = useState<SiteConfig | null>(null);
   const [fullText, setFullText] = useState("");
   const [copiedCaption, setCopiedCaption] = useState(false);
-  const [publishStatus, setPublishStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [publishError, setPublishError] = useState("");
+  const [carouselIndex, setCarouselIndex] = useState(0);
 
   useEffect(() => {
     getSiteConfig()
@@ -129,18 +128,6 @@ export function InstagramGenerator({ dog, onClose }: { dog: Dog; onClose: () => 
     setTimeout(() => setCopiedCaption(false), 2000);
   }
 
-  async function handlePublish() {
-    setPublishStatus("loading");
-    setPublishError("");
-    try {
-      await publishInstagramPost(dog.id, fullText);
-      setPublishStatus("success");
-    } catch (err) {
-      setPublishError(err instanceof Error ? err.message : "Errore durante la pubblicazione");
-      setPublishStatus("error");
-      setTimeout(() => setPublishStatus("idle"), 5000);
-    }
-  }
 
   const previewLines = fullText.split("\n").filter((l) => l.trim() && !l.startsWith("#")).slice(0, 2).join(" ");
 
@@ -182,18 +169,16 @@ export function InstagramGenerator({ dog, onClose }: { dog: Dog; onClose: () => 
     margin: "0 0 0.75rem",
   };
 
-  function copyBtnStyle(copied: boolean): CSSProperties {
-    return {
-      flex: 1,
-      padding: "0.6rem 1rem",
-      border: "1px solid #d1d5db",
-      borderRadius: "0.5rem",
-      background: copied ? "#f0fdf4" : "#fff",
-      color: copied ? "#16a34a" : "#1e3a5f",
-      fontWeight: 600,
-      fontSize: "0.85rem",
-      cursor: "pointer",
-    };
+  async function downloadImage(key: string, index: number) {
+    const res = await fetch(`/r2/${key}`);
+    const blob = await res.blob();
+    const ext = key.split(".").pop() ?? "jpg";
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${dog.name.toLowerCase()}_${index + 1}.${ext}`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -260,15 +245,6 @@ export function InstagramGenerator({ dog, onClose }: { dog: Dog; onClose: () => 
           />
         </div>
 
-        {/* Copy buttons */}
-        <div style={{ ...sectionStyle, display: "flex", gap: "0.75rem" }}>
-          <button
-            style={copyBtnStyle(copiedCaption)}
-            onClick={() => copy()}
-          >
-            {copiedCaption ? "Copiato! ✅" : "📋 Copia caption"}
-          </button>
-        </div>
 
         {/* Fake Instagram preview */}
         <div style={sectionStyle}>
@@ -300,27 +276,64 @@ export function InstagramGenerator({ dog, onClose }: { dog: Dog; onClose: () => 
                 {config?.shelterName ?? "Il rifugio"}
               </span>
             </div>
-            {dog.primaryMediaKey ? (
-              <img
-                src={`/r2/${dog.primaryMediaKey}`}
-                alt={dog.name}
-                style={{ width: "100%", aspectRatio: "1", objectFit: "cover", display: "block" }}
-              />
-            ) : (
-              <div
-                style={{
-                  width: "100%",
-                  aspectRatio: "1",
-                  background: "#fde68a",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "3.5rem",
-                }}
-              >
-                🐾
-              </div>
-            )}
+            <div style={{ position: "relative" }}>
+              {dog.mediaKeys.length > 0 ? (
+                <img
+                  src={`/r2/${dog.mediaKeys[carouselIndex]}`}
+                  alt={`${dog.name} ${carouselIndex + 1}`}
+                  style={{ width: "100%", aspectRatio: "1", objectFit: "cover", display: "block" }}
+                />
+              ) : (
+                <div
+                  style={{
+                    width: "100%",
+                    aspectRatio: "1",
+                    background: "#fde68a",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: "3.5rem",
+                  }}
+                >
+                  🐾
+                </div>
+              )}
+              {dog.mediaKeys.length > 1 && (
+                <>
+                  <button
+                    onClick={() => setCarouselIndex((i) => (i - 1 + dog.mediaKeys.length) % dog.mediaKeys.length)}
+                    style={{
+                      position: "absolute", left: "6px", top: "50%", transform: "translateY(-50%)",
+                      background: "rgba(0,0,0,0.45)", color: "#fff", border: "none",
+                      borderRadius: "50%", width: "28px", height: "28px",
+                      cursor: "pointer", fontSize: "0.9rem", display: "flex", alignItems: "center", justifyContent: "center",
+                    }}
+                  >‹</button>
+                  <button
+                    onClick={() => setCarouselIndex((i) => (i + 1) % dog.mediaKeys.length)}
+                    style={{
+                      position: "absolute", right: "6px", top: "50%", transform: "translateY(-50%)",
+                      background: "rgba(0,0,0,0.45)", color: "#fff", border: "none",
+                      borderRadius: "50%", width: "28px", height: "28px",
+                      cursor: "pointer", fontSize: "0.9rem", display: "flex", alignItems: "center", justifyContent: "center",
+                    }}
+                  >›</button>
+                  <div style={{ position: "absolute", bottom: "6px", left: 0, right: 0, display: "flex", justifyContent: "center", gap: "4px" }}>
+                    {dog.mediaKeys.map((_, i) => (
+                      <div
+                        key={i}
+                        onClick={() => setCarouselIndex(i)}
+                        style={{
+                          width: "6px", height: "6px", borderRadius: "50%",
+                          background: i === carouselIndex ? "#fff" : "rgba(255,255,255,0.5)",
+                          cursor: "pointer",
+                        }}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
             <div style={{ padding: "0.6rem 0.75rem" }}>
               <p style={{ margin: 0, fontSize: "0.78rem", color: "#374151", lineHeight: 1.5 }}>
                 <span style={{ fontWeight: 700 }}>{config?.shelterName ?? "Il rifugio"} </span>
@@ -330,38 +343,41 @@ export function InstagramGenerator({ dog, onClose }: { dog: Dog; onClose: () => 
           </div>
         </div>
 
-        {/* Publish */}
-        <div style={{ padding: "1.25rem 1.5rem", flexShrink: 0 }}>
-          {publishStatus === "success" ? (
-            <p style={{ margin: 0, textAlign: "center", fontWeight: 700, color: "#16a34a", fontSize: "0.95rem" }}>
-              ✅ Post pubblicato su Instagram!
-            </p>
-          ) : (
-            <>
-              <button
-                onClick={handlePublish}
-                disabled={publishStatus === "loading"}
-                style={{
-                  width: "100%",
-                  padding: "0.75rem 1rem",
-                  background: publishStatus === "loading" ? "#9ca3af" : "#1e3a5f",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: "9999px",
-                  fontWeight: 700,
-                  fontSize: "0.95rem",
-                  cursor: publishStatus === "loading" ? "not-allowed" : "pointer",
-                }}
-              >
-                {publishStatus === "loading" ? "Pubblicazione in corso…" : "📤 Pubblica su Instagram"}
-              </button>
-              {publishStatus === "error" && (
-                <p style={{ margin: "0.5rem 0 0", fontSize: "0.8rem", color: "#dc2626", textAlign: "center" }}>
-                  {publishError}
-                </p>
-              )}
-            </>
-          )}
+        {/* Download */}
+        <div style={{ ...sectionStyle, display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+          <p style={labelStyle}>Scarica</p>
+          <button
+            onClick={copy}
+            style={{
+              padding: "0.6rem 1rem",
+              border: "1px solid #d1d5db",
+              borderRadius: "0.5rem",
+              background: copiedCaption ? "#f0fdf4" : "#fff",
+              color: copiedCaption ? "#16a34a" : "#1e3a5f",
+              fontWeight: 600,
+              fontSize: "0.85rem",
+              cursor: "pointer",
+              textAlign: "left",
+            }}
+          >
+            {copiedCaption ? "Copiato! ✅" : "📋 Copia caption"}
+          </button>
+          <button
+            onClick={() => dog.mediaKeys.forEach((key, i) => downloadImage(key, i))}
+            style={{
+              padding: "0.6rem 1rem",
+              border: "1px solid #d1d5db",
+              borderRadius: "0.5rem",
+              background: "#fff",
+              color: "#1e3a5f",
+              fontWeight: 600,
+              fontSize: "0.85rem",
+              cursor: "pointer",
+              textAlign: "left",
+            }}
+          >
+            🖼️ Scarica tutte le foto{dog.mediaKeys.length > 1 ? ` (${dog.mediaKeys.length})` : ""}
+          </button>
         </div>
 
       </div>

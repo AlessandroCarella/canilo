@@ -361,19 +361,3 @@ export async function deleteAdminUser(username: string): Promise<void> {
   const res = await authFetch(`/api/admin/users/${encodeURIComponent(username)}`, { method: "DELETE" });
   if (!res.ok) throw new Error(`${res.status} — eliminazione utente fallita`);
 }
-
-/**
- * Publishes a post to Instagram via the worker's Instagram Graph API integration.
- * Requires INSTAGRAM_ACCESS_TOKEN and INSTAGRAM_USER_ID to be configured on the worker.
- *
- * @param dogId   - ID of the dog whose primary image will be used.
- * @param caption - Full caption text (including hashtags).
- * @endpoint `POST /api/instagram/publish`
- */
-export async function publishInstagramPost(dogId: string, caption: string): Promise<{ postId: string }> {
-  return authFetchJSON<{ postId: string }>("/api/instagram/publish", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ dogId, caption }),
-  });
-}
