@@ -287,9 +287,9 @@ app.post("/api/dogs", requireAuth, async (c) => {
     .replace(/[^a-z0-9]/g, "");
   const existing = await getAllDogs(c.env.KV);
   const sameSlugCount = existing.filter((d) =>
-    d.id === slug || (d.id.startsWith(slug) && /^\d+$/.test(d.id.slice(slug.length)))
+    d.id === slug || (d.id.startsWith(slug + "-") && /^\d+$/.test(d.id.slice(slug.length + 1)))
   ).length;
-  const id = sameSlugCount === 0 ? slug : `${slug}${sameSlugCount}`;
+  const id = sameSlugCount === 0 ? slug : `${slug}-${sameSlugCount}`;
   const now = new Date().toISOString();
   const dog: Dog = {
     id,
