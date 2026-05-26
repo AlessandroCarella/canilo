@@ -541,8 +541,9 @@ export default function AdminStatsPage() {
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis
                       dataKey="date"
-                      tick={{ fontSize: 11 }}
+                      tick={{ fontSize: 11, angle: isMobile ? -90 : 0, textAnchor: isMobile ? "end" : "middle" }}
                       interval={Math.max(1, Math.floor(dateRange.length / 10))}
+                      height={isMobile ? 60 : 30}
                     />
                     <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                     <Tooltip />
