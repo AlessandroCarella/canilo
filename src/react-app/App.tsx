@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ConsentProvider } from "./contexts/ConsentContext";
 import { AuthProvider } from "./contexts/AuthContext";
 import CookieBanner from "./components/CookieBanner";
@@ -66,6 +66,7 @@ export default function App() {
                 <Route path="modifica/:id" element={<AdminEditDogPage />} />
                 <Route path="utenti" element={<AdminUsersPage />} />
               </Route>
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
           <CookieBanner />
