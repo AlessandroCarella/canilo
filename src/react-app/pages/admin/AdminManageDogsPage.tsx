@@ -238,12 +238,15 @@ export default function AdminManageDogsPage() {
     return () => window.removeEventListener("resize", handler);
   }, []);
 
+  const STATUS_ORDER: Record<Dog["status"], number> = { riservato: 0, disponibile: 1, adottato: 2 };
+
   const filtered = dogs
     .filter((d) => statusFilter === "" || d.status === statusFilter)
     .filter((d) => {
       const q = nameSearch.trim().toLowerCase();
       return q === "" || d.name.toLowerCase().includes(q);
-    });
+    })
+    .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
 
   const disponibili = dogs.filter((d) => d.status === "disponibile").length;
   const riservati = dogs.filter((d) => d.status === "riservato").length;

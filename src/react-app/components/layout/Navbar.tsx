@@ -39,8 +39,8 @@ export default function Navbar() {
   return (
     <nav className="navbar" aria-label="Navigazione principale">
       <div className="navbar-inner">
-        <Link to="/" className="navbar-brand" aria-label="Canilo Sanitario Bari — Home">
-          Canilo
+        <Link to="/" className="navbar-brand" aria-label="Canile Sanitario di Bari — Home">
+          Canile sanitario di Bari
         </Link>
 
         <ul className="navbar-links">

@@ -8,7 +8,7 @@ import {
   type SiteConfig,
 } from "../../lib/api";
 import { usePageView } from "../hooks/usePageView";
-import { SIZE_LABELS, SEX_LABELS } from "../../lib/constants";
+import { SIZE_LABELS, SEX_LABELS, AGE_CATEGORY_LABELS } from "../../lib/constants";
 
 function formatAge(years: number, months: number): string {
   if (years === 0) return `${months} mes${months === 1 ? "e" : "i"}`;
@@ -311,34 +311,48 @@ function InfoPanel({ dog }: { dog: Dog }) {
         <HealthBadge ok={dog.isMicrochipped} label="Microchippato" />
       </div>
 
-      {dog.personalityTags.length > 0 && (
-        <div
+      <div
+        style={{
+          display: "flex",
+          gap: "0.5rem",
+          flexWrap: "wrap" as const,
+          marginTop: "0.875rem",
+        }}
+      >
+        <span
           style={{
-            display: "flex",
-            gap: "0.5rem",
-            flexWrap: "wrap" as const,
-            marginTop: "0.875rem",
+            background: "var(--color-bg-muted)",
+            color: "var(--color-text-secondary)",
+            borderRadius: "var(--radius-full)",
+            padding: "0.25rem 0.75rem",
+            fontSize: "0.8rem",
+            fontWeight: 500,
+            fontFamily: "var(--font-sans)",
+            letterSpacing: "0.01em",
+            textTransform: "capitalize" as const,
           }}
         >
-          {dog.personalityTags.map((tag) => (
-            <span
-              key={tag}
-              style={{
-                background: "var(--color-bg-muted)",
-                color: "var(--color-text-secondary)",
-                borderRadius: "var(--radius-full)",
-                padding: "0.25rem 0.75rem",
-                fontSize: "0.8rem",
-                fontWeight: 500,
-                fontFamily: "var(--font-sans)",
-                letterSpacing: "0.01em",
-              }}
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-      )}
+          {AGE_CATEGORY_LABELS[dog.ageCategory]}
+        </span>
+        {dog.personalityTags.map((tag) => (
+          <span
+            key={tag}
+            style={{
+              background: "var(--color-bg-muted)",
+              color: "var(--color-text-secondary)",
+              borderRadius: "var(--radius-full)",
+              padding: "0.25rem 0.75rem",
+              fontSize: "0.8rem",
+              fontWeight: 500,
+              fontFamily: "var(--font-sans)",
+              letterSpacing: "0.01em",
+              textTransform: "capitalize" as const,
+            }}
+          >
+            {tag}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

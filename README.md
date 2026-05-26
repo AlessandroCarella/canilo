@@ -116,6 +116,32 @@ canilo/
 
 ---
 
+## Downloader Scripts
+
+Utility scripts in `downloader/` for seeding dog profiles from Instagram data.
+
+**Upload dogs** (reads `downloader/ig_downloads/canile_sanitario_di_bari/posts.csv`):
+
+```bash
+python downloader/upload_dogs.py
+```
+
+**Remove all dogs** (deletes every dog profile and its R2 media):
+
+```bash
+python downloader/remove_all_dogs.py
+```
+
+Optional environment variables for both scripts:
+
+| Variable | Default |
+| --- | --- |
+| `API_BASE_URL` | `https://canilo.alessandro-carella-lavoro.workers.dev` |
+| `CANILO_USERNAME` | `admin` |
+| `CANILO_PASSWORD` | `admin` |
+
+---
+
 ## Documentation
 
 Each folder in `src/` has a `README.md` with purpose, file list, and export contracts. Run `npm run docs:generate` to keep the Exports tables in sync with the code.

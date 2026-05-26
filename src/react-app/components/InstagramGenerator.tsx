@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import type { CSSProperties } from "react";
 import type { Dog } from "../../lib/types";
 import type { SiteConfig } from "../../lib/api";
-import { getSiteConfig } from "../../lib/api";
+import { getSiteConfig, publishInstagramPost } from "../../lib/api";
 
 // ─── Caption builder ──────────────────────────────────────────────────────────
 
@@ -106,9 +106,9 @@ function buildCaption(
 export function InstagramGenerator({ dog, onClose }: { dog: Dog; onClose: () => void }) {
   const [config, setConfig] = useState<SiteConfig | null>(null);
   const [fullText, setFullText] = useState("");
-  const [hashtagBlock, setHashtagBlock] = useState("");
   const [copiedCaption, setCopiedCaption] = useState(false);
-  const [copiedHashtags, setCopiedHashtags] = useState(false);
+  const [publishStatus, setPublishStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [publishError, setPublishError] = useState("");
 
   useEffect(() => {
     getSiteConfig()
@@ -116,23 +116,29 @@ export function InstagramGenerator({ dog, onClose }: { dog: Dog; onClose: () => 
         setConfig(cfg);
         const { caption, hashtags } = buildCaption(dog, cfg);
         setFullText(caption + "\n\n" + hashtags);
-        setHashtagBlock(hashtags);
       })
       .catch(() => {
         const { caption, hashtags } = buildCaption(dog, null);
         setFullText(caption + "\n\n" + hashtags);
-        setHashtagBlock(hashtags);
       });
   }, [dog]);
 
-  function copy(text: string, which: "caption" | "hashtags") {
-    navigator.clipboard.writeText(text).catch(() => {});
-    if (which === "caption") {
-      setCopiedCaption(true);
-      setTimeout(() => setCopiedCaption(false), 2000);
-    } else {
-      setCopiedHashtags(true);
-      setTimeout(() => setCopiedHashtags(false), 2000);
+  function copy() {
+    navigator.clipboard.writeText(fullText).catch(() => {});
+    setCopiedCaption(true);
+    setTimeout(() => setCopiedCaption(false), 2000);
+  }
+
+  async function handlePublish() {
+    setPublishStatus("loading");
+    setPublishError("");
+    try {
+      await publishInstagramPost(dog.id, fullText);
+      setPublishStatus("success");
+    } catch (err) {
+      setPublishError(err instanceof Error ? err.message : "Errore durante la pubblicazione");
+      setPublishStatus("error");
+      setTimeout(() => setPublishStatus("idle"), 5000);
     }
   }
 
@@ -258,15 +264,9 @@ export function InstagramGenerator({ dog, onClose }: { dog: Dog; onClose: () => 
         <div style={{ ...sectionStyle, display: "flex", gap: "0.75rem" }}>
           <button
             style={copyBtnStyle(copiedCaption)}
-            onClick={() => copy(fullText, "caption")}
+            onClick={() => copy()}
           >
             {copiedCaption ? "Copiato! ✅" : "📋 Copia caption"}
-          </button>
-          <button
-            style={copyBtnStyle(copiedHashtags)}
-            onClick={() => copy(hashtagBlock, "hashtags")}
-          >
-            {copiedHashtags ? "Copiato! ✅" : "📋 Copia hashtag"}
           </button>
         </div>
 
@@ -291,21 +291,11 @@ export function InstagramGenerator({ dog, onClose }: { dog: Dog; onClose: () => 
                 borderBottom: "1px solid #f3f4f6",
               }}
             >
-              <div
-                style={{
-                  width: "32px",
-                  height: "32px",
-                  borderRadius: "50%",
-                  background: "#fde68a",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "1rem",
-                  flexShrink: 0,
-                }}
-              >
-                🐾
-              </div>
+              <img
+                src="/vite.svg"
+                alt="profilo"
+                style={{ width: "32px", height: "32px", borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
+              />
               <span style={{ fontWeight: 700, fontSize: "0.8rem", color: "#111" }}>
                 {config?.shelterName ?? "Il rifugio"}
               </span>
@@ -340,48 +330,38 @@ export function InstagramGenerator({ dog, onClose }: { dog: Dog; onClose: () => 
           </div>
         </div>
 
-        {/* Instructions */}
-        <div style={sectionStyle}>
-          <p style={labelStyle}>Come pubblicare</p>
-          <ol
-            style={{
-              margin: 0,
-              paddingLeft: "1.25rem",
-              color: "#374151",
-              fontSize: "0.875rem",
-              lineHeight: 2,
-            }}
-          >
-            <li>Copia la caption con il bottone qui sopra</li>
-            <li>Apri Instagram sul tuo telefono</li>
-            <li>Crea un nuovo post con la foto del cane</li>
-            <li>Incolla la caption nel campo testo</li>
-            <li>Pubblica!</li>
-          </ol>
-          <p style={{ margin: "0.75rem 0 0", fontSize: "0.8rem", color: "#9ca3af", fontStyle: "italic" }}>
-            In futuro questa funzione pubblicherà automaticamente su Instagram.
-          </p>
-        </div>
-
-        {/* Footer */}
-        <div style={{ padding: "1.25rem 1.5rem", textAlign: "center", flexShrink: 0 }}>
-          <a
-            href="https://www.instagram.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              display: "inline-block",
-              padding: "0.7rem 2rem",
-              background: "#1e3a5f",
-              color: "#fff",
-              borderRadius: "9999px",
-              fontWeight: 700,
-              fontSize: "0.9rem",
-              textDecoration: "none",
-            }}
-          >
-            Apri Instagram →
-          </a>
+        {/* Publish */}
+        <div style={{ padding: "1.25rem 1.5rem", flexShrink: 0 }}>
+          {publishStatus === "success" ? (
+            <p style={{ margin: 0, textAlign: "center", fontWeight: 700, color: "#16a34a", fontSize: "0.95rem" }}>
+              ✅ Post pubblicato su Instagram!
+            </p>
+          ) : (
+            <>
+              <button
+                onClick={handlePublish}
+                disabled={publishStatus === "loading"}
+                style={{
+                  width: "100%",
+                  padding: "0.75rem 1rem",
+                  background: publishStatus === "loading" ? "#9ca3af" : "#1e3a5f",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: "9999px",
+                  fontWeight: 700,
+                  fontSize: "0.95rem",
+                  cursor: publishStatus === "loading" ? "not-allowed" : "pointer",
+                }}
+              >
+                {publishStatus === "loading" ? "Pubblicazione in corso…" : "📤 Pubblica su Instagram"}
+              </button>
+              {publishStatus === "error" && (
+                <p style={{ margin: "0.5rem 0 0", fontSize: "0.8rem", color: "#dc2626", textAlign: "center" }}>
+                  {publishError}
+                </p>
+              )}
+            </>
+          )}
         </div>
 
       </div>

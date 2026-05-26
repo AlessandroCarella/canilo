@@ -448,6 +448,67 @@ app.delete("/api/admin/users/:username", requireAdmin, async (c) => {
 });
 
 // ---------------------------------------------------------------------------
+// Instagram publishing
+// ---------------------------------------------------------------------------
+
+type ExtendedEnv = Env & { INSTAGRAM_ACCESS_TOKEN?: string; INSTAGRAM_USER_ID?: string };
+
+/**
+ * Creates and publishes an Instagram post for a dog using the Instagram Graph API.
+ * Requires the INSTAGRAM_ACCESS_TOKEN and INSTAGRAM_USER_ID worker secrets to be set.
+ * @endpoint POST /api/instagram/publish
+ */
+app.post("/api/instagram/publish", requireAuth, async (c) => {
+  const env = c.env as ExtendedEnv;
+  const token = env.INSTAGRAM_ACCESS_TOKEN;
+  const userId = env.INSTAGRAM_USER_ID;
+
+  if (!token || !userId) {
+    return c.json(
+      { error: "Instagram non configurato. Imposta i segreti INSTAGRAM_ACCESS_TOKEN e INSTAGRAM_USER_ID con `wrangler secret put`." },
+      503
+    );
+  }
+
+  const { dogId, caption } = await c.req.json<{ dogId: string; caption: string }>();
+  const dog = await getDogById(c.env.KV, dogId);
+  if (!dog) return c.json({ error: "Cane non trovato" }, 404);
+  if (!dog.primaryMediaKey) return c.json({ error: "Nessuna immagine disponibile per questo cane" }, 400);
+
+  const origin = new URL(c.req.url).origin;
+  const imageUrl = `${origin}/r2/${dog.primaryMediaKey}`;
+
+  // Step 1: create media container
+  const containerRes = await fetch(`https://graph.instagram.com/v18.0/${userId}/media`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ image_url: imageUrl, caption, access_token: token }),
+  });
+
+  if (!containerRes.ok) {
+    const errText = await containerRes.text();
+    return c.json({ error: `Instagram API: ${errText}` }, 502);
+  }
+
+  const { id: creationId } = await containerRes.json<{ id: string }>();
+
+  // Step 2: publish the container
+  const publishRes = await fetch(`https://graph.instagram.com/v18.0/${userId}/media_publish`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ creation_id: creationId, access_token: token }),
+  });
+
+  if (!publishRes.ok) {
+    const errText = await publishRes.text();
+    return c.json({ error: `Instagram publish: ${errText}` }, 502);
+  }
+
+  const { id: postId } = await publishRes.json<{ id: string }>();
+  return c.json({ postId });
+});
+
+// ---------------------------------------------------------------------------
 // R2 media serving
 // ---------------------------------------------------------------------------
 
@@ -463,5 +524,8 @@ app.get("/r2/:key", async (c) => {
   headers.set("etag", object.httpEtag);
   return new Response(object.body, { headers });
 });
+
+// Redirect any unmatched route to the homepage.
+app.all("*", (c) => c.redirect("/", 302));
 
 export default app;

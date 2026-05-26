@@ -27,6 +27,7 @@ export default function AdminAddDogPage() {
   const [ageMonths, setAgeMonths] = useState(0);
   const [sex, setSex] = useState<"M" | "F">("M");
   const [size, setSize] = useState<"piccolo" | "medio" | "grande">("medio");
+  const [ageCategory, setAgeCategory] = useState<"cucciolo" | "adulto" | "anziano">("adulto");
   const [isVaccinated, setIsVaccinated] = useState(false);
   const [isSterilized, setIsSterilized] = useState(false);
   const [isMicrochipped, setIsMicrochipped] = useState(false);
@@ -148,6 +149,7 @@ export default function AdminAddDogPage() {
         ageMonths,
         sex,
         size,
+        ageCategory,
         description: description.trim(),
         isVaccinated,
         isSterilized,
@@ -329,12 +331,21 @@ export default function AdminAddDogPage() {
             </div>
           </div>
 
-          <div>
+          <div style={{ marginBottom: "1rem" }}>
             {fieldLabel("Taglia")}
             <div style={{ display: "flex", gap: "0.5rem" }}>
               {pillToggle("Piccolo", size === "piccolo", () => setSize("piccolo"))}
               {pillToggle("Medio", size === "medio", () => setSize("medio"))}
               {pillToggle("Grande", size === "grande", () => setSize("grande"))}
+            </div>
+          </div>
+
+          <div>
+            {fieldLabel("Fascia d'età")}
+            <div style={{ display: "flex", gap: "0.5rem" }}>
+              {pillToggle("Cucciolo", ageCategory === "cucciolo", () => setAgeCategory("cucciolo"))}
+              {pillToggle("Adulto", ageCategory === "adulto", () => setAgeCategory("adulto"))}
+              {pillToggle("Anziano", ageCategory === "anziano", () => setAgeCategory("anziano"))}
             </div>
           </div>
         </SectionCard>

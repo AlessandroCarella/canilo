@@ -34,6 +34,7 @@ export default function AdminEditDogPage() {
   const [ageMonths, setAgeMonths] = useState(0);
   const [sex, setSex] = useState<"M" | "F">("M");
   const [size, setSize] = useState<"piccolo" | "medio" | "grande">("medio");
+  const [ageCategory, setAgeCategory] = useState<"cucciolo" | "adulto" | "anziano">("adulto");
   const [isVaccinated, setIsVaccinated] = useState(false);
   const [isSterilized, setIsSterilized] = useState(false);
   const [isMicrochipped, setIsMicrochipped] = useState(false);
@@ -66,6 +67,7 @@ export default function AdminEditDogPage() {
         setAgeMonths(d.ageMonths);
         setSex(d.sex);
         setSize(d.size);
+        setAgeCategory(d.ageCategory);
         setIsVaccinated(d.isVaccinated);
         setIsSterilized(d.isSterilized);
         setIsMicrochipped(d.isMicrochipped);
@@ -82,6 +84,26 @@ export default function AdminEditDogPage() {
       .catch(() => setNotFound(true))
       .finally(() => setLoading(false));
   }, [id]);
+
+  function handleMoveUpExisting(key: string) {
+    setExistingKeys((prev) => {
+      const idx = prev.indexOf(key);
+      if (idx <= 0) return prev;
+      const next = [...prev];
+      [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+      return next;
+    });
+  }
+
+  function handleMoveDownExisting(key: string) {
+    setExistingKeys((prev) => {
+      const idx = prev.indexOf(key);
+      if (idx === -1 || idx >= prev.length - 1) return prev;
+      const next = [...prev];
+      [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+      return next;
+    });
+  }
 
   function handleFilesSelected(files: FileList) {
     const totalExisting = existingKeys.length + newMediaItems.length;
@@ -191,6 +213,7 @@ export default function AdminEditDogPage() {
         ageMonths,
         sex,
         size,
+        ageCategory,
         description: description.trim(),
         isVaccinated,
         isSterilized,
@@ -327,14 +350,36 @@ export default function AdminEditDogPage() {
                       )}
                       {key}
                     </div>
-                    <button
-                      onClick={() => setExistingKeys((prev) => prev.filter((k) => k !== key))}
-                      title="Rimuovi"
-                      style={{ padding: "0.25rem 0.5rem", background: "none", border: "1px solid #fca5a5",
-                        borderRadius: "0.375rem", cursor: "pointer", color: "#dc2626", fontSize: "0.8rem", fontWeight: 700, flexShrink: 0 }}
-                    >
-                      ×
-                    </button>
+                    <div style={{ display: "flex", gap: "0.3rem", flexShrink: 0 }}>
+                      <button
+                        onClick={() => handleMoveUpExisting(key)}
+                        disabled={i === 0}
+                        title="Sposta su"
+                        style={{ padding: "0.25rem 0.45rem", background: "none", border: "1px solid #d1d5db",
+                          borderRadius: "0.375rem", cursor: i === 0 ? "default" : "pointer",
+                          color: i === 0 ? "#d1d5db" : "#6b7280", fontSize: "0.8rem", fontWeight: 700 }}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        onClick={() => handleMoveDownExisting(key)}
+                        disabled={i === existingKeys.length - 1}
+                        title="Sposta giù"
+                        style={{ padding: "0.25rem 0.45rem", background: "none", border: "1px solid #d1d5db",
+                          borderRadius: "0.375rem", cursor: i === existingKeys.length - 1 ? "default" : "pointer",
+                          color: i === existingKeys.length - 1 ? "#d1d5db" : "#6b7280", fontSize: "0.8rem", fontWeight: 700 }}
+                      >
+                        ↓
+                      </button>
+                      <button
+                        onClick={() => setExistingKeys((prev) => prev.filter((k) => k !== key))}
+                        title="Rimuovi"
+                        style={{ padding: "0.25rem 0.5rem", background: "none", border: "1px solid #fca5a5",
+                          borderRadius: "0.375rem", cursor: "pointer", color: "#dc2626", fontSize: "0.8rem", fontWeight: 700 }}
+                      >
+                        ×
+                      </button>
+                    </div>
                   </div>
                 );
               })}
@@ -386,12 +431,21 @@ export default function AdminEditDogPage() {
               {pillToggle("Femmina", sex === "F", () => setSex("F"))}
             </div>
           </div>
-          <div>
+          <div style={{ marginBottom: "1rem" }}>
             {fieldLabel("Taglia")}
             <div style={{ display: "flex", gap: "0.5rem" }}>
               {pillToggle("Piccolo", size === "piccolo", () => setSize("piccolo"))}
               {pillToggle("Medio", size === "medio", () => setSize("medio"))}
               {pillToggle("Grande", size === "grande", () => setSize("grande"))}
+            </div>
+          </div>
+
+          <div>
+            {fieldLabel("Fascia d'età")}
+            <div style={{ display: "flex", gap: "0.5rem" }}>
+              {pillToggle("Cucciolo", ageCategory === "cucciolo", () => setAgeCategory("cucciolo"))}
+              {pillToggle("Adulto", ageCategory === "adulto", () => setAgeCategory("adulto"))}
+              {pillToggle("Anziano", ageCategory === "anziano", () => setAgeCategory("anziano"))}
             </div>
           </div>
         </SectionCard>
