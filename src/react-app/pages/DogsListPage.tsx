@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { Dog } from "../../lib/types";
 import { getAllDogs } from "../../lib/api";
 import { usePageView } from "../hooks/usePageView";
-import { SIZE_LABELS, SEX_LABELS } from "../../lib/constants";
+import { SIZE_LABELS, SEX_LABELS, AGE_CATEGORY_LABELS } from "../../lib/constants";
 
 function formatAge(years: number, months: number): string {
   if (years === 0) return `${months} mes${months === 1 ? "e" : "i"}`;
@@ -301,11 +301,20 @@ const sexOptions: Array<["" | Dog["sex"], string]> = [
   ["F", "Femmina"],
 ];
 
+const ageCategoryOptions: Array<["" | Dog["ageCategory"], string]> = [
+  ["", "Tutti"],
+  ["cucciolo", AGE_CATEGORY_LABELS.cucciolo],
+  ["adulto", AGE_CATEGORY_LABELS.adulto],
+  ["anziano", AGE_CATEGORY_LABELS.anziano],
+];
+
 interface FilterBarProps {
   sizeFilter: "" | Dog["size"];
   setSizeFilter: (v: "" | Dog["size"]) => void;
   sexFilter: "" | Dog["sex"];
   setSexFilter: (v: "" | Dog["sex"]) => void;
+  ageCategoryFilter: "" | Dog["ageCategory"];
+  setAgeCategoryFilter: (v: "" | Dog["ageCategory"]) => void;
   query: string;
   setQuery: (v: string) => void;
   isWide: boolean;
@@ -318,9 +327,11 @@ function FilterGroups({
   setSizeFilter,
   sexFilter,
   setSexFilter,
+  ageCategoryFilter,
+  setAgeCategoryFilter,
   query,
   setQuery,
-}: Pick<FilterBarProps, "sizeFilter" | "setSizeFilter" | "sexFilter" | "setSexFilter" | "query" | "setQuery">) {
+}: Pick<FilterBarProps, "sizeFilter" | "setSizeFilter" | "sexFilter" | "setSexFilter" | "ageCategoryFilter" | "setAgeCategoryFilter" | "query" | "setQuery">) {
   return (
     <>
       <div>
@@ -339,6 +350,17 @@ function FilterGroups({
         <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
           {sexOptions.map(([val, label]) => (
             <button key={val} style={pillStyle(sexFilter === val)} onClick={() => setSexFilter(val)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <p style={labelStyle}>Età</p>
+        <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+          {ageCategoryOptions.map(([val, label]) => (
+            <button key={val} style={pillStyle(ageCategoryFilter === val)} onClick={() => setAgeCategoryFilter(val)}>
               {label}
             </button>
           ))}
@@ -378,13 +400,15 @@ function FilterBar({
   setSizeFilter,
   sexFilter,
   setSexFilter,
+  ageCategoryFilter,
+  setAgeCategoryFilter,
   query,
   setQuery,
   isWide,
   filtersOpen,
   onToggleFilters,
 }: FilterBarProps) {
-  const groupProps = { sizeFilter, setSizeFilter, sexFilter, setSexFilter, query, setQuery };
+  const groupProps = { sizeFilter, setSizeFilter, sexFilter, setSexFilter, ageCategoryFilter, setAgeCategoryFilter, query, setQuery };
 
   if (isWide) {
     return (
@@ -482,6 +506,7 @@ export default function DogsListPage() {
   const [isWide, setIsWide] = useState(() => window.innerWidth >= 768);
   const [sizeFilter, setSizeFilter] = useState<"" | Dog["size"]>("");
   const [sexFilter, setSexFilter] = useState<"" | Dog["sex"]>("");
+  const [ageCategoryFilter, setAgeCategoryFilter] = useState<"" | Dog["ageCategory"]>("");
   const [query, setQuery] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -506,17 +531,20 @@ export default function DogsListPage() {
       .filter((d) => d.status !== "adottato")
       .filter((d) => sizeFilter === "" || d.size === sizeFilter)
       .filter((d) => sexFilter === "" || d.sex === sexFilter)
+      .filter((d) => ageCategoryFilter === "" || d.ageCategory === ageCategoryFilter)
       .filter((d) => {
         if (!trimmed) return true;
         return d.name.toLowerCase().includes(trimmed) || d.breed.toLowerCase().includes(trimmed);
       });
-  }, [allDogs, sizeFilter, sexFilter, query]);
+  }, [allDogs, sizeFilter, sexFilter, ageCategoryFilter, query]);
 
   const filterBarProps: FilterBarProps = {
     sizeFilter,
     setSizeFilter,
     sexFilter,
     setSexFilter,
+    ageCategoryFilter,
+    setAgeCategoryFilter,
     query,
     setQuery,
     isWide,

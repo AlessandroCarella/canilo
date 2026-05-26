@@ -271,6 +271,7 @@ app.post("/api/dogs", requireAuth, async (c) => {
     ageMonths: number;
     sex: "M" | "F";
     size: "piccolo" | "medio" | "grande";
+    ageCategory: "cucciolo" | "adulto" | "anziano";
     description: string;
     isVaccinated: boolean;
     isSterilized: boolean;

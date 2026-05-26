@@ -13,6 +13,13 @@ export const SEX_LABELS: Record<Dog["sex"], string> = {
   F: "Femmina",
 };
 
+/** Italian display labels for dog age category values. */
+export const AGE_CATEGORY_LABELS: Record<Dog["ageCategory"], string> = {
+  cucciolo: "Cucciolo",
+  adulto: "Adulto",
+  anziano: "Anziano",
+};
+
 /** Italian display labels for adoption status values. */
 export const STATUS_LABELS: Record<Dog["status"], string> = {
   disponibile: "Disponibile",
