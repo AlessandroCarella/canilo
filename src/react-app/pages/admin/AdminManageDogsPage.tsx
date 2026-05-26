@@ -15,6 +15,11 @@ interface DeleteConfirm {
 
 // ---- Helpers ----
 
+function fmtDate(iso: string): string {
+  const [y, m, d] = iso.split("-");
+  return `${d}-${m}-${y}`;
+}
+
 function formatAge(years: number, months: number): string {
   if (years === 0) return `${months} mes${months === 1 ? "e" : "i"}`;
   if (months === 0) return `${years} ann${years === 1 ? "o" : "i"}`;
@@ -485,7 +490,7 @@ export default function AdminManageDogsPage() {
                         {dog.isContacted ? "•" : ""}
                       </td>
                       <td style={{ padding: "0.75rem 1rem", color: "#6b7280", fontSize: "0.8rem", whiteSpace: "nowrap" }}>
-                        {dog.arrivalDate}
+                        {fmtDate(dog.arrivalDate)}
                       </td>
                       <td style={{ padding: "0.75rem 1rem" }}>
                         <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center" }}>
@@ -581,7 +586,7 @@ export default function AdminManageDogsPage() {
                     >
                       <span>{formatAge(dog.ageYears, dog.ageMonths)}</span>
                       <span>{SIZE_LABELS[dog.size]}</span>
-                      <span>Aggiunto: {dog.arrivalDate}</span>
+                      <span>Aggiunto: {fmtDate(dog.arrivalDate)}</span>
                     </div>
                   </div>
                 </div>

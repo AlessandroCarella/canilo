@@ -21,6 +21,11 @@ import { getAllDogs, adminGetStats } from "../../../lib/api";
 
 const TODAY = new Date().toISOString().slice(0, 10);
 
+function fmtDate(iso: string): string {
+  const [y, m, d] = iso.split("-");
+  return `${d}-${m}-${y}`;
+}
+
 function daysAgoStr(n: number): string {
   return new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
 }
@@ -214,7 +219,7 @@ function exportExcel(
     dog.name,
     dog.breed,
     dog.status,
-    dog.arrivalDate,
+    fmtDate(dog.arrivalDate),
     dogViewTotals[dog.id] ?? 0,
     stats?.contacts[dog.id] ?? 0,
   ]);
@@ -302,7 +307,7 @@ export default function AdminStatsPage() {
   const dailyViews = useMemo(
     () =>
       dateRange.map((full) => ({
-        date: full.slice(5),
+        date: `${full.slice(8)}-${full.slice(5, 7)}`,
         visite: Object.values(stats?.views[full] ?? {}).reduce((s, n) => s + n, 0),
       })),
     [stats, dateRange]
@@ -524,7 +529,7 @@ export default function AdminStatsPage() {
             <div style={sectionCard}>
               <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", justifyContent: "space-between", alignItems: isMobile ? "flex-start" : "baseline", gap: "0.25rem", marginBottom: "1rem" }}>
                 <h2 style={{ ...sectionTitle, marginBottom: 0 }}>
-                  Visite giornaliere ({fromInput} → {toInput})
+                  Visite giornaliere ({fmtDate(fromInput)} → {fmtDate(toInput)})
                 </h2>
                 <span style={{ fontSize: "1.25rem", fontWeight: 800, color: "#1e3a5f" }}>
                   Visite totali: {dailyViews.reduce((s, d) => s + d.visite, 0)}
