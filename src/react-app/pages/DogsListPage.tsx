@@ -527,6 +527,7 @@ export default function DogsListPage() {
 
   const visibleDogs = useMemo(() => {
     const trimmed = query.trim().toLowerCase();
+    const statusOrder = { disponibile: 0, riservato: 1, adottato: 2 };
     return allDogs
       .filter((d) => d.status !== "adottato")
       .filter((d) => sizeFilter === "" || d.size === sizeFilter)
@@ -535,7 +536,8 @@ export default function DogsListPage() {
       .filter((d) => {
         if (!trimmed) return true;
         return d.name.toLowerCase().includes(trimmed) || d.breed.toLowerCase().includes(trimmed);
-      });
+      })
+      .sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
   }, [allDogs, sizeFilter, sexFilter, ageCategoryFilter, query]);
 
   const filterBarProps: FilterBarProps = {
