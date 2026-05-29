@@ -1,4 +1,5 @@
 import { Hono, type MiddlewareHandler } from "hono";
+import { zipSync, strToU8 } from "fflate";
 import {
   getAllDogs,
   getDogById,
@@ -395,6 +396,80 @@ app.get("/api/admin/stats", async (c) => {
   const contacts = Object.fromEntries(ids.map((id, i) => [id, counts[i]]));
 
   return c.json({ views, contacts });
+});
+
+/**
+ * Returns a zip archive containing a full dump of every KV entry plus a flat
+ * list of `/r2/<key>` URLs referenced by dogs and the banner. Image binaries
+ * are not included — only the URL inventory.
+ * @endpoint GET /api/admin/backup
+ */
+app.get("/api/admin/backup", async (c) => {
+  const allData: Record<string, unknown> = {};
+  let cursor: string | undefined;
+
+  while (true) {
+    const result: KVNamespaceListResult<unknown, string> = await c.env.KV.list({ cursor });
+    for (const { name } of result.keys) {
+      const raw = await c.env.KV.get(name);
+      if (raw === null) continue;
+      try {
+        allData[name] = JSON.parse(raw);
+      } catch {
+        allData[name] = raw;
+      }
+    }
+    if (result.list_complete) break;
+    cursor = result.cursor;
+  }
+
+  const imageUrls = new Set<string>();
+  const collectFromDog = (dog: Dog) => {
+    if (dog.primaryMediaKey) imageUrls.add(`/r2/${dog.primaryMediaKey}`);
+    for (const key of dog.mediaKeys ?? []) {
+      if (key) imageUrls.add(`/r2/${key}`);
+    }
+  };
+
+  const dogsList = allData["dogs"];
+  if (Array.isArray(dogsList)) {
+    for (const dog of dogsList as Dog[]) collectFromDog(dog);
+  }
+  for (const [key, value] of Object.entries(allData)) {
+    if (key.startsWith("dog:") && value && typeof value === "object") {
+      collectFromDog(value as Dog);
+    }
+  }
+  const banner = allData["banner:current"];
+  if (banner && typeof banner === "object") {
+    const url = (banner as Banner).imageUrl;
+    if (typeof url === "string" && url.startsWith("/r2/")) imageUrls.add(url);
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const readme =
+    `Canilo KV backup\n` +
+    `Timestamp: ${new Date().toISOString()}\n` +
+    `Schema version: 1\n\n` +
+    `Contents:\n` +
+    `  data.json              — full JSON dump of every KV entry (parsed where valid JSON).\n` +
+    `  images-manifest.json   — flat list of /r2/<key> URLs referenced by KV data.\n` +
+    `  README.txt             — this file.\n\n` +
+    `Image binaries are NOT included; only the URL inventory.\n`;
+
+  const zipped = zipSync({
+    "data.json": strToU8(JSON.stringify(allData, null, 2)),
+    "images-manifest.json": strToU8(JSON.stringify({ urls: [...imageUrls] }, null, 2)),
+    "README.txt": strToU8(readme),
+  });
+
+  return new Response(zipped, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/zip",
+      "Content-Disposition": `attachment; filename="canilo-backup-${today}.zip"`,
+    },
+  });
 });
 
 // ---------------------------------------------------------------------------

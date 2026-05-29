@@ -356,6 +356,16 @@ export async function adminGetStats(from: string, to: string): Promise<StatsResp
   return authFetchJSON<StatsResponse>(`/api/admin/stats?${params}`);
 }
 
+/**
+ * Downloads the admin KV backup as a zip Blob.
+ * @endpoint GET /api/admin/backup
+ */
+export async function downloadBackup(): Promise<Blob> {
+  const res = await authFetch("/api/admin/backup");
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/admin/backup`);
+  return res.blob();
+}
+
 // ---------------------------------------------------------------------------
 // Auth & user management API
 // ---------------------------------------------------------------------------
