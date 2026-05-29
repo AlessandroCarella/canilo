@@ -501,8 +501,8 @@ function FilterBar({
  * Public listing page for all shelter cats available for adoption.
  */
 export default function CatsListPage() {
-  const [allCats, setAllCats] = useState<Cat[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [allCats] = useState<Cat[]>(() => MOCK_CATS);
+  const [loading] = useState(false);
   const [isWide, setIsWide] = useState(() => window.innerWidth >= 768);
   const [sizeFilter, setSizeFilter] = useState<"" | Cat["size"]>("");
   const [sexFilter, setSexFilter] = useState<"" | Cat["sex"]>("");
@@ -511,11 +511,6 @@ export default function CatsListPage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   usePageView("/gatti");
-
-  useEffect(() => {
-    setAllCats(MOCK_CATS);
-    setLoading(false);
-  }, []);
 
   useEffect(() => {
     const handler = () => setIsWide(window.innerWidth >= 768);

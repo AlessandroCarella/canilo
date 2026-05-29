@@ -1,4 +1,4 @@
-import { useState, useEffect, Fragment } from "react";
+import { useState, useEffect, useMemo, Fragment } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { Cat } from "../../lib/mock-cats";
 import { MOCK_CATS } from "../../lib/mock-cats";
@@ -456,27 +456,21 @@ function WhatsAppCTA({
  */
 export default function CatDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const [cat, setCat] = useState<Cat | null>(null);
+  const cat = useMemo<Cat | null>(() => MOCK_CATS.find((c) => c.id === id) ?? null, [id]);
+  const notFound = cat === null;
   const [config, setConfig] = useState<SiteConfig | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+  const [loading, setLoading] = useState(() => !notFound);
   const [isWide, setIsWide] = useState(() => window.innerWidth >= 768);
 
   usePageView(id ? `/gatti/${id}` : "/gatti");
 
   useEffect(() => {
-    const found = MOCK_CATS.find((c) => c.id === id) ?? null;
-    if (!found) {
-      setNotFound(true);
-      setLoading(false);
-      return;
-    }
-    setCat(found);
+    if (notFound) return;
     getSiteConfig()
       .then((cfg) => setConfig(cfg))
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [notFound]);
 
   useEffect(() => {
     const handler = () => setIsWide(window.innerWidth >= 768);
