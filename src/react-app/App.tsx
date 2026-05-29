@@ -24,6 +24,7 @@ const AdminStatsPage      = lazy(() => import("./pages/admin/AdminStatsPage"));
 const AdminEditDogPage    = lazy(() => import("./pages/admin/AdminEditDogPage"));
 const AdminLoginPage      = lazy(() => import("./pages/admin/AdminLoginPage"));
 const AdminUsersPage      = lazy(() => import("./pages/admin/AdminUsersPage"));
+const AdminBannerPage     = lazy(() => import("./pages/admin/AdminBannerPage"));
 
 function PageLoader() {
   return (
@@ -67,6 +68,7 @@ export default function App() {
                 <Route path="aggiungi" element={<AdminAddDogPage />} />
                 <Route path="gestisci" element={<AdminManageDogsPage />} />
                 <Route path="statistiche" element={<AdminStatsPage />} />
+                <Route path="banner" element={<AdminBannerPage />} />
                 <Route path="modifica/:id" element={<AdminEditDogPage />} />
                 <Route path="utenti" element={<AdminUsersPage />} />
               </Route>

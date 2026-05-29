@@ -1,5 +1,6 @@
-import type { Dog } from "./types";
+import type { Dog, Banner } from "./types";
 export type { Dog } from "./types";
+export type { Banner } from "./types";
 
 /**
  * All KV key patterns used by the shelter application.
@@ -14,6 +15,7 @@ export const KV_KEYS = {
   DOG: (id: string) => `dog:${id}`,
   STATS_VIEWS: (date: string) => `stats:views:${date}`,
   STATS_CONTACTS: (dogId: string) => `stats:contacts:${dogId}`,
+  BANNER: "banner:current",
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -90,6 +92,31 @@ export async function deleteDog(kv: KVNamespace, id: string): Promise<void> {
   const list = await getAllDogs(kv);
   const filtered = list.filter((d) => d.id !== id);
   await kv.put(KV_KEYS.DOGS_LIST, JSON.stringify(filtered));
+}
+
+// ---------------------------------------------------------------------------
+// Banner
+// ---------------------------------------------------------------------------
+
+/**
+ * Returns the current homepage banner, or `null` if none is configured.
+ *
+ * @param kv - The `KV` namespace binding from the Workers runtime.
+ */
+export async function getBanner(kv: KVNamespace): Promise<Banner | null> {
+  const raw = await kv.get(KV_KEYS.BANNER);
+  if (raw === null) return null;
+  return JSON.parse(raw) as Banner;
+}
+
+/**
+ * Persists the homepage banner, replacing any existing entry.
+ *
+ * @param kv - The `KV` namespace binding from the Workers runtime.
+ * @param banner - The `Banner` object to persist.
+ */
+export async function saveBanner(kv: KVNamespace, banner: Banner): Promise<void> {
+  await kv.put(KV_KEYS.BANNER, JSON.stringify(banner));
 }
 
 // ---------------------------------------------------------------------------

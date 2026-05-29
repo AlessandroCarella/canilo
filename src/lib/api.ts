@@ -1,4 +1,5 @@
-import type { Dog } from "./types";
+import type { Dog, Banner } from "./types";
+export type { Banner } from "./types";
 
 /**
  * Shelter display configuration returned by `GET /api/config`.
@@ -117,6 +118,32 @@ export async function getDogById(id: string): Promise<Dog | null> {
 export async function recordContact(dogId: string): Promise<void> {
   const res = await fetch(`/api/dogs/${dogId}/contact`, { method: "POST" });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/dogs/${dogId}/contact`);
+}
+
+/**
+ * Returns the current homepage banner, or `null` if none is configured.
+ *
+ * @endpoint `GET /api/banner`
+ */
+export async function getBanner(): Promise<Banner | null> {
+  const res = await fetch("/api/banner");
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/banner`);
+  return res.json() as Promise<Banner>;
+}
+
+/**
+ * Replaces the homepage banner.
+ *
+ * @param banner - Banner fields to persist.
+ * @endpoint `PUT /api/banner`
+ */
+export async function updateBanner(banner: Banner): Promise<Banner> {
+  return authFetchJSON<Banner>("/api/banner", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(banner),
+  });
 }
 
 /** Payload for creating a new dog via `POST /api/dogs`. */

@@ -4,6 +4,8 @@ import {
   getDogById,
   saveDog,
   deleteDog,
+  getBanner,
+  saveBanner,
   incrementPageView,
   incrementContact,
   getViewsForDateRange,
@@ -17,7 +19,7 @@ import {
   deleteSession,
   type SessionRecord,
 } from "../lib/kv";
-import type { Dog } from "../lib/kv";
+import type { Dog, Banner } from "../lib/kv";
 import { getSiteConfig } from "../../config/site.config";
 
 // ---------------------------------------------------------------------------
@@ -192,6 +194,16 @@ app.get("/api/stats", async (c) => {
 });
 
 /**
+ * Returns the current homepage banner, or 404 if not configured.
+ * @endpoint GET /api/banner
+ */
+app.get("/api/banner", async (c) => {
+  const banner = await getBanner(c.env.KV);
+  if (!banner) return c.json({ error: "Not found" }, 404);
+  return c.json(banner);
+});
+
+/**
  * Increments the page-view counter for a page slug on today's date.
  * @endpoint POST /api/stats/pageview
  */
@@ -228,6 +240,16 @@ app.patch("/api/dogs/:id", requireAuth, async (c) => {
   const updated: Dog = { ...existing, status, updatedAt: new Date().toISOString() };
   await saveDog(c.env.KV, updated);
   return c.json(updated);
+});
+
+/**
+ * Replaces the homepage banner.
+ * @endpoint PUT /api/banner
+ */
+app.put("/api/banner", requireAuth, async (c) => {
+  const body = await c.req.json<Banner>();
+  await saveBanner(c.env.KV, body);
+  return c.json(body);
 });
 
 /**

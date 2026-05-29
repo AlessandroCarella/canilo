@@ -49,6 +49,7 @@ export default function AdminLayout() {
       <li><NavLink to="/admin" end style={navLinkStyle} onClick={closeMenu}>Gestisci cani</NavLink></li>
       <li><NavLink to="/admin/aggiungi" style={navLinkStyle} onClick={closeMenu}>Aggiungi cane</NavLink></li>
       <li><NavLink to="/admin/statistiche" style={navLinkStyle} onClick={closeMenu}>Statistiche</NavLink></li>
+      <li><NavLink to="/admin/banner" style={navLinkStyle} onClick={closeMenu}>Banner</NavLink></li>
       {isAdmin && (
         <li><NavLink to="/admin/utenti" style={navLinkStyle} onClick={closeMenu}>Utenti</NavLink></li>
       )}

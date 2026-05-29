@@ -37,3 +37,10 @@ export interface Dog {
   /** ISO 8601 timestamp updated on every save. */
   updatedAt: string;
 }
+
+export interface Banner {
+  imageUrl: string;
+  title: string;
+  body: string;
+  linkUrl: string;
+}

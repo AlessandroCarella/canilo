@@ -11,6 +11,7 @@ import {
 } from "../../lib/api";
 import { usePageView } from "../hooks/usePageView";
 import { SHELTER_INFO, SHELTER_LINKS, buildWhatsAppUrl } from "../../lib/shelter";
+import Banner from "../components/Banner";
 
 const ANNI_ATTIVITA = 10;
 
@@ -167,9 +168,13 @@ export default function LandingPage() {
   }, []);
 
   const waUrl = buildWhatsAppUrl(config?.whatsappNumber, config?.whatsappDefaultMessage);
+  const mapsUrl = config
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${config.shelterAddress}, ${config.shelterCity}`)}`
+    : SHELTER_LINKS.mapsUrl;
 
   return (
     <main>
+      <Banner />
       {/* ── 1. Hero ─────────────────────────────────────────────────── */}
       <section
         style={{
@@ -262,7 +267,7 @@ export default function LandingPage() {
             </Link>
 
             <a
-              href={SHELTER_LINKS.mapsUrl}
+              href={mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
               style={{
@@ -393,7 +398,7 @@ export default function LandingPage() {
             n="3"
             title="Vieni a conoscerli"
             desc="Vieni al rifugio, conosci il cane e inizia la tua nuova avventura."
-            href={SHELTER_LINKS.mapsUrl}
+            href={mapsUrl}
             external
           />
         </div>
@@ -590,20 +595,9 @@ export default function LandingPage() {
             color: "var(--color-text-on-primary)",
           }}
         >
-          Sei un rifugio o un'associazione?
+          Hai del materiale per cani che non usi? Scrivici!
         </h2>
-        <p
-          style={{
-            color: "rgba(253, 247, 237, 0.85)",
-            marginBottom: "2rem",
-            maxWidth: "480px",
-            margin: "0 auto 2rem",
-            fontFamily: "var(--font-sans)",
-            lineHeight: 1.75,
-          }}
-        >
-          Contattaci per collaborare e aiutare più cani a trovare una famiglia.
-        </p>
+          <br />
         <Link
           to="/contatti"
           style={{
