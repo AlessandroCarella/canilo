@@ -11,6 +11,8 @@ import AdminLayout from "./components/layout/AdminLayout";
 const LandingPage         = lazy(() => import("./pages/LandingPage"));
 const DogsListPage        = lazy(() => import("./pages/DogsListPage"));
 const DogDetailPage       = lazy(() => import("./pages/DogDetailPage"));
+const CatsListPage        = lazy(() => import("./pages/CatsListPage"));
+const CatDetailPage       = lazy(() => import("./pages/CatDetailPage"));
 const ContactPage         = lazy(() => import("./pages/ContactPage"));
 const PrivacyPolicyPage   = lazy(() => import("./pages/PrivacyPolicyPage"));
 const CookiePolicyPage    = lazy(() => import("./pages/CookiePolicyPage"));
@@ -53,6 +55,8 @@ export default function App() {
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/cani" element={<DogsListPage />} />
                 <Route path="/cani/:id" element={<DogDetailPage />} />
+                <Route path="/gatti" element={<CatsListPage />} />
+                <Route path="/gatti/:id" element={<CatDetailPage />} />
                 <Route path="/contatti" element={<ContactPage />} />
                 <Route path="/privacy" element={<PrivacyPolicyPage />} />
                 <Route path="/cookie" element={<CookiePolicyPage />} />
