@@ -18,6 +18,7 @@ import type { StatsResponse } from "../../../lib/api";
 import { getAllDogs, adminGetStats } from "../../../lib/api";
 
 import { fmtDate } from "../../../lib/format";
+import { ANIMAL_COLS, buildAnimalHeaders, animalToRow } from "../../../lib/excel-report";
 
 // ─── Module-level constants ───────────────────────────────────────────────────
 
@@ -240,79 +241,19 @@ function exportExcel(
   XLSX.utils.book_append_sheet(wb, wsDaily, "Visite giornaliere");
 
   // Sheets 3 & 4 — Cani / Gatti
-  const animalHeaders = [
-    "Nome",
-    "Razza",
-    "Sesso",
-    "Anni",
-    "Mesi aggiuntivi",
-    "Taglia",
-    "Fascia d'età",
-    "Stato",
-    "Vaccinato",
-    "Sterilizzato",
-    "Microchippato",
-    "Tag personalità",
-    "Descrizione",
-    "Data arrivo",
-    "Data creazione",
-    "Ultimo aggiornamento",
-    "Visite nel periodo",
-    "Clic contatta nel periodo",
-    "Data ultima prenotazione",
-    "Data ultima adozione",
-    "Storico stati completo",
-  ];
-  const animalCols = [
-    { wch: 18 }, { wch: 20 }, { wch: 10 }, { wch: 6 },
-    { wch: 18 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 12 },
-    { wch: 14 }, { wch: 14 }, { wch: 30 }, { wch: 40 }, { wch: 14 },
-    { wch: 18 }, { wch: 22 }, { wch: 20 }, { wch: 26 },
-    { wch: 24 }, { wch: 20 }, { wch: 60 },
-  ];
-  function animalToRow(dog: Dog) {
-    const history = dog.statusHistory ?? [];
-    const lastReserved = [...history].reverse().find((e) => e.status === "riservato");
-    const lastAdopted = [...history].reverse().find((e) => e.status === "adottato");
-    const historyStr = history
-      .map((e) => `${e.status} ${fmtDate(e.changedAt.slice(0, 10))} ${e.changedAt.slice(11, 16)}`)
-      .join(" → ");
-    return [
-      dog.name,
-      dog.breed,
-      dog.sex === "M" ? "Maschio" : "Femmina",
-      dog.ageYears,
-      dog.ageMonths,
-      dog.size,
-      dog.ageCategory,
-      dog.status,
-      dog.isVaccinated ? "Sì" : "No",
-      dog.isSterilized ? "Sì" : "No",
-      dog.isMicrochipped ? "Sì" : "No",
-      dog.personalityTags.join(", "),
-      dog.description,
-      fmtDate(dog.arrivalDate),
-      fmtDate(dog.createdAt.slice(0, 10)),
-      fmtDate(dog.updatedAt.slice(0, 10)),
-      dogViewTotals[dog.id] ?? 0,
-      stats?.contacts[dog.id] ?? 0,
-      lastReserved ? fmtDate(lastReserved.changedAt.slice(0, 10)) : "",
-      lastAdopted ? fmtDate(lastAdopted.changedAt.slice(0, 10)) : "",
-      historyStr,
-    ];
-  }
+  const headers = buildAnimalHeaders("nel periodo");
   const wsCani = XLSX.utils.aoa_to_sheet([
-    animalHeaders,
-    ...dogs.filter((d) => d.animal !== "gatto").map(animalToRow),
+    headers,
+    ...dogs.filter((d) => d.animal !== "gatto").map((d) => animalToRow(d, dogViewTotals[d.id] ?? 0, stats?.contacts[d.id] ?? 0)),
   ]);
-  wsCani["!cols"] = animalCols;
+  wsCani["!cols"] = ANIMAL_COLS;
   XLSX.utils.book_append_sheet(wb, wsCani, "Cani");
 
   const wsGatti = XLSX.utils.aoa_to_sheet([
-    animalHeaders,
-    ...dogs.filter((d) => d.animal === "gatto").map(animalToRow),
+    headers,
+    ...dogs.filter((d) => d.animal === "gatto").map((d) => animalToRow(d, dogViewTotals[d.id] ?? 0, stats?.contacts[d.id] ?? 0)),
   ]);
-  wsGatti["!cols"] = animalCols;
+  wsGatti["!cols"] = ANIMAL_COLS;
   XLSX.utils.book_append_sheet(wb, wsGatti, "Gatti");
 
   XLSX.writeFile(wb, "canilo-statistiche.xlsx");
