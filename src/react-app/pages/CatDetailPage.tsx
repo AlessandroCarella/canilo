@@ -478,10 +478,6 @@ export default function CatDetailPage() {
     return () => window.removeEventListener("resize", handler);
   }, []);
 
-  const handleContact = () => {
-    setCat((prev) => (prev ? { ...prev, isContacted: true } : null));
-  };
-
   if (loading) {
     return (
       <main
@@ -617,7 +613,7 @@ export default function CatDetailPage() {
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <InfoPanel cat={cat} />
-              <WhatsAppCTA cat={cat} config={config} onContact={handleContact} sticky={false} />
+              <WhatsAppCTA cat={cat} config={config} onContact={() => {}} sticky={false} />
             </div>
           </div>
         ) : (
@@ -627,7 +623,7 @@ export default function CatDetailPage() {
               <InfoPanel cat={cat} />
             </div>
             {descriptionSection}
-            <WhatsAppCTA cat={cat} config={config} onContact={handleContact} sticky={true} />
+            <WhatsAppCTA cat={cat} config={config} onContact={() => {}} sticky={true} />
           </>
         )}
       </div>
