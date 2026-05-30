@@ -414,3 +414,39 @@ export async function deleteAdminUser(username: string): Promise<void> {
   const res = await authFetch(`/api/admin/users/${encodeURIComponent(username)}`, { method: "DELETE" });
   if (!res.ok) throw new Error(`${res.status} — eliminazione utente fallita`);
 }
+
+// ---------------------------------------------------------------------------
+// Auth
+// ---------------------------------------------------------------------------
+
+/** Logs in and returns the JWT token and username. */
+export async function apiLogin(
+  username: string,
+  password: string
+): Promise<{ token: string; username: string }> {
+  const res = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  if (!res.ok) {
+    const err = (await res.json()) as { error: string };
+    throw new Error(err.error || "Login fallito");
+  }
+  return res.json() as Promise<{ token: string; username: string }>;
+}
+
+/** Verifies a stored token and returns the user info, or null if invalid/expired. */
+export async function apiCheckAuth(token: string): Promise<{ username: string } | null> {
+  const res = await fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) return null;
+  return res.json() as Promise<{ username: string }>;
+}
+
+/** Invalidates the token server-side. Ignores network errors. */
+export async function apiLogout(token: string): Promise<void> {
+  await fetch("/api/auth/logout", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  }).catch(() => {});
+}

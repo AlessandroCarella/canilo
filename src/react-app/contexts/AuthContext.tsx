@@ -1,18 +1,12 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
-
-const STORAGE_KEY = "canilo_auth_token";
-
-export function getStoredToken(): string | null {
-  return localStorage.getItem(STORAGE_KEY);
-}
-
-export function storeToken(token: string): void {
-  localStorage.setItem(STORAGE_KEY, token);
-}
-
-export function clearStoredToken(): void {
-  localStorage.removeItem(STORAGE_KEY);
-}
+import {
+  getStoredToken,
+  storeToken,
+  clearStoredToken,
+  apiLogin,
+  apiCheckAuth,
+  apiLogout,
+} from "../../lib/api";
 
 interface AuthState {
   isLoggedIn: boolean;
@@ -42,9 +36,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setState({ isLoggedIn: false, username: null, isAdmin: false, isLoading: false });
       return;
     }
-    fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((user: { username: string } | null) => {
+    apiCheckAuth(token)
+      .then((user) => {
         if (user) {
           setState({ isLoggedIn: true, username: user.username, isAdmin: user.username === "admin", isLoading: false });
         } else {
@@ -59,16 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(async (username: string, password: string) => {
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password }),
-    });
-    if (!res.ok) {
-      const err = await res.json() as { error: string };
-      throw new Error(err.error || "Login fallito");
-    }
-    const { token, username: returnedUsername } = await res.json() as { token: string; username: string };
+    const { token, username: returnedUsername } = await apiLogin(username, password);
     storeToken(token);
     setState({ isLoggedIn: true, username: returnedUsername, isAdmin: returnedUsername === "admin", isLoading: false });
   }, []);
@@ -76,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     const token = getStoredToken();
     if (token) {
-      await fetch("/api/auth/logout", { method: "POST", headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+      await apiLogout(token);
       clearStoredToken();
     }
     setState({ isLoggedIn: false, username: null, isAdmin: false, isLoading: false });
