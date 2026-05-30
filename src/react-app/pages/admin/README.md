@@ -41,14 +41,6 @@ Form for shelter staff to create a new dog profile. Uses controlled React state 
 
 ---
 
-## `AdminDashboard.tsx`
-
-**Route:** `/admin` (index)
-
-Admin overview: summary counters and quick links to other admin sections. Stub — not yet implemented.
-
----
-
 ## `AdminManageDogsPage.tsx`
 
 **Route:** `/admin/gestisci`
@@ -66,8 +58,8 @@ Dog management table (desktop) / card list (mobile) for shelter staff. Fetches a
 **Actions per dog:**
 
 - **Status `<select>`** — Disponibile / Riservato / Adottato → `PATCH /api/dogs/:id { status }`, optimistically updates row badge.
-- **Modifica** — navigates to `/admin/modifica/:id` (stub, full edit form is a future task).
-- **Genera post Instagram** — navigates to `/admin/statistiche` (placeholder until the Instagram generator is implemented).
+- **Modifica** — navigates to `/admin/modifica/:id` (full pre-populated edit form).
+- **Genera post Instagram** — opens the `InstagramGenerator` modal.
 - **Elimina** — shows `ConfirmDialog` inline below the row/card (no `window.confirm()`). On confirm: optimistically removes dog from list, calls `DELETE /api/dogs/:id`. On error: restores list and shows error toast.
 
 **Empty states:**
@@ -75,17 +67,9 @@ Dog management table (desktop) / card list (mobile) for shelter staff. Fetches a
 - No dogs in the shelter: "Nessun cane presente. Inizia aggiungendo il primo!" with link to `/admin/aggiungi`.
 - Filters produce no match: "Nessun cane trovato con i filtri selezionati."
 
-**Responsive strategy:** `window.innerWidth >= 768` checked on mount + resize listener stored in `isDesktop` state; no CSS media queries.
+**Responsive strategy:** `useIsWide(768)` hook; no CSS media queries.
 
 **Data used:** `GET /api/dogs`, `PATCH /api/dogs/:id`, `DELETE /api/dogs/:id`
-
----
-
-## `AdminEditDogPage.tsx`
-
-**Route:** `/admin/modifica/:id`
-
-Stub — navigation target for the Modifica action in `AdminManageDogsPage`. Full pre-populated edit form planned for a future task.
 
 ---
 
@@ -118,12 +102,6 @@ Admin statistics dashboard. Fetches `GET /api/dogs` and `GET /api/admin/stats` (
 | Export | Kind | Description |
 | --- | --- | --- |
 | `default` | function | Admin form for adding a new shelter dog. |
-
-### `AdminDashboard.tsx`
-
-| Export | Kind | Description |
-| --- | --- | --- |
-| `default` | function | Admin dashboard overview — stub, summary counters and quick links to be implemented. Route: /admin |
 
 ### `AdminEditDogPage.tsx`
 
