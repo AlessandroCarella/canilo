@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import type { Dog } from "../../lib/types";
 import { getAllDogs } from "../../lib/api";
 import { usePageView } from "../hooks/usePageView";
+import { useIsWide } from "../hooks/useIsWide";
 import { SIZE_LABELS, SEX_LABELS, AGE_CATEGORY_LABELS } from "../../lib/constants";
 import { formatAge } from "../../lib/format";
 import { PawIcon } from "../components/icons";
@@ -426,7 +427,7 @@ function FilterBar(props: FilterBarProps) {
 export default function AnimaliListPage() {
   const [allAnimals, setAllAnimals] = useState<Dog[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isWide, setIsWide] = useState(() => window.innerWidth >= 768);
+  const isWide = useIsWide();
   const [animalTypeFilter, setAnimalTypeFilter] = useState<"" | "cane" | "gatto">("");
   const [sizeFilter, setSizeFilter] = useState<"" | Dog["size"]>("");
   const [sexFilter, setSexFilter] = useState<"" | Dog["sex"]>("");
@@ -441,12 +442,6 @@ export default function AnimaliListPage() {
       .then((animals) => setAllAnimals(animals))
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
-
-  useEffect(() => {
-    const handler = () => setIsWide(window.innerWidth >= 768);
-    window.addEventListener("resize", handler);
-    return () => window.removeEventListener("resize", handler);
   }, []);
 
   const statusOrder: Record<Dog["status"], number> = { disponibile: 0, riservato: 1, adottato: 2 };

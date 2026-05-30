@@ -8,6 +8,7 @@ import {
   type SiteConfig,
 } from "../../lib/api";
 import { usePageView } from "../hooks/usePageView";
+import { useIsWide } from "../hooks/useIsWide";
 import { SIZE_LABELS, SEX_LABELS, AGE_CATEGORY_LABELS } from "../../lib/constants";
 import { formatAge } from "../../lib/format";
 import { PawIcon, CheckIcon, XIcon, WhatsAppIcon } from "../components/icons";
@@ -383,7 +384,7 @@ export default function AnimalDetailPage() {
   const [config, setConfig] = useState<SiteConfig | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-  const [isWide, setIsWide] = useState(() => window.innerWidth >= 768);
+  const isWide = useIsWide();
 
   usePageView(id ? `/adotta/${id}` : "/adotta");
 
@@ -397,12 +398,6 @@ export default function AnimalDetailPage() {
       .catch(() => setNotFound(true))
       .finally(() => setLoading(false));
   }, [id]);
-
-  useEffect(() => {
-    const handler = () => setIsWide(window.innerWidth >= 768);
-    window.addEventListener("resize", handler);
-    return () => window.removeEventListener("resize", handler);
-  }, []);
 
   const handleContact = () => {
     if (id) recordContact(id).catch(() => {});

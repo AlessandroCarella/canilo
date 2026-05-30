@@ -19,6 +19,7 @@ import { getAllDogs, adminGetStats } from "../../../lib/api";
 
 import { fmtDate } from "../../../lib/format";
 import { ANIMAL_COLS, buildAnimalHeaders, animalToRow } from "../../../lib/excel-report";
+import { useIsWide } from "../../hooks/useIsWide";
 
 // ─── Module-level constants ───────────────────────────────────────────────────
 
@@ -273,13 +274,7 @@ export default function AdminStatsPage() {
   const [fromInput, setFromInput] = useState(defaultFrom);
   const [toInput, setToInput] = useState(TODAY);
   const [activePreset, setActivePreset] = useState<number | null>(30);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-
-  useEffect(() => {
-    const handler = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener("resize", handler);
-    return () => window.removeEventListener("resize", handler);
-  }, []);
+  const isMobile = !useIsWide();
 
   const { dogs, stats, loading, error } = useStats(fromInput, toInput);
 

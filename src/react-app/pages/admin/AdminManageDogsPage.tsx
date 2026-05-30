@@ -7,6 +7,7 @@ import { SIZE_LABELS } from "../../../lib/constants";
 import { InstagramGenerator } from "../../components/InstagramGenerator";
 import { formatAge, fmtDate } from "../../../lib/format";
 import { PawIcon } from "../../components/icons";
+import { useIsWide } from "../../hooks/useIsWide";
 import { Toast, StatusBadge, AnimalTypeBadge } from "../../components/ui";
 
 // ---- Types ----
@@ -150,7 +151,7 @@ export default function AdminManageDogsPage() {
   const [deleteConfirm, setDeleteConfirm] = useState<DeleteConfirm | null>(null);
   const [instagramDog, setInstagramDog] = useState<Dog | null>(null);
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
-  const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 768);
+  const isDesktop = useIsWide();
 
   useEffect(() => {
     getAllDogs()
@@ -162,11 +163,6 @@ export default function AdminManageDogsPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => {
-    const handler = () => setIsDesktop(window.innerWidth >= 768);
-    window.addEventListener("resize", handler);
-    return () => window.removeEventListener("resize", handler);
-  }, []);
 
   const STATUS_ORDER: Record<Dog["status"], number> = { riservato: 0, disponibile: 1, adottato: 2 };
 

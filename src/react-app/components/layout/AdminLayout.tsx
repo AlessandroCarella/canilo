@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useIsWide } from "../hooks/useIsWide";
 import { NavLink, Outlet, Navigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { MenuIcon, XIcon } from "../icons";
@@ -16,18 +17,12 @@ const navLinkStyle = ({ isActive }: { isActive: boolean }): React.CSSProperties 
 /** Admin-page shell: fixed 220px sidebar on desktop, hamburger drawer on mobile. */
 export default function AdminLayout() {
   const { isLoggedIn, isLoading, username, isAdmin, logout } = useAuth();
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const isMobile = !useIsWide();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handler = () => {
-      const mobile = window.innerWidth < 768;
-      setIsMobile(mobile);
-      if (!mobile) setMenuOpen(false);
-    };
-    window.addEventListener("resize", handler);
-    return () => window.removeEventListener("resize", handler);
-  }, []);
+    if (!isMobile) setMenuOpen(false);
+  }, [isMobile]);
 
   if (isLoading) {
     return (
