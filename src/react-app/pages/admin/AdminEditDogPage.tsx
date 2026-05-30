@@ -188,7 +188,6 @@ export default function AdminEditDogPage() {
     if (!name.trim()) newErrors.name = "Il nome è obbligatorio";
 
     const uploading = newMediaItems.some((m) => m.status === "uploading");
-    const totalMedia = existingKeys.length + newMediaItems.filter((m) => m.status === "done").length;
 
     if (uploading) {
       newErrors.media = "Attendi il completamento del caricamento";

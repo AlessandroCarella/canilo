@@ -491,7 +491,7 @@ app.get("/api/admin/backup", requireAuth, async (c) => {
   const contactsMap: Record<string, number> = {};
   cursor = undefined;
   while (true) {
-    const result = await c.env.KV.list({ prefix: "stats:contacts:", cursor });
+    const result: KVNamespaceListResult<unknown, string> = await c.env.KV.list({ prefix: "stats:contacts:", cursor });
     for (const { name } of result.keys) {
       const raw = await c.env.KV.get(name);
       if (raw !== null) {
