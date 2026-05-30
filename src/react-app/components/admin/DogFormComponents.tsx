@@ -1,11 +1,10 @@
-import { useRef, useState } from "react";
+import { useState, useRef } from "react";
 import { PERSONALITY_TAGS } from "../../../lib/constants";
-export { SectionCard, Toast } from "../ui";
+import { SectionCard, Toast } from "../ui";
+export { SectionCard, Toast };
 
-/**
- * Represents a single media file being uploaded or already uploaded in the
- * dog form. `key` is null while the upload is in progress.
- */
+// ── Types ──────────────────────────────────────────────────────────────────
+
 export interface MediaItem {
   localId: string;
   file: File;
@@ -14,6 +13,309 @@ export interface MediaItem {
   errorMsg: string;
 }
 
+export interface DogFormState {
+  animalType: "cane" | "gatto";
+  name: string;
+  breed: string;
+  ageYears: number;
+  ageMonths: number;
+  sex: "M" | "F";
+  size: "piccolo" | "medio" | "grande";
+  ageCategory: "cucciolo" | "adulto" | "anziano";
+  isVaccinated: boolean;
+  isSterilized: boolean;
+  isMicrochipped: boolean;
+  selectedTags: string[];
+  customTags: string[];
+  customTag: string;
+  description: string;
+  arrivalDate: string;
+}
+
+export type DogFormSetters = {
+  setAnimalType: (v: "cane" | "gatto") => void;
+  setName: (v: string) => void;
+  setBreed: (v: string) => void;
+  setAgeYears: (v: number) => void;
+  setAgeMonths: (v: number) => void;
+  setSex: (v: "M" | "F") => void;
+  setSize: (v: "piccolo" | "medio" | "grande") => void;
+  setAgeCategory: (v: "cucciolo" | "adulto" | "anziano") => void;
+  setIsVaccinated: (v: boolean) => void;
+  setIsSterilized: (v: boolean) => void;
+  setIsMicrochipped: (v: boolean) => void;
+  setSelectedTags: React.Dispatch<React.SetStateAction<string[]>>;
+  setCustomTags: React.Dispatch<React.SetStateAction<string[]>>;
+  setCustomTag: (v: string) => void;
+  setDescription: (v: string) => void;
+  setArrivalDate: (v: string) => void;
+};
+
+// ── useDogForm hook ────────────────────────────────────────────────────────
+
+export function useDogForm(): DogFormState & DogFormSetters {
+  const [animalType, setAnimalType] = useState<"cane" | "gatto">("cane");
+  const [name, setName] = useState("");
+  const [breed, setBreed] = useState("");
+  const [ageYears, setAgeYears] = useState(0);
+  const [ageMonths, setAgeMonths] = useState(0);
+  const [sex, setSex] = useState<"M" | "F">("M");
+  const [size, setSize] = useState<"piccolo" | "medio" | "grande">("medio");
+  const [ageCategory, setAgeCategory] = useState<"cucciolo" | "adulto" | "anziano">("adulto");
+  const [isVaccinated, setIsVaccinated] = useState(false);
+  const [isSterilized, setIsSterilized] = useState(false);
+  const [isMicrochipped, setIsMicrochipped] = useState(false);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [customTags, setCustomTags] = useState<string[]>([]);
+  const [customTag, setCustomTag] = useState("");
+  const [description, setDescription] = useState("");
+  const [arrivalDate, setArrivalDate] = useState(new Date().toISOString().slice(0, 10));
+
+  return {
+    animalType, setAnimalType,
+    name, setName,
+    breed, setBreed,
+    ageYears, setAgeYears,
+    ageMonths, setAgeMonths,
+    sex, setSex,
+    size, setSize,
+    ageCategory, setAgeCategory,
+    isVaccinated, setIsVaccinated,
+    isSterilized, setIsSterilized,
+    isMicrochipped, setIsMicrochipped,
+    selectedTags, setSelectedTags,
+    customTags, setCustomTags,
+    customTag, setCustomTag,
+    description, setDescription,
+    arrivalDate, setArrivalDate,
+  };
+}
+
+// ── Internal form-layout helpers ───────────────────────────────────────────
+
+function fieldLabel(text: string, required?: boolean): React.ReactNode {
+  return (
+    <p
+      style={{
+        fontSize: "0.8rem",
+        fontWeight: 600,
+        color: "#6b7280",
+        textTransform: "uppercase" as const,
+        letterSpacing: "0.04em",
+        margin: "0 0 0.4rem",
+      }}
+    >
+      {text}
+      {required && <span style={{ color: "#dc2626", marginLeft: "0.2rem" }}>*</span>}
+    </p>
+  );
+}
+
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "0.55rem 0.75rem",
+  borderRadius: "0.5rem",
+  border: "1px solid #d1d5db",
+  fontSize: "0.9rem",
+  boxSizing: "border-box" as const,
+  outline: "none",
+  color: "#1e3a5f",
+};
+
+function pillToggle(label: string, active: boolean, onClick: () => void): React.ReactNode {
+  return (
+    <button
+      onClick={onClick}
+      style={{
+        borderRadius: "9999px",
+        padding: "0.4rem 1.1rem",
+        fontSize: "0.875rem",
+        fontWeight: 500,
+        cursor: "pointer",
+        border: active ? "1px solid #1e3a5f" : "1px solid #d1d5db",
+        background: active ? "#1e3a5f" : "#fff",
+        color: active ? "#fff" : "#1e3a5f",
+        whiteSpace: "normal" as const,
+      }}
+    >
+      {label}
+    </button>
+  );
+}
+
+// ── DogFormBody ────────────────────────────────────────────────────────────
+
+/** Renders the shared form sections: tipo, info base, salute, personalità, descrizione, data arrivo. */
+export function DogFormBody({
+  animalType, setAnimalType,
+  name, setName,
+  breed, setBreed,
+  ageYears, setAgeYears,
+  ageMonths, setAgeMonths,
+  sex, setSex,
+  size, setSize,
+  ageCategory, setAgeCategory,
+  isVaccinated, setIsVaccinated,
+  isSterilized, setIsSterilized,
+  isMicrochipped, setIsMicrochipped,
+  selectedTags, setSelectedTags,
+  customTags, setCustomTags,
+  customTag, setCustomTag,
+  description, setDescription,
+  arrivalDate, setArrivalDate,
+  errors,
+  namePlaceholder = "Es. Fido",
+  breedPlaceholder = "Es. Labrador",
+}: DogFormState & DogFormSetters & {
+  errors: Record<string, string>;
+  namePlaceholder?: string;
+  breedPlaceholder?: string;
+}) {
+  function handleToggleTag(tag: string) {
+    setSelectedTags((prev) => prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]);
+  }
+
+  function handleAddCustomTag() {
+    const trimmed = customTag.trim();
+    if (!trimmed || customTags.includes(trimmed) || selectedTags.includes(trimmed)) return;
+    setCustomTags((prev) => [...prev, trimmed]);
+    setCustomTag("");
+  }
+
+  function handleRemoveCustomTag(tag: string) {
+    setCustomTags((prev) => prev.filter((t) => t !== tag));
+  }
+
+  return (
+    <>
+      <SectionCard title="Tipo di animale">
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+          {pillToggle("Cane", animalType === "cane", () => setAnimalType("cane"))}
+          {pillToggle("Gatto", animalType === "gatto", () => setAnimalType("gatto"))}
+        </div>
+      </SectionCard>
+
+      <SectionCard title="Informazioni base">
+        <div style={{ marginBottom: "1rem" }}>
+          {fieldLabel("Nome", true)}
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={namePlaceholder}
+            style={{ ...inputStyle, borderColor: errors.name ? "#dc2626" : "#d1d5db" }}
+          />
+          {errors.name && (
+            <p style={{ color: "#dc2626", fontSize: "0.8rem", margin: "0.25rem 0 0" }}>{errors.name}</p>
+          )}
+        </div>
+
+        <div style={{ marginBottom: "1rem" }}>
+          {fieldLabel("Razza")}
+          <input
+            type="text"
+            value={breed}
+            onChange={(e) => setBreed(e.target.value)}
+            placeholder={breedPlaceholder}
+            style={inputStyle}
+          />
+        </div>
+
+        <div style={{ display: "flex", gap: "1rem", marginBottom: "1rem" }}>
+          <div style={{ flex: 1 }}>
+            {fieldLabel("Anni")}
+            <input
+              type="number"
+              min={0}
+              max={30}
+              value={ageYears}
+              onChange={(e) => setAgeYears(Number(e.target.value))}
+              style={inputStyle}
+            />
+          </div>
+          <div style={{ flex: 1 }}>
+            {fieldLabel("Mesi")}
+            <input
+              type="number"
+              min={0}
+              max={11}
+              value={ageMonths}
+              onChange={(e) => setAgeMonths(Number(e.target.value))}
+              style={inputStyle}
+            />
+          </div>
+        </div>
+
+        <div style={{ marginBottom: "1rem" }}>
+          {fieldLabel("Sesso")}
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+            {pillToggle("♂ Maschio", sex === "M", () => setSex("M"))}
+            {pillToggle("♀ Femmina", sex === "F", () => setSex("F"))}
+          </div>
+        </div>
+
+        <div style={{ marginBottom: "1rem" }}>
+          {fieldLabel("Taglia")}
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+            {pillToggle("Piccolo", size === "piccolo", () => setSize("piccolo"))}
+            {pillToggle("Medio", size === "medio", () => setSize("medio"))}
+            {pillToggle("Grande", size === "grande", () => setSize("grande"))}
+          </div>
+        </div>
+
+        <div>
+          {fieldLabel("Fascia d'età")}
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+            {pillToggle("Cucciolo", ageCategory === "cucciolo", () => setAgeCategory("cucciolo"))}
+            {pillToggle("Adulto", ageCategory === "adulto", () => setAgeCategory("adulto"))}
+            {pillToggle("Anziano", ageCategory === "anziano", () => setAgeCategory("anziano"))}
+          </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard title="Salute">
+        <div style={{ display: "flex", flexDirection: "column" as const, gap: "0.85rem" }}>
+          <Toggle value={isVaccinated} onChange={setIsVaccinated} label="Vaccinato" />
+          <Toggle value={isSterilized} onChange={setIsSterilized} label="Sterilizzato" />
+          <Toggle value={isMicrochipped} onChange={setIsMicrochipped} label="Microchippato" />
+        </div>
+      </SectionCard>
+
+      <SectionCard title="Personalità">
+        <TagChipPicker
+          selected={selectedTags}
+          onToggle={handleToggleTag}
+          customTag={customTag}
+          onCustomTagChange={setCustomTag}
+          onAddCustom={handleAddCustomTag}
+          onRemoveCustom={handleRemoveCustomTag}
+          customTags={customTags}
+        />
+      </SectionCard>
+
+      <SectionCard title="Descrizione">
+        <textarea
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Descrivi il carattere, la storia e le esigenze del cane…"
+          rows={5}
+          style={{ ...inputStyle, resize: "vertical" as const, fontFamily: "inherit", lineHeight: 1.6 }}
+        />
+      </SectionCard>
+
+      <SectionCard title="Data arrivo">
+        <input
+          type="date"
+          value={arrivalDate}
+          onChange={(e) => setArrivalDate(e.target.value)}
+          style={{ ...inputStyle, maxWidth: "220px" }}
+        />
+      </SectionCard>
+    </>
+  );
+}
+
+// ── Toggle ─────────────────────────────────────────────────────────────────
 
 /** Animated on/off toggle switch with a label. */
 export function Toggle({
@@ -65,6 +367,8 @@ export function Toggle({
     </div>
   );
 }
+
+// ── TagChipPicker ──────────────────────────────────────────────────────────
 
 /** Multi-select chip picker for personality tags plus a custom tag input. */
 export function TagChipPicker({
@@ -158,6 +462,8 @@ export function TagChipPicker({
     </div>
   );
 }
+
+// ── MediaUploader ──────────────────────────────────────────────────────────
 
 /** Drag-and-drop + click-to-upload media area with per-file progress cards and reorder controls. */
 export function MediaUploader({
@@ -284,4 +590,3 @@ export function MediaUploader({
     </div>
   );
 }
-
