@@ -34,16 +34,8 @@ export interface StatsResponse {
 
 const TOKEN_KEY = "canilo_auth_token";
 
-export function getStoredToken(): string | null {
+function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
-}
-
-export function storeToken(token: string): void {
-  localStorage.setItem(TOKEN_KEY, token);
-}
-
-export function clearStoredToken(): void {
-  localStorage.removeItem(TOKEN_KEY);
 }
 
 async function fetchJSON<T>(url: string, init?: RequestInit): Promise<T> {
@@ -224,29 +216,6 @@ export async function removeDog(id: string): Promise<void> {
 // ---------------------------------------------------------------------------
 
 /**
- * Returns all dog profiles (admin view — may include non-public entries).
- *
- * @returns Array of all `Dog` objects.
- * @endpoint `GET /api/admin/dogs`
- */
-export async function adminGetAllDogs(): Promise<Dog[]> {
-  return authFetchJSON<Dog[]>("/api/admin/dogs");
-}
-
-/**
- * Creates a new dog profile, including optional media uploads.
- *
- * @param data - `FormData` containing the dog's fields and any attached media
- *   files. The worker is responsible for uploading files to R2 and generating
- *   the resulting `primaryMediaKey` / `mediaKeys`.
- * @returns The newly created `Dog` as persisted in KV.
- * @endpoint `POST /api/admin/dogs`
- */
-export async function adminSaveDog(data: FormData): Promise<Dog> {
-  return authFetchJSON<Dog>("/api/admin/dogs", { method: "POST", body: data });
-}
-
-/**
  * Payload for fully updating an existing animal via `PUT /api/admin/dogs/:id`.
  * All fields must be provided; the worker merges with timestamps automatically.
  */
@@ -285,17 +254,6 @@ export async function adminUpdateDog(id: string, payload: UpdateDogPayload): Pro
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-}
-
-/**
- * Deletes a dog profile and its associated media from R2.
- *
- * @param id - UUID of the dog to delete.
- * @endpoint `DELETE /api/admin/dogs/:id`
- */
-export async function adminDeleteDog(id: string): Promise<void> {
-  const res = await authFetch(`/api/admin/dogs/${id}`, { method: "DELETE" });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/admin/dogs/${id}`);
 }
 
 /**
