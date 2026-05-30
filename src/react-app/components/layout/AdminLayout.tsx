@@ -157,13 +157,15 @@ export default function AdminLayout() {
   }
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
+    <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
       <aside
         style={{
           width: "220px",
           borderRight: "1px solid #e5e7eb",
           padding: "1.5rem 1rem",
           flexShrink: 0,
+          height: "100vh",
+          overflowY: "auto",
         }}
       >
         <p style={{ fontWeight: 700, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "#6b7280", margin: "0 0 1rem" }}>
@@ -171,7 +173,7 @@ export default function AdminLayout() {
         </p>
         <nav>{navLinks}</nav>
       </aside>
-      <div style={{ flex: 1, padding: "2rem" }}>
+      <div style={{ flex: 1, padding: "2rem", overflowY: "auto" }}>
         <Outlet />
       </div>
     </div>
