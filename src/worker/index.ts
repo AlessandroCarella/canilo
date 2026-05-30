@@ -63,31 +63,6 @@ async function bootstrapAuth(kv: KVNamespace): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
-// Mock-cat seeding
-// ---------------------------------------------------------------------------
-
-const MOCK_CATS_SEED: Dog[] = [
-  { id: "c1a2b3d4-0001-4000-8000-000000000001", animal: "gatto", name: "Luna", breed: "Europeo a pelo corto", ageYears: 2, ageMonths: 3, sex: "F", size: "medio", ageCategory: "adulto", description: "Luna è una gattina dolcissima e curiosa. Ama le coccole sul divano e giocare con il laser. Va d'accordo con altri gatti tranquilli e si abitua facilmente alla vita in appartamento.", isVaccinated: true, isSterilized: true, isMicrochipped: true, personalityTags: ["Affettuosa", "Giocosa", "Adatta ad appartamento"], arrivalDate: "2025-09-12", status: "disponibile", isContacted: false, primaryMediaKey: "", mediaKeys: [], createdAt: "2025-09-12T10:00:00.000Z", updatedAt: "2025-09-12T10:00:00.000Z" },
-  { id: "c1a2b3d4-0001-4000-8000-000000000002", animal: "gatto", name: "Micio", breed: "Europeo a pelo lungo", ageYears: 0, ageMonths: 5, sex: "M", size: "piccolo", ageCategory: "cucciolo", description: "Micio è un cucciolo vivace e socievole, trovato in strada e portato in canile pochi mesi fa. Cerca una famiglia paziente che lo aiuti a crescere sereno.", isVaccinated: true, isSterilized: false, isMicrochipped: true, personalityTags: ["Giocoso", "Socievole", "Buono con i bambini"], arrivalDate: "2026-02-08", status: "disponibile", isContacted: false, primaryMediaKey: "", mediaKeys: [], createdAt: "2026-02-08T09:30:00.000Z", updatedAt: "2026-02-08T09:30:00.000Z" },
-  { id: "c1a2b3d4-0001-4000-8000-000000000003", animal: "gatto", name: "Birba", breed: "Siamese", ageYears: 4, ageMonths: 0, sex: "F", size: "medio", ageCategory: "adulto", description: "Birba è una siamese elegante e indipendente. Preferisce ambienti tranquilli e una persona di riferimento a cui affezionarsi.", isVaccinated: true, isSterilized: true, isMicrochipped: true, personalityTags: ["Indipendente", "Tranquilla e docile", "Affettuosa"], arrivalDate: "2025-06-22", status: "riservato", isContacted: true, primaryMediaKey: "", mediaKeys: [], createdAt: "2025-06-22T14:15:00.000Z", updatedAt: "2026-03-01T11:00:00.000Z" },
-  { id: "c1a2b3d4-0001-4000-8000-000000000004", animal: "gatto", name: "Pepe", breed: "Europeo", ageYears: 10, ageMonths: 6, sex: "M", size: "grande", ageCategory: "anziano", description: "Pepe è un gatto anziano dal carattere mite. Ha trovato la sua casa per sempre dopo tanti anni in canile.", isVaccinated: true, isSterilized: true, isMicrochipped: true, personalityTags: ["Tranquillo e docile", "Affettuoso"], arrivalDate: "2024-11-05", status: "adottato", isContacted: true, primaryMediaKey: "", mediaKeys: [], createdAt: "2024-11-05T08:00:00.000Z", updatedAt: "2026-01-20T16:45:00.000Z" },
-  { id: "c1a2b3d4-0001-4000-8000-000000000005", animal: "gatto", name: "Mimi", breed: "Certosino", ageYears: 1, ageMonths: 8, sex: "F", size: "piccolo", ageCategory: "adulto", description: "Mimi è una piccola gattina certosina dal manto grigio splendente. Timida all'inizio, una volta in confidenza diventa una compagna fedele e affettuosa.", isVaccinated: true, isSterilized: true, isMicrochipped: true, personalityTags: ["Timida con gli estranei", "Affettuosa", "Adatta ad appartamento"], arrivalDate: "2026-01-18", status: "disponibile", isContacted: false, primaryMediaKey: "", mediaKeys: [], createdAt: "2026-01-18T12:00:00.000Z", updatedAt: "2026-01-18T12:00:00.000Z" },
-];
-
-async function seedCatsIfNeeded(kv: KVNamespace): Promise<void> {
-  const seeded = await kv.get("cats:seeded");
-  if (seeded) return;
-  const animals = await getAllDogs(kv);
-  const catId = "c1a2b3d4-0001-4000-8000-000000000001";
-  if (!animals.some((a) => a.id === catId)) {
-    for (const cat of MOCK_CATS_SEED) {
-      await saveDog(kv, cat);
-    }
-  }
-  await kv.put("cats:seeded", "1");
-}
-
-// ---------------------------------------------------------------------------
 // App
 // ---------------------------------------------------------------------------
 
@@ -181,11 +156,9 @@ app.get("/api/auth/me", requireAuth, (c) => {
 
 /**
  * Returns all animal profiles stored in KV in insertion order.
- * Seeds mock cats on first call after deployment.
  * @endpoint GET /api/dogs
  */
 app.get("/api/dogs", async (c) => {
-  await seedCatsIfNeeded(c.env.KV);
   const dogs = await getAllDogs(c.env.KV);
   return c.json(dogs);
 });
