@@ -3,11 +3,6 @@ import { getBanner, type Banner as BannerData } from "../../lib/api";
 
 const DISMISS_KEY = "banner_dismissed";
 
-/**
- * Dismissible homepage banner. Fetches the current banner on mount and
- * renders nothing if no banner exists or the user has dismissed it for
- * the current session.
- */
 export default function Banner() {
   const [banner, setBanner] = useState<BannerData | null>(null);
   const [dismissed, setDismissed] = useState(
@@ -35,21 +30,34 @@ export default function Banner() {
   }
 
   return (
-    <div
-      style={{
-        maxWidth: "1200px",
-        margin: "1.5rem auto",
-        padding: "0 1.5rem",
-        boxSizing: "border-box",
-      }}
-    >
+    <>
+      {/* Backdrop */}
+      <div
+        onClick={handleClose}
+        style={{
+          position: "fixed",
+          inset: 0,
+          background: "rgba(0, 0, 0, 0.55)",
+          zIndex: 999,
+        }}
+      />
+
+      {/* Floating card */}
       <div
         style={{
-          position: "relative",
+          position: "fixed",
+          top: "50%",
+          left: "50%",
+          transform: "translate(-50%, -50%)",
+          zIndex: 1000,
+          maxWidth: "min(480px, 92vw)",
+          maxHeight: "90vh",
+          display: "flex",
+          flexDirection: "column",
           background: "var(--color-bg-surface)",
           border: "1px solid var(--color-border)",
           borderRadius: "var(--radius-lg)",
-          boxShadow: "var(--shadow-md)",
+          boxShadow: "0 20px 60px rgba(0,0,0,0.4)",
           overflow: "hidden",
         }}
       >
@@ -65,7 +73,7 @@ export default function Banner() {
             height: "32px",
             borderRadius: "50%",
             border: "none",
-            background: "rgba(0, 0, 0, 0.45)",
+            background: "rgba(0, 0, 0, 0.5)",
             color: "#fff",
             fontSize: "1.25rem",
             lineHeight: 1,
@@ -73,6 +81,7 @@ export default function Banner() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            flexShrink: 0,
           }}
         >
           ×
@@ -85,42 +94,50 @@ export default function Banner() {
             onClick={openLink}
             style={{
               width: "100%",
-              maxHeight: "320px",
-              objectFit: "cover",
+              height: "auto",
+              maxHeight: "65vh",
+              objectFit: "contain",
               display: "block",
               cursor: hasLink ? "pointer" : "default",
+              background: "#000",
             }}
           />
         )}
 
-        <div style={{ padding: "1.5rem" }}>
-          <h2
-            onClick={openLink}
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "clamp(1.25rem, 0.9rem + 1.2vw, 1.6rem)",
-              fontWeight: 700,
-              color: "var(--color-text-primary)",
-              margin: "0 0 0.5rem",
-              cursor: hasLink ? "pointer" : "default",
-            }}
-          >
-            {banner.title}
-          </h2>
-          <p
-            style={{
-              fontFamily: "var(--font-sans)",
-              fontSize: "var(--text-base)",
-              color: "var(--color-text-secondary)",
-              lineHeight: 1.7,
-              margin: 0,
-              whiteSpace: "pre-line",
-            }}
-          >
-            {banner.body}
-          </p>
-        </div>
+        {(banner.title || banner.body) && (
+          <div style={{ padding: "1.25rem 1.5rem", flexShrink: 0 }}>
+            {banner.title && (
+              <h2
+                onClick={openLink}
+                style={{
+                  fontFamily: "var(--font-display)",
+                  fontSize: "clamp(1.1rem, 0.9rem + 1vw, 1.4rem)",
+                  fontWeight: 700,
+                  color: "var(--color-text-primary)",
+                  margin: "0 0 0.4rem",
+                  cursor: hasLink ? "pointer" : "default",
+                }}
+              >
+                {banner.title}
+              </h2>
+            )}
+            {banner.body && (
+              <p
+                style={{
+                  fontFamily: "var(--font-sans)",
+                  fontSize: "var(--text-base)",
+                  color: "var(--color-text-secondary)",
+                  lineHeight: 1.7,
+                  margin: 0,
+                  whiteSpace: "pre-line",
+                }}
+              >
+                {banner.body}
+              </p>
+            )}
+          </div>
+        )}
       </div>
-    </div>
+    </>
   );
 }
