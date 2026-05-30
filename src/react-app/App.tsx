@@ -55,7 +55,8 @@ export default function App() {
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/adotta" element={<AnimaliListPage />} />
                 <Route path="/adotta/:id" element={<AnimalDetailPage />} />
-                {/* Legacy redirects */}
+                {/* Legacy redirects — these URLs are live and may have inbound links.
+                    TODO(2027-01): check analytics; remove if zero hits since 2026. */}
                 <Route path="/animali" element={<Navigate to="/adotta" replace />} />
                 <Route path="/animali/:id" element={<Navigate to="/adotta" replace />} />
                 <Route path="/cani" element={<Navigate to="/adotta" replace />} />
