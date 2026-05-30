@@ -6,6 +6,7 @@ import { getAllDogs, updateDogStatus, removeDog } from "../../../lib/api";
 import { SIZE_LABELS, STATUS_LABELS } from "../../../lib/constants";
 import { InstagramGenerator } from "../../components/InstagramGenerator";
 import { formatAge, fmtDate } from "../../../lib/format";
+import { PawIcon } from "../../components/icons";
 
 // ---- Types ----
 
@@ -31,17 +32,10 @@ function DogThumbnail({ mediaKey, name, size = 48 }: { mediaKey: string; name: s
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          fontSize: size * 0.45,
           flexShrink: 0,
         }}
       >
-        <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 64 64" fill="#a16207" aria-hidden="true">
-          <ellipse cx="16" cy="14" rx="6" ry="8" />
-          <ellipse cx="30" cy="10" rx="6" ry="8" />
-          <ellipse cx="44" cy="14" rx="6" ry="8" />
-          <ellipse cx="56" cy="26" rx="6" ry="8" />
-          <path d="M32 24c-10 0-22 8-22 18 0 8 6 14 14 14 3 0 6-1 8-3 2 2 5 3 8 3 8 0 14-6 14-14 0-10-12-18-22-22z" />
-        </svg>
+        <PawIcon size={Math.round(size * 0.6)} color="#a16207" />
       </div>
     );
   }

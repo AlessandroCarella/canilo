@@ -5,23 +5,7 @@ import { getAllDogs } from "../../lib/api";
 import { usePageView } from "../hooks/usePageView";
 import { SIZE_LABELS, SEX_LABELS, AGE_CATEGORY_LABELS } from "../../lib/constants";
 import { formatAge } from "../../lib/format";
-
-const PawIcon = ({ size = 48, color = "#C4704A" }: { size?: number; color?: string }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 64 64"
-    fill={color}
-    xmlns="http://www.w3.org/2000/svg"
-    aria-hidden="true"
-  >
-    <ellipse cx="16" cy="14" rx="6" ry="8" />
-    <ellipse cx="30" cy="10" rx="6" ry="8" />
-    <ellipse cx="44" cy="14" rx="6" ry="8" />
-    <ellipse cx="56" cy="26" rx="6" ry="8" />
-    <path d="M32 24c-10 0-22 8-22 18 0 8 6 14 14 14 3 0 6-1 8-3 2 2 5 3 8 3 8 0 14-6 14-14 0-10-12-18-22-18z" />
-  </svg>
-);
+import { PawIcon } from "../components/icons";
 
 function SkeletonCard() {
   return (

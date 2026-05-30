@@ -13,38 +13,9 @@ import { usePageView } from "../hooks/usePageView";
 import { SHELTER_INFO, SHELTER_LINKS, buildWhatsAppUrl } from "../../lib/shelter";
 import Banner from "../components/Banner";
 import { formatAge } from "../../lib/format";
+import { PawIcon, HeartIcon } from "../components/icons";
 
 const ANNI_ATTIVITA = 10;
-
-const PawIcon = ({ size = 48, color = "#C4704A" }: { size?: number; color?: string }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 64 64"
-    fill={color}
-    xmlns="http://www.w3.org/2000/svg"
-    aria-hidden="true"
-  >
-    <ellipse cx="16" cy="14" rx="6" ry="8" />
-    <ellipse cx="30" cy="10" rx="6" ry="8" />
-    <ellipse cx="44" cy="14" rx="6" ry="8" />
-    <ellipse cx="56" cy="26" rx="6" ry="8" />
-    <path d="M32 24c-10 0-22 8-22 18 0 8 6 14 14 14 3 0 6-1 8-3 2 2 5 3 8 3 8 0 14-6 14-14 0-10-12-18-22-18z" />
-  </svg>
-);
-
-const HeartIcon = ({ size = 20, color = "currentColor" }: { size?: number; color?: string }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill={color}
-    xmlns="http://www.w3.org/2000/svg"
-    aria-hidden="true"
-  >
-    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-  </svg>
-);
 
 /**
  * A single "How adoption works" step. Renders as a clickable card linking to
