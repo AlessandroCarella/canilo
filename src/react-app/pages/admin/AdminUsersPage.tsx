@@ -1,33 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import { listUsers, createUser, changePassword, deleteAdminUser } from "../../../lib/api";
-
-function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div
-      style={{
-        background: "#fff",
-        border: "1px solid #e5e7eb",
-        borderRadius: "0.75rem",
-        padding: "1.75rem",
-        marginBottom: "1.5rem",
-      }}
-    >
-      <h2
-        style={{
-          fontFamily: "var(--font-display)",
-          fontWeight: 700,
-          fontSize: "1.125rem",
-          color: "#1e3a5f",
-          margin: "0 0 1.25rem",
-        }}
-      >
-        {title}
-      </h2>
-      {children}
-    </div>
-  );
-}
+import { SectionCard } from "../../components/ui";
 
 function FieldGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (

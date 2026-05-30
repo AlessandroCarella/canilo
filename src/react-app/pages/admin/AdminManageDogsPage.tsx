@@ -7,6 +7,7 @@ import { SIZE_LABELS, STATUS_LABELS } from "../../../lib/constants";
 import { InstagramGenerator } from "../../components/InstagramGenerator";
 import { formatAge, fmtDate } from "../../../lib/format";
 import { PawIcon } from "../../components/icons";
+import { Toast } from "../../components/ui";
 
 // ---- Types ----
 
@@ -96,41 +97,6 @@ function SummaryChip({ label, count, color }: { label: string; count: number; co
   );
 }
 
-/** Fixed bottom-right toast notification with 3-second auto-dismiss. */
-function Toast({
-  toast,
-  onDismiss,
-}: {
-  toast: { type: "success" | "error"; message: string } | null;
-  onDismiss: () => void;
-}) {
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(onDismiss, 3000);
-    return () => clearTimeout(t);
-  }, [toast, onDismiss]);
-
-  if (!toast) return null;
-
-  return (
-    <div
-      style={{
-        position: "fixed",
-        bottom: "1.5rem",
-        right: "1.5rem",
-        zIndex: 200,
-        background: "#fff",
-        borderRadius: "0.75rem",
-        boxShadow: "0 4px 16px rgba(0,0,0,0.15)",
-        padding: "1rem 1.25rem",
-        maxWidth: "360px",
-        borderLeft: `4px solid ${toast.type === "success" ? "#16a34a" : "#dc2626"}`,
-      }}
-    >
-      <p style={{ margin: 0, color: "#1e3a5f", fontWeight: 500 }}>{toast.message}</p>
-    </div>
-  );
-}
 
 /** Inline confirmation card shown before a destructive delete action. */
 function ConfirmDialog({
