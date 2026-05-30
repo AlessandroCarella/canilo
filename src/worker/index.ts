@@ -1,5 +1,6 @@
 import { Hono, type MiddlewareHandler } from "hono";
 import { zipSync, strToU8 } from "fflate";
+import * as XLSX from "xlsx";
 import {
   getAllDogs,
   getDogById,
@@ -473,7 +474,7 @@ app.get("/api/admin/stats", async (c) => {
  *   animals/dogs/dogs.json      — all dog profiles
  *   animals/cats/{name-slug}/   — image binaries for each cat
  *   animals/cats/cats.json      — all cat profiles
- *   statistics.csv              — all-time views and contacts per animal
+ *   statistiche.xlsx            — full statistics Excel workbook (all-time data)
  * @endpoint GET /api/admin/backup
  */
 app.get("/api/admin/backup", requireAuth, async (c) => {
@@ -503,21 +504,31 @@ app.get("/api/admin/backup", requireAuth, async (c) => {
   const dogFolders = uniqueFolderNames(dogs);
   const catFolders = uniqueFolderNames(cats);
 
-  // Collect all-time views per animal id
-  const viewsMap: Record<string, number> = {};
+  // Collect all views data organised by date
+  const viewsByDate: Record<string, Record<string, number>> = {};
   let cursor: string | undefined;
   while (true) {
     const result = await c.env.KV.list({ prefix: "stats:views:", cursor });
     for (const { name } of result.keys) {
       const raw = await c.env.KV.get(name);
       if (raw === null) continue;
-      const dayViews = JSON.parse(raw) as Record<string, number>;
-      for (const [page, count] of Object.entries(dayViews)) {
-        let id: string | null = null;
-        if (page.startsWith("/adotta/")) id = page.slice(8);
-        else if (page.startsWith("/animali/")) id = page.slice(9);
-        else if (page.startsWith("/cani/")) id = page.slice(6);
-        if (id) viewsMap[id] = (viewsMap[id] ?? 0) + count;
+      const date = name.slice("stats:views:".length);
+      viewsByDate[date] = JSON.parse(raw) as Record<string, number>;
+    }
+    if (result.list_complete) break;
+    cursor = result.cursor;
+  }
+
+  // Collect all unique-visitor counts organised by date
+  const uniqueVisitorsByDate: Record<string, number> = {};
+  cursor = undefined;
+  while (true) {
+    const result = await c.env.KV.list({ prefix: "stats:uniq:", cursor });
+    for (const { name } of result.keys) {
+      const raw = await c.env.KV.get(name);
+      if (raw !== null) {
+        const date = name.slice("stats:uniq:".length);
+        uniqueVisitorsByDate[date] = Object.keys(JSON.parse(raw) as Record<string, 1>).length;
       }
     }
     if (result.list_complete) break;
@@ -539,6 +550,40 @@ app.get("/api/admin/backup", requireAuth, async (c) => {
     if (result.list_complete) break;
     cursor = result.cursor;
   }
+
+  // Determine date range: earliest recorded date → today
+  const today = new Date().toISOString().slice(0, 10);
+  const viewDates = Object.keys(viewsByDate).sort();
+  const earliestDate = viewDates[0] ?? today;
+
+  const dateRange: string[] = [];
+  {
+    const cur = new Date(earliestDate);
+    const end = new Date(today);
+    while (cur <= end) {
+      dateRange.push(cur.toISOString().slice(0, 10));
+      cur.setUTCDate(cur.getUTCDate() + 1);
+    }
+  }
+
+  // Per-animal view totals (all time)
+  const viewsMap: Record<string, number> = {};
+  for (const dayViews of Object.values(viewsByDate)) {
+    for (const [page, count] of Object.entries(dayViews)) {
+      let id: string | null = null;
+      if (page.startsWith("/adotta/")) id = page.slice(8);
+      else if (page.startsWith("/animali/")) id = page.slice(9);
+      else if (page.startsWith("/cani/")) id = page.slice(6);
+      if (id) viewsMap[id] = (viewsMap[id] ?? 0) + count;
+    }
+  }
+
+  // Daily views array used for the Excel sheet
+  const dailyViews = dateRange.map((full) => ({
+    date: `${full.slice(8)}-${full.slice(5, 7)}`,
+    visite: Object.values(viewsByDate[full] ?? {}).reduce((s, n) => s + n, 0),
+    visitatori: uniqueVisitorsByDate[full] ?? 0,
+  }));
 
   // Build zip entries
   type ZipEntries = Record<string, Uint8Array>;
@@ -564,25 +609,96 @@ app.get("/api/admin/backup", requireAuth, async (c) => {
     }
   }
 
-  // Statistics CSV
-  const csvEsc = (s: string) => `"${String(s ?? "").replace(/"/g, '""')}"`;
-  const csvHeader = "Nome,Razza,Tipo,Stato,Data aggiunta,Visite totali,Contatti totali\n";
-  const csvRows = allAnimals
-    .map((a) =>
-      [
-        csvEsc(a.name),
-        csvEsc(a.breed),
-        a.animal === "gatto" ? "Gatto" : "Cane",
-        a.status,
-        a.arrivalDate,
-        viewsMap[a.id] ?? 0,
-        contactsMap[a.id] ?? 0,
-      ].join(",")
-    )
-    .join("\n");
-  zipEntries["statistics.csv"] = strToU8(csvHeader + csvRows);
+  // Statistics Excel — mirrors the export in AdminStatsPage
+  const fmtDate = (iso: string): string => {
+    const [y, m, d] = iso.split("-");
+    return `${d}-${m}-${y}`;
+  };
 
-  const today = new Date().toISOString().slice(0, 10);
+  const disponibili = allAnimals.filter((a) => a.status === "disponibile").length;
+  const riservati = allAnimals.filter((a) => a.status === "riservato").length;
+  const adottati = allAnimals.filter((a) => a.status === "adottato").length;
+  const totalContacts = Object.values(contactsMap).reduce((s, n) => s + n, 0);
+  const totalVisite = dailyViews.reduce((s, d) => s + d.visite, 0);
+  const totalVisitatori = dailyViews.reduce((s, d) => s + d.visitatori, 0);
+
+  const wb = XLSX.utils.book_new();
+
+  // Sheet 1 — Riepilogo
+  const wsRiepilogo = XLSX.utils.aoa_to_sheet([
+    ["Periodo", `${fmtDate(earliestDate)} → ${fmtDate(today)}`],
+    ["Giorni", dateRange.length],
+    [],
+    ["Animali disponibili", disponibili],
+    ["Animali riservati", riservati],
+    ["Animali adottati", adottati],
+    [],
+    ["Pagine visitate (totale periodo)", totalVisite],
+    ["Visitatori unici (totale periodo)", totalVisitatori],
+    ["Clic sul bottone contatta (totale periodo)", totalContacts],
+  ]);
+  wsRiepilogo["!cols"] = [{ wch: 42 }, { wch: 24 }];
+  XLSX.utils.book_append_sheet(wb, wsRiepilogo, "Riepilogo");
+
+  // Sheet 2 — Visite giornaliere
+  const wsDaily = XLSX.utils.aoa_to_sheet([
+    ["Data", "Pagine visitate", "Visitatori unici"],
+    ...dailyViews.map((d) => [d.date, d.visite, d.visitatori]),
+  ]);
+  wsDaily["!cols"] = [{ wch: 12 }, { wch: 18 }, { wch: 18 }];
+  XLSX.utils.book_append_sheet(wb, wsDaily, "Visite giornaliere");
+
+  // Sheets 3 & 4 — Cani / Gatti
+  const animalHeaders = [
+    "Nome", "Razza", "Sesso", "Anni", "Mesi aggiuntivi", "Taglia", "Fascia d'età",
+    "Stato", "Vaccinato", "Sterilizzato", "Microchippato", "Tag personalità", "Descrizione",
+    "Data arrivo", "Data creazione", "Ultimo aggiornamento",
+    "Visite (tutto il periodo)", "Clic contatta (tutto il periodo)",
+    "Data ultima prenotazione", "Data ultima adozione", "Storico stati completo",
+  ];
+  const animalCols = [
+    { wch: 18 }, { wch: 20 }, { wch: 10 }, { wch: 6 },
+    { wch: 18 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 12 },
+    { wch: 14 }, { wch: 14 }, { wch: 30 }, { wch: 40 }, { wch: 14 },
+    { wch: 18 }, { wch: 22 }, { wch: 20 }, { wch: 26 },
+    { wch: 24 }, { wch: 20 }, { wch: 60 },
+  ];
+  const animalToRow = (a: Dog) => {
+    const history = a.statusHistory ?? [];
+    const lastReserved = [...history].reverse().find((e) => e.status === "riservato");
+    const lastAdopted = [...history].reverse().find((e) => e.status === "adottato");
+    const historyStr = history
+      .map((e) => `${e.status} ${fmtDate(e.changedAt.slice(0, 10))} ${e.changedAt.slice(11, 16)}`)
+      .join(" → ");
+    return [
+      a.name, a.breed,
+      a.sex === "M" ? "Maschio" : "Femmina",
+      a.ageYears, a.ageMonths, a.size, a.ageCategory, a.status,
+      a.isVaccinated ? "Sì" : "No",
+      a.isSterilized ? "Sì" : "No",
+      a.isMicrochipped ? "Sì" : "No",
+      a.personalityTags.join(", "),
+      a.description,
+      fmtDate(a.arrivalDate),
+      fmtDate(a.createdAt.slice(0, 10)),
+      fmtDate(a.updatedAt.slice(0, 10)),
+      viewsMap[a.id] ?? 0,
+      contactsMap[a.id] ?? 0,
+      lastReserved ? fmtDate(lastReserved.changedAt.slice(0, 10)) : "",
+      lastAdopted ? fmtDate(lastAdopted.changedAt.slice(0, 10)) : "",
+      historyStr,
+    ];
+  };
+
+  const wsCani = XLSX.utils.aoa_to_sheet([animalHeaders, ...allAnimals.filter((a) => a.animal !== "gatto").map(animalToRow)]);
+  wsCani["!cols"] = animalCols;
+  XLSX.utils.book_append_sheet(wb, wsCani, "Cani");
+
+  const wsGatti = XLSX.utils.aoa_to_sheet([animalHeaders, ...allAnimals.filter((a) => a.animal === "gatto").map(animalToRow)]);
+  wsGatti["!cols"] = animalCols;
+  XLSX.utils.book_append_sheet(wb, wsGatti, "Gatti");
+
+  zipEntries["statistiche.xlsx"] = XLSX.write(wb, { bookType: "xlsx", type: "array" }) as Uint8Array;
   const zipped = zipSync(zipEntries);
 
   return new Response(zipped, {

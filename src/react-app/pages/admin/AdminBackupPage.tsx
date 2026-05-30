@@ -56,7 +56,7 @@ export default function AdminBackupPage() {
           <li><code>animals/dogs/{"{nome}"}/</code> — foto di ogni cane</li>
           <li><code>animals/cats/cats.json</code> — profili di tutti i gatti</li>
           <li><code>animals/cats/{"{nome}"}/</code> — foto di ogni gatto</li>
-          <li><code>statistics.csv</code> — visite e contatti per ogni animale</li>
+          <li><code>statistiche.xlsx</code> — statistiche complete (dall'inizio ad oggi)</li>
         </ul>
       </div>
 
