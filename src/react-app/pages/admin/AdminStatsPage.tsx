@@ -97,7 +97,7 @@ function KpiCard({
         style={{
           fontSize: "2rem",
           fontWeight: 800,
-          color: "#1e3a5f",
+          color: "var(--color-admin)",
           lineHeight: 1,
         }}
       >
@@ -106,7 +106,7 @@ function KpiCard({
       <span
         style={{
           fontSize: "0.75rem",
-          color: "#6b7280",
+          color: "var(--color-text-muted)",
           fontWeight: 600,
           textTransform: "uppercase",
           letterSpacing: "0.05em",
@@ -126,7 +126,7 @@ function KpiCard({
 function EmptyChart() {
   const style: CSSProperties = {
     minHeight: "220px",
-    background: "#f9fafb",
+    background: "var(--color-bg-surface)",
     borderRadius: "0.5rem",
     display: "flex",
     alignItems: "center",
@@ -151,7 +151,7 @@ function CloudflareCard() {
     display: "inline-block",
     marginTop: "1rem",
     padding: "0.6rem 1.5rem",
-    background: "#1e3a5f",
+    background: "var(--color-admin)",
     color: "#fff",
     fontWeight: 700,
     fontSize: "0.9rem",
@@ -165,7 +165,7 @@ function CloudflareCard() {
     <div style={cardStyle}>
       <h2
         style={{
-          color: "#1e3a5f",
+          color: "var(--color-admin)",
           fontWeight: 800,
           fontSize: "1.1rem",
           marginTop: 0,
@@ -176,7 +176,7 @@ function CloudflareCard() {
       </h2>
       <p
         style={{
-          color: "#6b7280",
+          color: "var(--color-text-muted)",
           margin: 0,
           fontSize: "0.9375rem",
           lineHeight: 1.6,
@@ -349,7 +349,7 @@ export default function AdminStatsPage() {
   };
 
   const sectionTitle: CSSProperties = {
-    color: "#1e3a5f",
+    color: "var(--color-admin)",
     fontWeight: 800,
     fontSize: "1.1rem",
     marginTop: 0,
@@ -359,9 +359,9 @@ export default function AdminStatsPage() {
   // ── Render ──────────────────────────────────────────────────────────────────
 
   return (
-    <main style={{ background: "#f5f0eb", minHeight: "100vh" }}>
+    <main style={{ background: "var(--color-bg-base)", minHeight: "100vh" }}>
       {/* Header */}
-      <div style={{ background: "#1e3a5f", padding: "2rem 1.5rem" }}>
+      <div style={{ background: "var(--color-admin)", padding: "2rem 1.5rem" }}>
         <div style={{ maxWidth: "900px", margin: "0 auto" }}>
           <Link
             to="/admin"
@@ -403,7 +403,7 @@ export default function AdminStatsPage() {
           >
             {/* Date range inputs */}
             <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-              <label style={{ fontSize: "0.75rem", color: "#6b7280", fontWeight: 600 }}>
+              <label style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", fontWeight: 600 }}>
                 Da
               </label>
               <input
@@ -419,13 +419,13 @@ export default function AdminStatsPage() {
                   border: "1px solid #d1d5db",
                   borderRadius: "8px",
                   fontSize: "0.875rem",
-                  color: "#1e3a5f",
+                  color: "var(--color-admin)",
                   background: "#fff",
                 }}
               />
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-              <label style={{ fontSize: "0.75rem", color: "#6b7280", fontWeight: 600 }}>
+              <label style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", fontWeight: 600 }}>
                 A
               </label>
               <input
@@ -442,7 +442,7 @@ export default function AdminStatsPage() {
                   border: "1px solid #d1d5db",
                   borderRadius: "8px",
                   fontSize: "0.875rem",
-                  color: "#1e3a5f",
+                  color: "var(--color-admin)",
                   background: "#fff",
                 }}
               />
@@ -460,8 +460,8 @@ export default function AdminStatsPage() {
                     fontSize: "0.8125rem",
                     fontWeight: 700,
                     cursor: "pointer",
-                    background: activePreset === days ? "#1e3a5f" : "#e5e7eb",
-                    color: activePreset === days ? "#fff" : "#374151",
+                    background: activePreset === days ? "var(--color-admin)" : "var(--color-border)",
+                    color: activePreset === days ? "#fff" : "var(--color-text-primary)",
                     transition: "background 0.15s",
                   }}
                 >
@@ -473,9 +473,9 @@ export default function AdminStatsPage() {
         </div>
 
         {loading ? (
-          <p style={{ textAlign: "center", color: "#6b7280" }}>Caricamento…</p>
+          <p style={{ textAlign: "center", color: "var(--color-text-muted)" }}>Caricamento…</p>
         ) : error ? (
-          <p style={{ color: "#dc2626", textAlign: "center" }}>{error}</p>
+          <p style={{ color: "var(--color-danger)", textAlign: "center" }}>{error}</p>
         ) : (
           <>
             {/* 1. KPI strip */}
@@ -517,7 +517,7 @@ export default function AdminStatsPage() {
                       tick={{ fontSize: 12 }}
                     />
                     <Tooltip />
-                    <Bar dataKey="visite" fill="#1e3a5f" radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="visite" fill="var(--color-admin)" radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -596,7 +596,7 @@ export default function AdminStatsPage() {
                 <h2 style={{ ...sectionTitle, marginBottom: 0 }}>
                   Pagine visitate al giorno ({fmtDate(fromInput)} → {fmtDate(toInput)})
                 </h2>
-                <span style={{ fontSize: "1.25rem", fontWeight: 800, color: "#1e3a5f" }}>
+                <span style={{ fontSize: "1.25rem", fontWeight: 800, color: "var(--color-admin)" }}>
                   Totale: {dailyViews.reduce((s, d) => s + d.visite, 0)}
                 </span>
               </div>
@@ -620,7 +620,7 @@ export default function AdminStatsPage() {
                     <Line
                       type="monotone"
                       dataKey="visite"
-                      stroke="#1e3a5f"
+                      stroke="var(--color-admin)"
                       strokeWidth={2}
                       dot={false}
                       activeDot={{ r: 4 }}
@@ -653,7 +653,7 @@ export default function AdminStatsPage() {
                 }
                 style={{
                   padding: "0.75rem 2rem",
-                  background: "#1e3a5f",
+                  background: "var(--color-admin)",
                   color: "#fff",
                   fontWeight: 700,
                   fontSize: "0.9375rem",

@@ -101,10 +101,10 @@ export default function AdminAddDogPage() {
   }
 
   return (
-    <main style={{ background: "#f5f0eb", minHeight: "100vh" }}>
-      <div style={{ background: "#1e3a5f", padding: "2rem 1.5rem" }}>
+    <main style={{ background: "var(--color-bg-base)", minHeight: "100vh" }}>
+      <div style={{ background: "var(--color-admin)", padding: "2rem 1.5rem" }}>
         <div style={{ maxWidth: "800px", margin: "0 auto" }}>
-          <Link to="/admin" style={{ color: "#cbd5e1", fontSize: "0.875rem", textDecoration: "none" }}>
+          <Link to="/admin" style={{ color: "var(--color-admin-subtle)", fontSize: "0.875rem", textDecoration: "none" }}>
             ← Admin
           </Link>
           <h1 style={{ color: "#fff", fontWeight: 800, fontSize: "1.75rem", margin: "0.5rem 0 0" }}>
@@ -123,7 +123,7 @@ export default function AdminAddDogPage() {
             onMoveDown={(id) => handleMoveMedia(id, 1)}
           />
           {errors.media && (
-            <p style={{ color: "#dc2626", fontSize: "0.875rem", margin: "0.5rem 0 0" }}>{errors.media}</p>
+            <p style={{ color: "var(--color-danger)", fontSize: "0.875rem", margin: "0.5rem 0 0" }}>{errors.media}</p>
           )}
         </SectionCard>
 
@@ -138,7 +138,7 @@ export default function AdminAddDogPage() {
           onClick={handleSubmit}
           disabled={submitting}
           style={{
-            background: submitting ? "#6b7280" : "#1e3a5f",
+            background: submitting ? "var(--color-text-muted)" : "var(--color-admin)",
             color: "#fff",
             fontWeight: 700,
             fontSize: "1rem",
@@ -163,7 +163,7 @@ export default function AdminAddDogPage() {
               textAlign: "center" as const,
             }}
           >
-            <p style={{ fontWeight: 700, color: "#1e3a5f", fontSize: "1rem", margin: "0 0 0.5rem" }}>
+            <p style={{ fontWeight: 700, color: "var(--color-admin)", fontSize: "1rem", margin: "0 0 0.5rem" }}>
               Animale aggiunto! Vuoi generare il post Instagram?
             </p>
             <button
@@ -173,7 +173,7 @@ export default function AdminAddDogPage() {
               }}
               style={{
                 border: "2px solid #1e3a5f",
-                color: "#1e3a5f",
+                color: "var(--color-admin)",
                 background: "#fff",
                 borderRadius: "0.5rem",
                 padding: "0.5rem 1.25rem",

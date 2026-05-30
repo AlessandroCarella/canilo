@@ -29,9 +29,9 @@ export const STATUS_LABELS: Record<Dog["status"], string> = {
 
 /** Background and text colors for each adoption status. */
 export const STATUS_COLORS: Record<Dog["status"], { bg: string; color: string }> = {
-  disponibile: { bg: "#16a34a", color: "#fff" },
-  riservato:   { bg: "#f59e0b", color: "#fff" },
-  adottato:    { bg: "#6b7280", color: "#fff" },
+  disponibile: { bg: "var(--color-success)",  color: "#fff" },
+  riservato:   { bg: "var(--color-accent)",   color: "#fff" },
+  adottato:    { bg: "var(--color-text-muted)", color: "#fff" },
 };
 
 /**

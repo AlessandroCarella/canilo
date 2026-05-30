@@ -13,7 +13,7 @@ export function SectionCard({ title, children }: { title: string; children: Reac
         marginBottom: "1.5rem",
       }}
     >
-      <h2 style={{ color: "#1e3a5f", fontWeight: 700, fontSize: "1.1rem", margin: "0 0 1rem" }}>
+      <h2 style={{ color: "var(--color-admin)", fontWeight: 700, fontSize: "1.1rem", margin: "0 0 1rem" }}>
         {title}
       </h2>
       {children}
@@ -47,10 +47,10 @@ export function Toast({
         borderRadius: "0.75rem",
         padding: "1rem 1.25rem",
         boxShadow: "0 4px 16px rgba(0,0,0,0.14)",
-        borderLeft: `4px solid ${toast.type === "success" ? "#16a34a" : "#dc2626"}`,
+        borderLeft: `4px solid ${toast.type === "success" ? "var(--color-success)" : "var(--color-danger)"}`,
         maxWidth: "340px",
         fontSize: "0.9rem",
-        color: "#1e3a5f",
+        color: "var(--color-admin)",
         fontWeight: 500,
       }}
     >

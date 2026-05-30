@@ -11,7 +11,7 @@ function FieldGroup({ label, children }: { label: string; children: React.ReactN
           display: "block",
           fontSize: "0.8125rem",
           fontWeight: 600,
-          color: "#374151",
+          color: "var(--color-text-primary)",
           marginBottom: "0.375rem",
           fontFamily: "var(--font-sans)",
         }}
@@ -126,8 +126,8 @@ export default function AdminUsersPage() {
     margin: "0.75rem 0 0",
     fontFamily: "var(--font-sans)",
     background: type === "ok" ? "#f0fdf4" : "#fef2f2",
-    color: type === "ok" ? "#15803d" : "#dc2626",
-    border: `1px solid ${type === "ok" ? "#bbf7d0" : "#fecaca"}`,
+    color: type === "ok" ? "var(--color-success)" : "var(--color-danger)",
+    border: `1px solid ${type === "ok" ? "var(--color-success-bg)" : "var(--color-danger-bg)"}`,
   });
 
   return (
@@ -135,7 +135,7 @@ export default function AdminUsersPage() {
       <h1
         style={{
           fontFamily: "var(--font-display)",
-          color: "#1e3a5f",
+          color: "var(--color-admin)",
           fontWeight: 700,
           fontSize: "1.625rem",
           margin: "0 0 1.75rem",
@@ -182,7 +182,7 @@ export default function AdminUsersPage() {
             disabled={pwLoading}
             style={{
               marginTop: "1rem",
-              background: "#1e3a5f",
+              background: "var(--color-admin)",
               color: "#fff",
               fontWeight: 600,
               fontSize: "0.875rem",
@@ -203,7 +203,7 @@ export default function AdminUsersPage() {
         <>
           <SectionCard title="Utenti registrati">
             {users.length === 0 ? (
-              <p style={{ color: "#6b7280", fontSize: "0.875rem", fontFamily: "var(--font-sans)" }}>
+              <p style={{ color: "var(--color-text-muted)", fontSize: "0.875rem", fontFamily: "var(--font-sans)" }}>
                 Nessun utente trovato.
               </p>
             ) : (
@@ -216,7 +216,7 @@ export default function AdminUsersPage() {
                       alignItems: "center",
                       justifyContent: "space-between",
                       padding: "0.625rem 0.875rem",
-                      background: "#f9fafb",
+                      background: "var(--color-bg-surface)",
                       borderRadius: "0.5rem",
                       border: "1px solid #e5e7eb",
                     }}
@@ -226,12 +226,12 @@ export default function AdminUsersPage() {
                         fontFamily: "var(--font-sans)",
                         fontWeight: u === "admin" ? 700 : 400,
                         fontSize: "0.9rem",
-                        color: "#111827",
+                        color: "var(--color-text-primary)",
                       }}
                     >
                       {u}
                       {u === "admin" && (
-                        <span style={{ marginLeft: "0.5rem", fontSize: "0.75rem", color: "#6b7280", fontWeight: 400 }}>
+                        <span style={{ marginLeft: "0.5rem", fontSize: "0.75rem", color: "var(--color-text-muted)", fontWeight: 400 }}>
                           (superadmin)
                         </span>
                       )}
@@ -242,7 +242,7 @@ export default function AdminUsersPage() {
                         disabled={deletingUser === u}
                         style={{
                           background: "transparent",
-                          color: "#dc2626",
+                          color: "var(--color-danger)",
                           border: "1px solid #fecaca",
                           borderRadius: "0.375rem",
                           padding: "0.25rem 0.75rem",
@@ -291,7 +291,7 @@ export default function AdminUsersPage() {
                 disabled={createLoading}
                 style={{
                   marginTop: "1rem",
-                  background: "#2563eb",
+                  background: "var(--color-admin-active)",
                   color: "#fff",
                   fontWeight: 600,
                   fontSize: "0.875rem",

@@ -10,7 +10,7 @@ const navLinkStyle = ({ isActive }: { isActive: boolean }): React.CSSProperties 
   borderRadius: "0.375rem",
   textDecoration: "none",
   color: isActive ? "#fff" : "inherit",
-  background: isActive ? "#2563eb" : "transparent",
+  background: isActive ? "var(--color-admin-active)" : "transparent",
   fontWeight: isActive ? 600 : 400,
 });
 
@@ -27,7 +27,7 @@ export default function AdminLayout() {
   if (isLoading) {
     return (
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <p style={{ color: "#6b7280", fontFamily: "var(--font-sans)", fontSize: "0.9rem" }}>Caricamento…</p>
+        <p style={{ color: "var(--color-text-muted)", fontFamily: "var(--font-sans)", fontSize: "0.9rem" }}>Caricamento…</p>
       </div>
     );
   }
@@ -63,12 +63,12 @@ export default function AdminLayout() {
             cursor: "pointer",
             textAlign: "left" as const,
             fontSize: "inherit",
-            color: "#6b7280",
+            color: "var(--color-text-muted)",
             fontFamily: "inherit",
             fontWeight: 400,
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = "#f3f4f6"; e.currentTarget.style.color = "#374151"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#6b7280"; }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = "var(--color-bg-muted)"; e.currentTarget.style.color = "var(--color-text-primary)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--color-text-muted)"; }}
         >
           Esci ({username})
         </button>
@@ -93,13 +93,13 @@ export default function AdminLayout() {
             alignItems: "center",
           }}
         >
-          <span style={{ fontWeight: 700, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "#6b7280" }}>
+          <span style={{ fontWeight: 700, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--color-text-muted)" }}>
             Admin
           </span>
           <button
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={menuOpen ? "Chiudi menu" : "Apri menu"}
-            style={{ background: "none", border: "none", cursor: "pointer", padding: "0.25rem", color: "#374151", lineHeight: 1 }}
+            style={{ background: "none", border: "none", cursor: "pointer", padding: "0.25rem", color: "var(--color-text-primary)", lineHeight: 1 }}
           >
             {menuOpen ? <XIcon size={22} /> : <MenuIcon size={22} />}
           </button>
@@ -126,7 +126,7 @@ export default function AdminLayout() {
                 overflowY: "auto",
               }}
             >
-              <p style={{ fontWeight: 700, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "#6b7280", margin: "0 0 1rem" }}>
+              <p style={{ fontWeight: 700, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--color-text-muted)", margin: "0 0 1rem" }}>
                 Admin
               </p>
               <nav>{navLinks}</nav>
@@ -154,7 +154,7 @@ export default function AdminLayout() {
           overflowY: "auto",
         }}
       >
-        <p style={{ fontWeight: 700, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "#6b7280", margin: "0 0 1rem" }}>
+        <p style={{ fontWeight: 700, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--color-text-muted)", margin: "0 0 1rem" }}>
           Admin
         </p>
         <nav>{navLinks}</nav>

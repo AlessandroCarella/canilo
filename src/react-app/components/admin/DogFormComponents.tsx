@@ -99,14 +99,14 @@ function fieldLabel(text: string, required?: boolean): React.ReactNode {
       style={{
         fontSize: "0.8rem",
         fontWeight: 600,
-        color: "#6b7280",
+        color: "var(--color-text-muted)",
         textTransform: "uppercase" as const,
         letterSpacing: "0.04em",
         margin: "0 0 0.4rem",
       }}
     >
       {text}
-      {required && <span style={{ color: "#dc2626", marginLeft: "0.2rem" }}>*</span>}
+      {required && <span style={{ color: "var(--color-danger)", marginLeft: "0.2rem" }}>*</span>}
     </p>
   );
 }
@@ -119,7 +119,7 @@ const inputStyle: React.CSSProperties = {
   fontSize: "0.9rem",
   boxSizing: "border-box" as const,
   outline: "none",
-  color: "#1e3a5f",
+  color: "var(--color-admin)",
 };
 
 function pillToggle(label: string, active: boolean, onClick: () => void): React.ReactNode {
@@ -133,8 +133,8 @@ function pillToggle(label: string, active: boolean, onClick: () => void): React.
         fontWeight: 500,
         cursor: "pointer",
         border: active ? "1px solid #1e3a5f" : "1px solid #d1d5db",
-        background: active ? "#1e3a5f" : "#fff",
-        color: active ? "#fff" : "#1e3a5f",
+        background: active ? "var(--color-admin)" : "#fff",
+        color: active ? "#fff" : "var(--color-admin)",
         whiteSpace: "normal" as const,
       }}
     >
@@ -203,10 +203,10 @@ export function DogFormBody({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={namePlaceholder}
-            style={{ ...inputStyle, borderColor: errors.name ? "#dc2626" : "#d1d5db" }}
+            style={{ ...inputStyle, borderColor: errors.name ? "var(--color-danger)" : "var(--color-border-strong)" }}
           />
           {errors.name && (
-            <p style={{ color: "#dc2626", fontSize: "0.8rem", margin: "0.25rem 0 0" }}>{errors.name}</p>
+            <p style={{ color: "var(--color-danger)", fontSize: "0.8rem", margin: "0.25rem 0 0" }}>{errors.name}</p>
           )}
         </div>
 
@@ -343,7 +343,7 @@ export function Toggle({
           width: "44px",
           height: "24px",
           borderRadius: "9999px",
-          background: value ? "#16a34a" : "#d1d5db",
+          background: value ? "var(--color-success)" : "var(--color-border-strong)",
           position: "relative",
           transition: "background 0.2s",
           flexShrink: 0,
@@ -363,7 +363,7 @@ export function Toggle({
           }}
         />
       </div>
-      <span style={{ fontSize: "0.95rem", color: "#1e3a5f" }}>{label}</span>
+      <span style={{ fontSize: "0.95rem", color: "var(--color-admin)" }}>{label}</span>
     </div>
   );
 }
@@ -396,8 +396,8 @@ export function TagChipPicker({
       fontWeight: 500,
       cursor: "pointer",
       border: active ? "1px solid #1e3a5f" : "1px solid #d1d5db",
-      background: active ? "#1e3a5f" : "#fff",
-      color: active ? "#fff" : "#1e3a5f",
+      background: active ? "var(--color-admin)" : "#fff",
+      color: active ? "#fff" : "var(--color-admin)",
       whiteSpace: "normal",
     };
   }
@@ -449,7 +449,7 @@ export function TagChipPicker({
             padding: "0.45rem 1rem",
             borderRadius: "0.5rem",
             background: "#f3f4f6",
-            color: "#1e3a5f",
+            color: "var(--color-admin)",
             fontWeight: 600,
             border: "1px solid #d1d5db",
             cursor: "pointer",
@@ -497,7 +497,7 @@ export function MediaUploader({
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
         style={{
-          border: `2px dashed ${dragging ? "#1e3a5f" : "#d1d5db"}`,
+          border: `2px dashed ${dragging ? "var(--color-admin)" : "var(--color-border-strong)"}`,
           borderRadius: "0.75rem",
           padding: "2rem",
           textAlign: "center" as const,
@@ -507,10 +507,10 @@ export function MediaUploader({
         }}
       >
         <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>📁</div>
-        <p style={{ color: "#6b7280", margin: 0, fontSize: "0.9rem" }}>
+        <p style={{ color: "var(--color-text-muted)", margin: 0, fontSize: "0.9rem" }}>
           {maxReached ? "Massimo 10 file raggiunto" : "Trascina foto/video qui o clicca per selezionare"}
         </p>
-        <p style={{ color: "#9ca3af", margin: "0.25rem 0 0", fontSize: "0.8rem" }}>
+        <p style={{ color: "var(--color-text-muted)", margin: "0.25rem 0 0", fontSize: "0.8rem" }}>
           Immagini e video · max 10 file
         </p>
         <input
@@ -536,7 +536,7 @@ export function MediaUploader({
                   display: "flex",
                   alignItems: "center",
                   gap: "0.75rem",
-                  background: "#f9fafb",
+                  background: "var(--color-bg-surface)",
                   borderRadius: "0.5rem",
                   padding: "0.6rem 0.75rem",
                   border: "1px solid #e5e7eb",
@@ -547,23 +547,23 @@ export function MediaUploader({
                     style={{ width: "48px", height: "48px", objectFit: "cover", borderRadius: "0.375rem", flexShrink: 0 }}
                   />
                 ) : (
-                  <div style={{ width: "48px", height: "48px", background: "#e5e7eb", borderRadius: "0.375rem",
+                  <div style={{ width: "48px", height: "48px", background: "var(--color-border)", borderRadius: "0.375rem",
                     display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem", flexShrink: 0 }}>
                     📹
                   </div>
                 )}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: "0.85rem", color: "#1e3a5f", fontWeight: 500,
+                  <div style={{ fontSize: "0.85rem", color: "var(--color-admin)", fontWeight: 500,
                     overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>
                     {i === 0 && (
-                      <span style={{ background: "#f59e0b", color: "#fff", fontSize: "0.7rem",
+                      <span style={{ background: "var(--color-accent)", color: "#fff", fontSize: "0.7rem",
                         fontWeight: 700, borderRadius: "9999px", padding: "0.1rem 0.45rem", marginRight: "0.4rem" }}>
                         Principale
                       </span>
                     )}
                     {item.file.name}
                   </div>
-                  <div style={{ fontSize: "0.78rem", color: "#6b7280", marginTop: "0.15rem" }}>
+                  <div style={{ fontSize: "0.78rem", color: "var(--color-text-muted)", marginTop: "0.15rem" }}>
                     {item.status === "uploading" && "⏳ Caricamento…"}
                     {item.status === "done" && "✅ Caricato"}
                     {item.status === "error" && `❌ Errore: ${item.errorMsg}`}
@@ -573,14 +573,14 @@ export function MediaUploader({
                   <button onClick={() => onMoveUp(item.localId)} disabled={i === 0} title="Sposta su"
                     style={{ padding: "0.25rem 0.5rem", background: "none", border: "1px solid #d1d5db",
                       borderRadius: "0.375rem", cursor: i === 0 ? "not-allowed" : "pointer",
-                      color: i === 0 ? "#d1d5db" : "#374151", fontSize: "0.8rem" }}>↑</button>
+                      color: i === 0 ? "var(--color-border-strong)" : "var(--color-text-primary)", fontSize: "0.8rem" }}>↑</button>
                   <button onClick={() => onMoveDown(item.localId)} disabled={i === items.length - 1} title="Sposta giù"
                     style={{ padding: "0.25rem 0.5rem", background: "none", border: "1px solid #d1d5db",
                       borderRadius: "0.375rem", cursor: i === items.length - 1 ? "not-allowed" : "pointer",
-                      color: i === items.length - 1 ? "#d1d5db" : "#374151", fontSize: "0.8rem" }}>↓</button>
+                      color: i === items.length - 1 ? "var(--color-border-strong)" : "var(--color-text-primary)", fontSize: "0.8rem" }}>↓</button>
                   <button onClick={() => onRemove(item.localId)} title="Rimuovi"
                     style={{ padding: "0.25rem 0.5rem", background: "none", border: "1px solid #fca5a5",
-                      borderRadius: "0.375rem", cursor: "pointer", color: "#dc2626", fontSize: "0.8rem", fontWeight: 700 }}>×</button>
+                      borderRadius: "0.375rem", cursor: "pointer", color: "var(--color-danger)", fontSize: "0.8rem", fontWeight: 700 }}>×</button>
                 </div>
               </div>
             );

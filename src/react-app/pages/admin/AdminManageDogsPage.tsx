@@ -29,7 +29,7 @@ function DogThumbnail({ mediaKey, name, size = 48 }: { mediaKey: string; name: s
         style={{
           width: size,
           height: size,
-          background: "#fde68a",
+          background: "var(--color-warning-bg)",
           borderRadius: "0.4rem",
           display: "flex",
           alignItems: "center",
@@ -37,7 +37,7 @@ function DogThumbnail({ mediaKey, name, size = 48 }: { mediaKey: string; name: s
           flexShrink: 0,
         }}
       >
-        <PawIcon size={Math.round(size * 0.6)} color="#a16207" />
+        <PawIcon size={Math.round(size * 0.6)} color="var(--color-warning)" />
       </div>
     );
   }
@@ -68,8 +68,8 @@ function SummaryChip({ label, count, color }: { label: string; count: number; co
         gap: "0.5rem",
       }}
     >
-      <span style={{ fontSize: "1.5rem", fontWeight: 700, color: "#1e3a5f" }}>{count}</span>
-      <span style={{ fontSize: "0.85rem", color: "#6b7280" }}>{label}</span>
+      <span style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--color-admin)" }}>{count}</span>
+      <span style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>{label}</span>
     </div>
   );
 }
@@ -96,7 +96,7 @@ function ConfirmDialog({
         boxShadow: "0 1px 4px rgba(0,0,0,0.1)",
       }}
     >
-      <p style={{ margin: "0 0 0.75rem", color: "#1e3a5f", fontSize: "0.875rem" }}>
+      <p style={{ margin: "0 0 0.75rem", color: "var(--color-admin)", fontSize: "0.875rem" }}>
         Sei sicuro di voler rimuovere <strong>{dogName}</strong>? Questa azione è irreversibile.
       </p>
       <div style={{ display: "flex", gap: "0.5rem" }}>
@@ -108,7 +108,7 @@ function ConfirmDialog({
             borderRadius: "0.5rem",
             padding: "0.35rem 0.75rem",
             cursor: "pointer",
-            color: "#6b7280",
+            color: "var(--color-text-muted)",
             fontSize: "0.8rem",
           }}
         >
@@ -117,7 +117,7 @@ function ConfirmDialog({
         <button
           onClick={onConfirm}
           style={{
-            background: "#dc2626",
+            background: "var(--color-danger)",
             border: "none",
             borderRadius: "0.5rem",
             padding: "0.35rem 0.75rem",
@@ -220,8 +220,8 @@ export default function AdminManageDogsPage() {
 
   function pillStyle(active: boolean): CSSProperties {
     return active
-      ? { ...pillBase, background: "#1e3a5f", color: "#fff", borderColor: "#1e3a5f" }
-      : { ...pillBase, color: "#1e3a5f" };
+      ? { ...pillBase, background: "var(--color-admin)", color: "#fff", borderColor: "var(--color-admin)" }
+      : { ...pillBase, color: "var(--color-admin)" };
   }
 
   const selectStyle: CSSProperties = {
@@ -229,7 +229,7 @@ export default function AdminManageDogsPage() {
     borderRadius: "0.4rem",
     padding: "0.25rem 0.5rem",
     fontSize: "0.8rem",
-    color: "#1e3a5f",
+    color: "var(--color-admin)",
     cursor: "pointer",
     background: "#fff",
   };
@@ -244,9 +244,9 @@ export default function AdminManageDogsPage() {
   };
 
   return (
-    <main style={{ background: "#f5f0eb", minHeight: "100vh" }}>
+    <main style={{ background: "var(--color-bg-base)", minHeight: "100vh" }}>
       {/* Header */}
-      <div style={{ background: "#1e3a5f", padding: "2rem 1.5rem" }}>
+      <div style={{ background: "var(--color-admin)", padding: "2rem 1.5rem" }}>
         <div style={{ maxWidth: "960px", margin: "0 auto" }}>
           <h1 style={{ color: "#fff", fontWeight: 800, fontSize: "1.75rem", margin: 0 }}>
             Gestisci animali
@@ -257,9 +257,9 @@ export default function AdminManageDogsPage() {
       <div style={{ maxWidth: "960px", margin: "0 auto", padding: "2rem 1.5rem" }}>
         {/* Summary strip */}
         <div style={{ display: "flex", gap: "1rem", marginBottom: "1.5rem", flexWrap: "wrap" }}>
-          <SummaryChip label="disponibili" count={disponibili} color="#16a34a" />
-          <SummaryChip label="riservati" count={riservati} color="#f59e0b" />
-          <SummaryChip label="adottati" count={adottati} color="#6b7280" />
+          <SummaryChip label="disponibili" count={disponibili} color="var(--color-success)" />
+          <SummaryChip label="riservati" count={riservati} color="var(--color-accent)" />
+          <SummaryChip label="adottati" count={adottati} color="var(--color-text-muted)" />
         </div>
 
         {/* Filter bar */}
@@ -276,13 +276,13 @@ export default function AdminManageDogsPage() {
             alignItems: "center",
           }}
         >
-          <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "#6b7280" }}>Tipo:</span>
+          <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--color-text-muted)" }}>Tipo:</span>
           {([["", "Tutti"], ["cane", "Cani"], ["gatto", "Gatti"]] as const).map(([val, label]) => (
             <button key={val} style={pillStyle(animalTypeFilter === val)} onClick={() => setAnimalTypeFilter(val)}>
               {label}
             </button>
           ))}
-          <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "#6b7280", marginLeft: "0.5rem" }}>Stato:</span>
+          <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--color-text-muted)", marginLeft: "0.5rem" }}>Stato:</span>
           {(["", "disponibile", "riservato", "adottato"] as const).map((s) => (
             <button key={s} style={pillStyle(statusFilter === s)} onClick={() => setStatusFilter(s)}>
               {s === "" ? "Tutti" : STATUS_LABELS[s]}
@@ -300,7 +300,7 @@ export default function AdminManageDogsPage() {
               borderRadius: "0.5rem",
               padding: "0.4rem 0.75rem",
               fontSize: "0.875rem",
-              color: "#1e3a5f",
+              color: "var(--color-admin)",
               outline: "none",
               minWidth: isDesktop ? "180px" : 0,
               boxSizing: "border-box" as const,
@@ -310,7 +310,7 @@ export default function AdminManageDogsPage() {
 
         {/* Loading */}
         {loading && (
-          <div style={{ textAlign: "center", padding: "3rem", color: "#6b7280" }}>
+          <div style={{ textAlign: "center", padding: "3rem", color: "var(--color-text-muted)" }}>
             Caricamento…
           </div>
         )}
@@ -326,13 +326,13 @@ export default function AdminManageDogsPage() {
               boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
             }}
           >
-            <p style={{ color: "#6b7280", marginBottom: "1.25rem" }}>
+            <p style={{ color: "var(--color-text-muted)", marginBottom: "1.25rem" }}>
               Nessun animale presente. Inizia aggiungendo il primo!
             </p>
             <Link
               to="/admin/aggiungi"
               style={{
-                background: "#1e3a5f",
+                background: "var(--color-admin)",
                 color: "#fff",
                 borderRadius: "0.5rem",
                 padding: "0.5rem 1.25rem",
@@ -355,7 +355,7 @@ export default function AdminManageDogsPage() {
               padding: "2rem",
               textAlign: "center",
               boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
-              color: "#6b7280",
+              color: "var(--color-text-muted)",
             }}
           >
             Nessun animale trovato con i filtri selezionati.
@@ -374,7 +374,7 @@ export default function AdminManageDogsPage() {
           >
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem" }}>
               <thead>
-                <tr style={{ background: "#f9fafb", borderBottom: "1px solid #e5e7eb" }}>
+                <tr style={{ background: "var(--color-bg-surface)", borderBottom: "1px solid #e5e7eb" }}>
                   {["", "Nome", "Tipo", "Età", "Taglia", "Stato", "", "Aggiunto", "Azioni"].map((h, i) => (
                     <th
                       key={i}
@@ -382,7 +382,7 @@ export default function AdminManageDogsPage() {
                         padding: "0.75rem 1rem",
                         textAlign: "left",
                         fontWeight: 600,
-                        color: "#6b7280",
+                        color: "var(--color-text-muted)",
                         fontSize: "0.75rem",
                         textTransform: "uppercase",
                         letterSpacing: "0.04em",
@@ -402,16 +402,16 @@ export default function AdminManageDogsPage() {
                         <DogThumbnail mediaKey={dog.primaryMediaKey} name={dog.name} />
                       </td>
                       <td style={{ padding: "0.75rem 1rem" }}>
-                        <div style={{ fontWeight: 700, color: "#1e3a5f" }}>{dog.name}</div>
-                        <div style={{ color: "#6b7280", fontSize: "0.8rem" }}>{dog.breed || "—"}</div>
+                        <div style={{ fontWeight: 700, color: "var(--color-admin)" }}>{dog.name}</div>
+                        <div style={{ color: "var(--color-text-muted)", fontSize: "0.8rem" }}>{dog.breed || "—"}</div>
                       </td>
                       <td style={{ padding: "0.75rem 1rem" }}>
                         <AnimalTypeBadge animal={dog.animal} />
                       </td>
-                      <td style={{ padding: "0.75rem 1rem", color: "#374151", whiteSpace: "nowrap" }}>
+                      <td style={{ padding: "0.75rem 1rem", color: "var(--color-text-primary)", whiteSpace: "nowrap" }}>
                         {formatAge(dog.ageYears, dog.ageMonths)}
                       </td>
-                      <td style={{ padding: "0.75rem 1rem", color: "#374151" }}>
+                      <td style={{ padding: "0.75rem 1rem", color: "var(--color-text-primary)" }}>
                         {SIZE_LABELS[dog.size]}
                       </td>
                       <td style={{ padding: "0.75rem 1rem" }}>
@@ -420,7 +420,7 @@ export default function AdminManageDogsPage() {
                       <td style={{ padding: "0.75rem 0.5rem", textAlign: "center" }}>
                         {dog.isContacted ? "•" : ""}
                       </td>
-                      <td style={{ padding: "0.75rem 1rem", color: "#6b7280", fontSize: "0.8rem", whiteSpace: "nowrap" }}>
+                      <td style={{ padding: "0.75rem 1rem", color: "var(--color-text-muted)", fontSize: "0.8rem", whiteSpace: "nowrap" }}>
                         {fmtDate(dog.arrivalDate)}
                       </td>
                       <td style={{ padding: "0.75rem 1rem" }}>
@@ -439,13 +439,13 @@ export default function AdminManageDogsPage() {
                           </select>
                           <button
                             onClick={() => navigate(`/admin/modifica/${dog.id}`)}
-                            style={{ ...actionBtn, background: "#eff6ff", color: "#1e3a5f" }}
+                            style={{ ...actionBtn, background: "var(--color-info-bg)", color: "var(--color-admin)" }}
                           >
                             Modifica
                           </button>
                           <button
                             onClick={() => setInstagramDog(dog)}
-                            style={{ ...actionBtn, background: "#fef9c3", color: "#92400e" }}
+                            style={{ ...actionBtn, background: "var(--color-warning-bg)", color: "var(--color-warning)" }}
                           >
                             Instagram
                           </button>
@@ -455,7 +455,7 @@ export default function AdminManageDogsPage() {
                                 deleteConfirm?.id === dog.id ? null : { id: dog.id, name: dog.name }
                               )
                             }
-                            style={{ ...actionBtn, background: "#fee2e2", color: "#dc2626" }}
+                            style={{ ...actionBtn, background: "var(--color-danger-bg)", color: "var(--color-danger)" }}
                           >
                             Elimina
                           </button>
@@ -498,10 +498,10 @@ export default function AdminManageDogsPage() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem" }}>
                       <div>
-                        <div style={{ fontWeight: 700, color: "#1e3a5f", fontSize: "1rem" }}>
+                        <div style={{ fontWeight: 700, color: "var(--color-admin)", fontSize: "1rem" }}>
                           {dog.name}
                         </div>
-                        <div style={{ color: "#6b7280", fontSize: "0.8rem" }}>{dog.breed || "—"}</div>
+                        <div style={{ color: "var(--color-text-muted)", fontSize: "0.8rem" }}>{dog.breed || "—"}</div>
                       </div>
                       <StatusBadge status={dog.status} />
                     </div>
@@ -511,7 +511,7 @@ export default function AdminManageDogsPage() {
                         display: "flex",
                         gap: "0.5rem",
                         fontSize: "0.8rem",
-                        color: "#6b7280",
+                        color: "var(--color-text-muted)",
                         flexWrap: "wrap",
                         alignItems: "center",
                       }}
@@ -547,13 +547,13 @@ export default function AdminManageDogsPage() {
                   </select>
                   <button
                     onClick={() => navigate(`/admin/modifica/${dog.id}`)}
-                    style={{ ...actionBtn, background: "#eff6ff", color: "#1e3a5f" }}
+                    style={{ ...actionBtn, background: "var(--color-info-bg)", color: "var(--color-admin)" }}
                   >
                     ✏️ Modifica
                   </button>
                   <button
                     onClick={() => setInstagramDog(dog)}
-                    style={{ ...actionBtn, background: "#fef9c3", color: "#92400e" }}
+                    style={{ ...actionBtn, background: "var(--color-warning-bg)", color: "var(--color-warning)" }}
                   >
                     📸 Instagram
                   </button>
@@ -563,7 +563,7 @@ export default function AdminManageDogsPage() {
                         deleteConfirm?.id === dog.id ? null : { id: dog.id, name: dog.name }
                       )
                     }
-                    style={{ ...actionBtn, background: "#fee2e2", color: "#dc2626" }}
+                    style={{ ...actionBtn, background: "var(--color-danger-bg)", color: "var(--color-danger)" }}
                   >
                     🗑️ Elimina
                   </button>
