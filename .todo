@@ -1,8 +1,8 @@
-put the generated excel in the backup zip that gets generated, replaces the statistics.csv file
-
 the link to the location of the shelter shown in the homepage and /contatti is still not the correct one 
 
 ---
+
+put the generated excel in the backup zip that gets generated, replaces the statistics.csv file
 
 the excel generated shall contain the same charts data shown in the admin page with a bigger level of detail. right now what is generated is just the number of visits per dog, it should include way more info instead
 
