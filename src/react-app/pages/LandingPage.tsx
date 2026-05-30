@@ -216,7 +216,7 @@ export default function LandingPage() {
               lineHeight: 1.15,
             }}
           >
-            Ogni cane merita{" "}
+            Ogni animale merita{" "}
             <span style={{ color: "var(--color-primary)", fontWeight: 700 }}>
               una famiglia
             </span>
@@ -232,13 +232,13 @@ export default function LandingPage() {
               fontFamily: "var(--font-sans)",
             }}
           >
-            Il nostro rifugio accoglie cani in cerca di una casa amorevole.
+            Il nostro rifugio accoglie 5 di una casa amorevole.
             Trova il tuo compagno di vita.
           </p>
 
           <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
             <Link
-              to="/cani"
+              to="/adotta"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -263,7 +263,7 @@ export default function LandingPage() {
               }}
             >
               <HeartIcon size={18} color="var(--color-text-on-primary)" />
-              Conosci i nostri cani
+              Scopri i nostri cani e gatti
             </Link>
 
             <a
@@ -324,8 +324,10 @@ export default function LandingPage() {
           }}
         >
           {[
-            { value: stats?.disponibili ?? "…", label: "Cani disponibili" },
-            { value: stats?.adottati ?? "…", label: "Cani adottati" },
+            { value: stats?.caniDisponibili ?? "…", label: "Cani disponibili" },
+            { value: stats?.caniAdottati ?? "…", label: "Cani adottati" },
+            { value: stats?.gattiDisponibili ?? "…", label: "Gatti disponibili" },
+            { value: stats?.gattiAdottati ?? "…", label: "Gatti adottati" },
             { value: ANNI_ATTIVITA, label: "Anni di attività" },
           ].map(({ value, label }) => (
             <div key={label} style={{ textAlign: "center" }}>
@@ -383,9 +385,9 @@ export default function LandingPage() {
         >
           <StepCard
             n="1"
-            title="Conosci i nostri cani"
-            desc="Esplora i profili dei cani disponibili e scopri il loro carattere, età e storia."
-            href="/cani"
+            title="Scopri i nostri cani e gatti"
+            desc="Esplora i profili dei cani e gatti disponibili e scopri il loro carattere, età e storia."
+            href="/animali"
           />
           <StepCard
             n="2"
@@ -397,7 +399,7 @@ export default function LandingPage() {
           <StepCard
             n="3"
             title="Vieni a conoscerli"
-            desc="Vieni al rifugio, conosci il cane e inizia la tua nuova avventura."
+            desc="Vieni al rifugio, conosci i cani e gatti e inizia la tua nuova avventura."
             href={mapsUrl}
             external
           />
@@ -417,12 +419,12 @@ export default function LandingPage() {
             textAlign: "center",
           }}
         >
-          Cani in cerca di casa
+          Cani e gatti in cerca di casa
         </h2>
 
         {featured.length === 0 && dogs.length > 0 ? (
           <p style={{ color: "var(--color-text-secondary)", textAlign: "center" }}>
-            Nessun cane disponibile al momento.
+            Nessun animale disponibile al momento.
           </p>
         ) : (
           <div
@@ -438,7 +440,7 @@ export default function LandingPage() {
             {featured.map((dog) => (
               <Link
                 key={dog.id}
-                to={`/cani/${dog.id}`}
+                to={`/animali/${dog.id}`}
                 style={{
                   width: "260px",
                   flexShrink: 0,
@@ -545,7 +547,7 @@ export default function LandingPage() {
 
         <div style={{ textAlign: "center", marginTop: "2.5rem" }}>
           <Link
-            to="/cani"
+            to="/adotta"
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -570,7 +572,7 @@ export default function LandingPage() {
               e.currentTarget.style.color = "var(--color-primary)";
             }}
           >
-            Vedi tutti i cani
+            Vedi tutti i cani e gatti
           </Link>
         </div>
 
@@ -595,7 +597,7 @@ export default function LandingPage() {
             color: "var(--color-text-on-primary)",
           }}
         >
-          Hai del materiale per cani che non usi? Scrivici!
+          Hai del materiale per cani o gatti che non usi? Scrivici!
         </h2>
           <br />
         <Link

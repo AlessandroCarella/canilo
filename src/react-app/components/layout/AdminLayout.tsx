@@ -46,8 +46,8 @@ export default function AdminLayout() {
 
   const navLinks = (
     <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-      <li><NavLink to="/admin" end style={navLinkStyle} onClick={closeMenu}>Gestisci cani</NavLink></li>
-      <li><NavLink to="/admin/aggiungi" style={navLinkStyle} onClick={closeMenu}>Aggiungi cane</NavLink></li>
+      <li><NavLink to="/admin" end style={navLinkStyle} onClick={closeMenu}>Gestisci animali</NavLink></li>
+      <li><NavLink to="/admin/aggiungi" style={navLinkStyle} onClick={closeMenu}>Aggiungi animale</NavLink></li>
       <li><NavLink to="/admin/statistiche" style={navLinkStyle} onClick={closeMenu}>Statistiche</NavLink></li>
       <li><NavLink to="/admin/banner" style={navLinkStyle} onClick={closeMenu}>Banner</NavLink></li>
       {isAdmin && (

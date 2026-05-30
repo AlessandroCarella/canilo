@@ -9,10 +9,8 @@ import AdminLayout from "./components/layout/AdminLayout";
 
 // Public pages — split into their own chunks
 const LandingPage         = lazy(() => import("./pages/LandingPage"));
-const DogsListPage        = lazy(() => import("./pages/DogsListPage"));
-const DogDetailPage       = lazy(() => import("./pages/DogDetailPage"));
-const CatsListPage        = lazy(() => import("./pages/CatsListPage"));
-const CatDetailPage       = lazy(() => import("./pages/CatDetailPage"));
+const AnimaliListPage     = lazy(() => import("./pages/AnimaliListPage"));
+const AnimalDetailPage    = lazy(() => import("./pages/AnimalDetailPage"));
 const ContactPage         = lazy(() => import("./pages/ContactPage"));
 const PrivacyPolicyPage   = lazy(() => import("./pages/PrivacyPolicyPage"));
 const CookiePolicyPage    = lazy(() => import("./pages/CookiePolicyPage"));
@@ -54,10 +52,15 @@ export default function App() {
             <Routes>
               <Route element={<Layout />}>
                 <Route path="/" element={<LandingPage />} />
-                <Route path="/cani" element={<DogsListPage />} />
-                <Route path="/cani/:id" element={<DogDetailPage />} />
-                <Route path="/gatti" element={<CatsListPage />} />
-                <Route path="/gatti/:id" element={<CatDetailPage />} />
+                <Route path="/adotta" element={<AnimaliListPage />} />
+                <Route path="/adotta/:id" element={<AnimalDetailPage />} />
+                {/* Legacy redirects */}
+                <Route path="/animali" element={<Navigate to="/adotta" replace />} />
+                <Route path="/animali/:id" element={<Navigate to="/adotta" replace />} />
+                <Route path="/cani" element={<Navigate to="/adotta" replace />} />
+                <Route path="/cani/:id" element={<Navigate to="/adotta" replace />} />
+                <Route path="/gatti" element={<Navigate to="/adotta" replace />} />
+                <Route path="/gatti/:id" element={<Navigate to="/adotta" replace />} />
                 <Route path="/contatti" element={<ContactPage />} />
                 <Route path="/privacy" element={<PrivacyPolicyPage />} />
                 <Route path="/cookie" element={<CookiePolicyPage />} />

@@ -298,8 +298,8 @@ export default function AdminStatsPage() {
     if (!stats) return totals;
     for (const dayViews of Object.values(stats.views)) {
       for (const [page, count] of Object.entries(dayViews)) {
-        if (page.startsWith("/cani/")) {
-          const id = page.slice(6);
+        if (page.startsWith("/adotta/") || page.startsWith("/animali/") || page.startsWith("/cani/")) {
+          const id = page.startsWith("/adotta/") ? page.slice(8) : page.startsWith("/animali/") ? page.slice(9) : page.slice(6);
           totals[id] = (totals[id] ?? 0) + count;
         }
       }

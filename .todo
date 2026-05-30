@@ -1,10 +1,33 @@
-is the image set for all the cats an image or a svg? eitherway i want that, if no picture of dogs/cats has been uploaded that image/svg is shown
+the download backup button shall be a new page in the admin page (/admin/backup), it doesn't make sense for it to be inside the statistics page
+i need the data extracted to contain both the statistics excel file, the dogs and cats data of the shelter
+the folder shall be organized as follows
+/
+  /animals
+    /dogs
+      /dog-1
+        picture1
+        picture2
+        ...
+      /dog-2
+        picture1
+        picture2
+        ...
+      dogs.json
+    /cats
+      /cat-1
+        picture1
+        picture2
+        ...
+      /cat-2
+        picture1
+        picture2
+        ...
+      catsjson
+  statistics
 
-unify the dogs and cats pages in one, sort them by avialability and then by last added, and add a filter to switch between all, dogs, and cats
-the unification happens also on the admin side of things
-add an animal param in the data structure that gets saved and use that field for the filtering in the /animali page (/animali replaces /cani and /gatti)
 
-the download backup button shall be a new endpoint in the admin page (/admin/backup), it doesn't make sense for it to be inside the statistics page 
+the excel generated shall contain the same charts data shown in the admin page with a bigger level of detail. right now what is generated is just the number of visits per dog, it should include way more info instead
+
 when i open the zip generated windows says it is invalid, fix the zip creation
 
 the link to the location of the shelter shown in the homepage and /contatti is still not the correct one 
@@ -13,9 +36,13 @@ the number of visits recorded is the total amount of pages visited, correct?
 if so that means that when the same user navigates to the home page, then the dogs page and later to one of the dogs pages it counts as 3 visits, correct?
 if so i need the data that you query cloudflare for change, i need to know the number of users visiting the shelter page, not the number of pages visited (that can stay as a separate chart)
 
-the excel generated shall contain the same charts data shown in the admin page with a bigger level of detail. right now what is generated is just the number of visits per dog, it should include way more info instead
 
 ---
+
+is the image set for all the cats an image or a svg? eitherway i want that, if no picture of dogs/cats has been uploaded that image/svg is shown
+
+---
+
 the banner doesn't load up when i refresh the homepage
 upload to cloudflare db and use the picture attached (banner.jpg in download folder) as the banner
 

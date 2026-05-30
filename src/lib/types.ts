@@ -10,6 +10,8 @@
 export interface Dog {
   /** UUID v4 assigned at creation. */
   id: string;
+  /** "cane" for dogs, "gatto" for cats. Legacy records without this field are treated as "cane". */
+  animal: "cane" | "gatto";
   name: string;
   breed: string;
   ageYears: number;

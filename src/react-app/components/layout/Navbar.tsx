@@ -4,8 +4,7 @@ import "./Navbar.css";
 
 const NAV_LINKS = [
   { to: "/", label: "Home" },
-  { to: "/cani", label: "Cani in cerca di casa" },
-  { to: "/gatti", label: "Gatti in cerca di casa" },
+  { to: "/adotta", label: "Adotta" },
   { to: "/contatti", label: "Contatti" },
 ];
 

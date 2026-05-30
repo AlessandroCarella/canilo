@@ -32,7 +32,8 @@ export const KV_KEYS = {
 export async function getAllDogs(kv: KVNamespace): Promise<Dog[]> {
   const raw = await kv.get(KV_KEYS.DOGS_LIST);
   if (raw === null) return [];
-  return JSON.parse(raw) as Dog[];
+  const list = JSON.parse(raw) as Dog[];
+  return list.map((d) => ({ animal: "cane" as const, ...d }));
 }
 
 /**
@@ -49,7 +50,8 @@ export async function getDogById(
 ): Promise<Dog | null> {
   const raw = await kv.get(KV_KEYS.DOG(id));
   if (raw === null) return null;
-  return JSON.parse(raw) as Dog;
+  const d = JSON.parse(raw) as Dog;
+  return { animal: "cane" as const, ...d };
 }
 
 /**

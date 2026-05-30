@@ -21,6 +21,7 @@ export default function AdminAddDogPage() {
   const navigate = useNavigate();
 
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
+  const [animalType, setAnimalType] = useState<"cane" | "gatto">("cane");
   const [name, setName] = useState("");
   const [breed, setBreed] = useState("");
   const [ageYears, setAgeYears] = useState(0);
@@ -143,6 +144,7 @@ export default function AdminAddDogPage() {
     try {
       const mediaKeys = done.map((m) => m.key!);
       const dog = await createDog({
+        animal: animalType,
         name: name.trim(),
         breed: breed.trim(),
         ageYears,
@@ -159,7 +161,7 @@ export default function AdminAddDogPage() {
         mediaKeys,
       });
       setCreatedDog(dog);
-      setToast({ type: "success", message: "Cane aggiunto con successo!" });
+      setToast({ type: "success", message: "Animale aggiunto con successo!" });
       navTimerRef.current = setTimeout(() => navigate("/admin/gestisci"), 1500);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Errore durante il salvataggio";
@@ -241,7 +243,7 @@ export default function AdminAddDogPage() {
               margin: "0.5rem 0 0",
             }}
           >
-            Aggiungi un nuovo cane
+            Aggiungi un nuovo animale
           </h1>
         </div>
       </div>
@@ -260,6 +262,13 @@ export default function AdminAddDogPage() {
               {errors.media}
             </p>
           )}
+        </SectionCard>
+
+        <SectionCard title="Tipo di animale">
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+            {pillToggle("Cane", animalType === "cane", () => setAnimalType("cane"))}
+            {pillToggle("Gatto", animalType === "gatto", () => setAnimalType("gatto"))}
+          </div>
         </SectionCard>
 
         <SectionCard title="Informazioni base">
@@ -411,7 +420,7 @@ export default function AdminAddDogPage() {
             marginBottom: "1.5rem",
           }}
         >
-          {submitting ? "Salvataggio…" : "Salva cane"}
+          {submitting ? "Salvataggio…" : "Salva animale"}
         </button>
 
         {createdDog && (
@@ -432,7 +441,7 @@ export default function AdminAddDogPage() {
                 margin: "0 0 0.5rem",
               }}
             >
-              Cane aggiunto! Vuoi generare il post Instagram?
+              Animale aggiunto! Vuoi generare il post Instagram?
             </p>
             <button
               onClick={() => {

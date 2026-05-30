@@ -28,6 +28,7 @@ export default function AdminEditDogPage() {
   const [notFound, setNotFound] = useState(false);
 
   // Scalar form state — populated once dog loads
+  const [animalType, setAnimalType] = useState<"cane" | "gatto">("cane");
   const [name, setName] = useState("");
   const [breed, setBreed] = useState("");
   const [ageYears, setAgeYears] = useState(0);
@@ -61,6 +62,7 @@ export default function AdminEditDogPage() {
       .then((d) => {
         if (!d) { setNotFound(true); return; }
         setDog(d);
+        setAnimalType(d.animal ?? "cane");
         setName(d.name);
         setBreed(d.breed);
         setAgeYears(d.ageYears);
@@ -207,6 +209,7 @@ export default function AdminEditDogPage() {
       const mediaKeys = [...existingKeys, ...newKeys];
 
       const updated = await adminUpdateDog(id!, {
+        animal: animalType,
         name: name.trim(),
         breed: breed.trim(),
         ageYears,
@@ -226,7 +229,7 @@ export default function AdminEditDogPage() {
       });
 
       setDog(updated);
-      setToast({ type: "success", message: "Cane aggiornato con successo!" });
+      setToast({ type: "success", message: "Animale aggiornato con successo!" });
       navTimerRef.current = setTimeout(() => navigate("/admin/gestisci"), 1500);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Errore durante il salvataggio";
@@ -306,7 +309,7 @@ export default function AdminEditDogPage() {
             ← Gestisci cani
           </button>
           <h1 style={{ color: "#fff", fontWeight: 800, fontSize: "1.75rem", margin: 0 }}>
-            Modifica cane
+            Modifica animale
           </h1>
           {dog && (
             <p style={{ color: "#93c5fd", margin: "0.25rem 0 0", fontSize: "0.9rem" }}>
@@ -400,6 +403,14 @@ export default function AdminEditDogPage() {
             onMoveUp={handleMoveUpNew}
             onMoveDown={handleMoveDownNew}
           />
+        </SectionCard>
+
+        {/* Animal type */}
+        <SectionCard title="Tipo di animale">
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+            {pillToggle("Cane", animalType === "cane", () => setAnimalType("cane"))}
+            {pillToggle("Gatto", animalType === "gatto", () => setAnimalType("gatto"))}
+          </div>
         </SectionCard>
 
         {/* Basic info */}

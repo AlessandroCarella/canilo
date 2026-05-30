@@ -146,8 +146,9 @@ export async function updateBanner(banner: Banner): Promise<Banner> {
   });
 }
 
-/** Payload for creating a new dog via `POST /api/dogs`. */
+/** Payload for creating a new animal via `POST /api/dogs`. */
 export interface CreateDogPayload {
+  animal: "cane" | "gatto";
   name: string;
   breed: string;
   ageYears: number;
@@ -244,10 +245,11 @@ export async function adminSaveDog(data: FormData): Promise<Dog> {
 }
 
 /**
- * Payload for fully updating an existing dog via `PUT /api/admin/dogs/:id`.
+ * Payload for fully updating an existing animal via `PUT /api/admin/dogs/:id`.
  * All fields must be provided; the worker merges with timestamps automatically.
  */
 export interface UpdateDogPayload {
+  animal: "cane" | "gatto";
   name: string;
   breed: string;
   ageYears: number;
@@ -301,10 +303,10 @@ export async function adminDeleteDog(id: string): Promise<void> {
  * @endpoint `GET /api/stats`
  */
 export interface PublicStatsResponse {
-  /** Number of dogs currently with status "disponibile". */
-  disponibili: number;
-  /** Number of dogs currently with status "adottato". */
-  adottati: number;
+  caniDisponibili: number;
+  caniAdottati: number;
+  gattiDisponibili: number;
+  gattiAdottati: number;
 }
 
 /** Fetches public adoption statistics (disponibili/adottati counts) from the API. */

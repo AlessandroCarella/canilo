@@ -212,14 +212,15 @@ function ConfirmDialog({
 // ---- Main Component ----
 
 /**
- * Admin page listing all dog profiles with status management, inline delete
- * confirmation, edit navigation, and name/status filtering.
+ * Admin page listing all animal profiles with status management, inline delete
+ * confirmation, edit navigation, and name/status/type filtering.
  */
 export default function AdminManageDogsPage() {
   const navigate = useNavigate();
   const [dogs, setDogs] = useState<Dog[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<"" | Dog["status"]>("");
+  const [animalTypeFilter, setAnimalTypeFilter] = useState<"" | "cane" | "gatto">("");
   const [nameSearch, setNameSearch] = useState("");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<DeleteConfirm | null>(null);
@@ -247,6 +248,7 @@ export default function AdminManageDogsPage() {
 
   const filtered = dogs
     .filter((d) => statusFilter === "" || d.status === statusFilter)
+    .filter((d) => animalTypeFilter === "" || d.animal === animalTypeFilter)
     .filter((d) => {
       const q = nameSearch.trim().toLowerCase();
       return q === "" || d.name.toLowerCase().includes(q);
@@ -327,7 +329,7 @@ export default function AdminManageDogsPage() {
       <div style={{ background: "#1e3a5f", padding: "2rem 1.5rem" }}>
         <div style={{ maxWidth: "960px", margin: "0 auto" }}>
           <h1 style={{ color: "#fff", fontWeight: 800, fontSize: "1.75rem", margin: 0 }}>
-            Gestisci cani
+            Gestisci animali
           </h1>
         </div>
       </div>
@@ -354,7 +356,13 @@ export default function AdminManageDogsPage() {
             alignItems: "center",
           }}
         >
-          <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "#6b7280" }}>Stato:</span>
+          <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "#6b7280" }}>Tipo:</span>
+          {([["", "Tutti"], ["cane", "Cani"], ["gatto", "Gatti"]] as const).map(([val, label]) => (
+            <button key={val} style={pillStyle(animalTypeFilter === val)} onClick={() => setAnimalTypeFilter(val)}>
+              {label}
+            </button>
+          ))}
+          <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "#6b7280", marginLeft: "0.5rem" }}>Stato:</span>
           {(["", "disponibile", "riservato", "adottato"] as const).map((s) => (
             <button key={s} style={pillStyle(statusFilter === s)} onClick={() => setStatusFilter(s)}>
               {s === "" ? "Tutti" : STATUS_LABELS[s]}
@@ -387,7 +395,7 @@ export default function AdminManageDogsPage() {
           </div>
         )}
 
-        {/* Empty — no dogs at all */}
+        {/* Empty — no animals at all */}
         {!loading && dogs.length === 0 && (
           <div
             style={{
@@ -399,7 +407,7 @@ export default function AdminManageDogsPage() {
             }}
           >
             <p style={{ color: "#6b7280", marginBottom: "1.25rem" }}>
-              Nessun cane presente. Inizia aggiungendo il primo!
+              Nessun animale presente. Inizia aggiungendo il primo!
             </p>
             <Link
               to="/admin/aggiungi"
@@ -413,7 +421,7 @@ export default function AdminManageDogsPage() {
                 fontSize: "0.9rem",
               }}
             >
-              Aggiungi cane
+              Aggiungi animale
             </Link>
           </div>
         )}
@@ -430,7 +438,7 @@ export default function AdminManageDogsPage() {
               color: "#6b7280",
             }}
           >
-            Nessun cane trovato con i filtri selezionati.
+            Nessun animale trovato con i filtri selezionati.
           </div>
         )}
 
@@ -447,7 +455,7 @@ export default function AdminManageDogsPage() {
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem" }}>
               <thead>
                 <tr style={{ background: "#f9fafb", borderBottom: "1px solid #e5e7eb" }}>
-                  {["", "Nome", "Età", "Taglia", "Stato", "", "Aggiunto", "Azioni"].map((h, i) => (
+                  {["", "Nome", "Tipo", "Età", "Taglia", "Stato", "", "Aggiunto", "Azioni"].map((h, i) => (
                     <th
                       key={i}
                       style={{
@@ -476,6 +484,19 @@ export default function AdminManageDogsPage() {
                       <td style={{ padding: "0.75rem 1rem" }}>
                         <div style={{ fontWeight: 700, color: "#1e3a5f" }}>{dog.name}</div>
                         <div style={{ color: "#6b7280", fontSize: "0.8rem" }}>{dog.breed || "—"}</div>
+                      </td>
+                      <td style={{ padding: "0.75rem 1rem" }}>
+                        <span style={{
+                          background: dog.animal === "gatto" ? "#f0f4ff" : "#fff7ed",
+                          color: dog.animal === "gatto" ? "#3b5bdb" : "#c2410c",
+                          borderRadius: "9999px",
+                          padding: "0.15rem 0.55rem",
+                          fontSize: "0.75rem",
+                          fontWeight: 600,
+                          whiteSpace: "nowrap" as const,
+                        }}>
+                          {dog.animal === "gatto" ? "Gatto" : "Cane"}
+                        </span>
                       </td>
                       <td style={{ padding: "0.75rem 1rem", color: "#374151", whiteSpace: "nowrap" }}>
                         {formatAge(dog.ageYears, dog.ageMonths)}
@@ -533,7 +554,7 @@ export default function AdminManageDogsPage() {
                     </tr>
                     {deleteConfirm?.id === dog.id && (
                       <tr>
-                        <td colSpan={8} style={{ padding: "0 1rem 0.75rem" }}>
+                        <td colSpan={9} style={{ padding: "0 1rem 0.75rem" }}>
                           <ConfirmDialog
                             dogName={dog.name}
                             onConfirm={() => handleDelete(dog.id)}
@@ -578,12 +599,23 @@ export default function AdminManageDogsPage() {
                       style={{
                         marginTop: "0.4rem",
                         display: "flex",
-                        gap: "0.75rem",
+                        gap: "0.5rem",
                         fontSize: "0.8rem",
                         color: "#6b7280",
                         flexWrap: "wrap",
+                        alignItems: "center",
                       }}
                     >
+                      <span style={{
+                        background: dog.animal === "gatto" ? "#f0f4ff" : "#fff7ed",
+                        color: dog.animal === "gatto" ? "#3b5bdb" : "#c2410c",
+                        borderRadius: "9999px",
+                        padding: "0.1rem 0.45rem",
+                        fontSize: "0.72rem",
+                        fontWeight: 600,
+                      }}>
+                        {dog.animal === "gatto" ? "Gatto" : "Cane"}
+                      </span>
                       <span>{formatAge(dog.ageYears, dog.ageMonths)}</span>
                       <span>{SIZE_LABELS[dog.size]}</span>
                       <span>Aggiunto: {fmtDate(dog.arrivalDate)}</span>
