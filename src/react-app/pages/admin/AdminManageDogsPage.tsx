@@ -5,25 +5,13 @@ import type { Dog } from "../../../lib/types";
 import { getAllDogs, updateDogStatus, removeDog } from "../../../lib/api";
 import { SIZE_LABELS, STATUS_LABELS } from "../../../lib/constants";
 import { InstagramGenerator } from "../../components/InstagramGenerator";
+import { formatAge, fmtDate } from "../../../lib/format";
 
 // ---- Types ----
 
 interface DeleteConfirm {
   id: string;
   name: string;
-}
-
-// ---- Helpers ----
-
-function fmtDate(iso: string): string {
-  const [y, m, d] = iso.split("-");
-  return `${d}-${m}-${y}`;
-}
-
-function formatAge(years: number, months: number): string {
-  if (years === 0) return `${months} mes${months === 1 ? "e" : "i"}`;
-  if (months === 0) return `${years} ann${years === 1 ? "o" : "i"}`;
-  return `${years}a ${months}m`;
 }
 
 // ---- Sub-components ----

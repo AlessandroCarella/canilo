@@ -17,14 +17,11 @@ import type { Dog } from "../../../lib/types";
 import type { StatsResponse } from "../../../lib/api";
 import { getAllDogs, adminGetStats } from "../../../lib/api";
 
+import { fmtDate } from "../../../lib/format";
+
 // ─── Module-level constants ───────────────────────────────────────────────────
 
 const TODAY = new Date().toISOString().slice(0, 10);
-
-function fmtDate(iso: string): string {
-  const [y, m, d] = iso.split("-");
-  return `${d}-${m}-${y}`;
-}
 
 function daysAgoStr(n: number): string {
   return new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);

@@ -9,12 +9,7 @@ import {
 } from "../../lib/api";
 import { usePageView } from "../hooks/usePageView";
 import { SIZE_LABELS, SEX_LABELS, AGE_CATEGORY_LABELS } from "../../lib/constants";
-
-function formatAge(years: number, months: number): string {
-  if (years === 0) return `${months} mes${months === 1 ? "e" : "i"}`;
-  if (months === 0) return `${years} ann${years === 1 ? "o" : "i"}`;
-  return `${years} ann${years === 1 ? "o" : "i"} e ${months} mes${months === 1 ? "e" : "i"}`;
-}
+import { formatAge } from "../../lib/format";
 
 const PawIcon = ({ size = 48, color = "#C4704A" }: { size?: number; color?: string }) => (
   <svg

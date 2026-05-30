@@ -12,14 +12,9 @@ import {
 import { usePageView } from "../hooks/usePageView";
 import { SHELTER_INFO, SHELTER_LINKS, buildWhatsAppUrl } from "../../lib/shelter";
 import Banner from "../components/Banner";
+import { formatAge } from "../../lib/format";
 
 const ANNI_ATTIVITA = 10;
-
-function formatAge(years: number, months: number): string {
-  if (years === 0) return `${months} mes${months === 1 ? "e" : "i"}`;
-  if (months === 0) return `${years} ann${years === 1 ? "o" : "i"}`;
-  return `${years} ann${years === 1 ? "o" : "i"} e ${months} mes${months === 1 ? "e" : "i"}`;
-}
 
 const PawIcon = ({ size = 48, color = "#C4704A" }: { size?: number; color?: string }) => (
   <svg
