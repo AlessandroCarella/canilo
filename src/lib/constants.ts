@@ -27,6 +27,13 @@ export const STATUS_LABELS: Record<Dog["status"], string> = {
   adottato: "Adottato",
 };
 
+/** Background and text colors for each adoption status. */
+export const STATUS_COLORS: Record<Dog["status"], { bg: string; color: string }> = {
+  disponibile: { bg: "#16a34a", color: "#fff" },
+  riservato:   { bg: "#f59e0b", color: "#fff" },
+  adottato:    { bg: "#6b7280", color: "#fff" },
+};
+
 /**
  * Predefined personality trait tags shown in the dog profile form and detail
  * page. Shelter staff may pick any subset of these when adding or editing a

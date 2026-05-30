@@ -11,6 +11,7 @@ import { usePageView } from "../hooks/usePageView";
 import { SIZE_LABELS, SEX_LABELS, AGE_CATEGORY_LABELS } from "../../lib/constants";
 import { formatAge } from "../../lib/format";
 import { PawIcon, CheckIcon, XIcon, WhatsAppIcon } from "../components/icons";
+import { StatusBadge, AnimalTypeBadge } from "../components/ui";
 
 function PhotoGallery({ animal, isWide }: { animal: Dog; isWide: boolean }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -139,27 +140,6 @@ function HealthBadge({ ok, label }: { ok: boolean; label: string }) {
 }
 
 function InfoPanel({ animal }: { animal: Dog }) {
-  const statusBg =
-    animal.status === "disponibile"
-      ? "var(--color-secondary)"
-      : animal.status === "riservato"
-      ? "var(--color-accent)"
-      : "var(--color-bg-muted)";
-
-  const statusColor =
-    animal.status === "disponibile"
-      ? "var(--color-text-on-primary)"
-      : animal.status === "riservato"
-      ? "var(--color-text-primary)"
-      : "var(--color-text-secondary)";
-
-  const statusLabel =
-    animal.status === "disponibile"
-      ? "Disponibile"
-      : animal.status === "riservato"
-      ? "Riservato"
-      : "Adottato";
-
   const arrivalFormatted = new Date(animal.arrivalDate).toLocaleDateString("it-IT", {
     day: "numeric",
     month: "long",
@@ -189,36 +169,8 @@ function InfoPanel({ animal }: { animal: Dog }) {
       </h1>
 
       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" as const, marginBottom: "0.875rem" }}>
-        <span
-          style={{
-            background: statusBg,
-            color: statusColor,
-            display: "inline-block",
-            borderRadius: "var(--radius-full)",
-            padding: "0.3rem 1rem",
-            fontSize: "0.8rem",
-            fontWeight: 700,
-            fontFamily: "var(--font-sans)",
-            letterSpacing: "0.01em",
-          }}
-        >
-          {statusLabel}
-        </span>
-        <span
-          style={{
-            background: animal.animal === "gatto" ? "#f0f4ff" : "#fff7ed",
-            color: animal.animal === "gatto" ? "#3b5bdb" : "#c2410c",
-            display: "inline-block",
-            borderRadius: "var(--radius-full)",
-            padding: "0.3rem 1rem",
-            fontSize: "0.8rem",
-            fontWeight: 700,
-            fontFamily: "var(--font-sans)",
-            letterSpacing: "0.01em",
-          }}
-        >
-          {animal.animal === "gatto" ? "Gatto" : "Cane"}
-        </span>
+        <StatusBadge status={animal.status} style={{ fontSize: "0.8rem", padding: "0.3rem 1rem" }} />
+        <AnimalTypeBadge animal={animal.animal} style={{ fontSize: "0.8rem", padding: "0.3rem 1rem" }} />
       </div>
 
       <div

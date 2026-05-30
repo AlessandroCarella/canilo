@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import type { Dog } from "../../../lib/types";
+import { STATUS_LABELS, STATUS_COLORS } from "../../../lib/constants";
 
 export function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -54,5 +56,60 @@ export function Toast({
     >
       {toast.message}
     </div>
+  );
+}
+
+/** Pill badge showing an animal's adoption status with canonical color coding. */
+export function StatusBadge({
+  status,
+  style: extraStyle,
+}: {
+  status: Dog["status"];
+  style?: React.CSSProperties;
+}) {
+  const { bg, color } = STATUS_COLORS[status];
+  return (
+    <span
+      style={{
+        background: bg,
+        color,
+        borderRadius: "9999px",
+        padding: "0.2rem 0.65rem",
+        fontSize: "0.75rem",
+        fontWeight: 600,
+        whiteSpace: "nowrap" as const,
+        ...extraStyle,
+      }}
+    >
+      {STATUS_LABELS[status]}
+    </span>
+  );
+}
+
+/** Pill badge showing whether an animal is a cane or gatto. */
+export function AnimalTypeBadge({
+  animal,
+  style: extraStyle,
+}: {
+  animal: Dog["animal"];
+  style?: React.CSSProperties;
+}) {
+  const isGatto = animal === "gatto";
+  return (
+    <span
+      style={{
+        background: isGatto ? "#f0f4ff" : "#fff7ed",
+        color: isGatto ? "#3b5bdb" : "#c2410c",
+        fontSize: "0.75rem",
+        fontWeight: 700,
+        padding: "0.2rem 0.65rem",
+        borderRadius: "9999px",
+        fontFamily: "var(--font-sans)",
+        letterSpacing: "0.01em",
+        ...extraStyle,
+      }}
+    >
+      {isGatto ? "Gatto" : "Cane"}
+    </span>
   );
 }

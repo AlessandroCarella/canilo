@@ -3,11 +3,11 @@ import type { CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Dog } from "../../../lib/types";
 import { getAllDogs, updateDogStatus, removeDog } from "../../../lib/api";
-import { SIZE_LABELS, STATUS_LABELS } from "../../../lib/constants";
+import { SIZE_LABELS } from "../../../lib/constants";
 import { InstagramGenerator } from "../../components/InstagramGenerator";
 import { formatAge, fmtDate } from "../../../lib/format";
 import { PawIcon } from "../../components/icons";
-import { Toast } from "../../components/ui";
+import { Toast, StatusBadge, AnimalTypeBadge } from "../../components/ui";
 
 // ---- Types ----
 
@@ -51,30 +51,6 @@ function DogThumbnail({ mediaKey, name, size = 48 }: { mediaKey: string; name: s
   );
 }
 
-/** Pill badge showing the dog's adoption status with color coding. */
-function StatusBadge({ status }: { status: Dog["status"] }) {
-  const colors: Record<Dog["status"], string> = {
-    disponibile: "#16a34a",
-    riservato: "#f59e0b",
-    adottato: "#6b7280",
-  };
-
-  return (
-    <span
-      style={{
-        background: colors[status],
-        color: "#fff",
-        borderRadius: "9999px",
-        padding: "0.2rem 0.65rem",
-        fontSize: "0.75rem",
-        fontWeight: 600,
-        whiteSpace: "nowrap",
-      }}
-    >
-      {STATUS_LABELS[status]}
-    </span>
-  );
-}
 
 /** White chip showing a count and label with a color-coded left border. */
 function SummaryChip({ label, count, color }: { label: string; count: number; color: string }) {
@@ -434,17 +410,7 @@ export default function AdminManageDogsPage() {
                         <div style={{ color: "#6b7280", fontSize: "0.8rem" }}>{dog.breed || "—"}</div>
                       </td>
                       <td style={{ padding: "0.75rem 1rem" }}>
-                        <span style={{
-                          background: dog.animal === "gatto" ? "#f0f4ff" : "#fff7ed",
-                          color: dog.animal === "gatto" ? "#3b5bdb" : "#c2410c",
-                          borderRadius: "9999px",
-                          padding: "0.15rem 0.55rem",
-                          fontSize: "0.75rem",
-                          fontWeight: 600,
-                          whiteSpace: "nowrap" as const,
-                        }}>
-                          {dog.animal === "gatto" ? "Gatto" : "Cane"}
-                        </span>
+                        <AnimalTypeBadge animal={dog.animal} />
                       </td>
                       <td style={{ padding: "0.75rem 1rem", color: "#374151", whiteSpace: "nowrap" }}>
                         {formatAge(dog.ageYears, dog.ageMonths)}
@@ -554,16 +520,7 @@ export default function AdminManageDogsPage() {
                         alignItems: "center",
                       }}
                     >
-                      <span style={{
-                        background: dog.animal === "gatto" ? "#f0f4ff" : "#fff7ed",
-                        color: dog.animal === "gatto" ? "#3b5bdb" : "#c2410c",
-                        borderRadius: "9999px",
-                        padding: "0.1rem 0.45rem",
-                        fontSize: "0.72rem",
-                        fontWeight: 600,
-                      }}>
-                        {dog.animal === "gatto" ? "Gatto" : "Cane"}
-                      </span>
+                      <AnimalTypeBadge animal={dog.animal} />
                       <span>{formatAge(dog.ageYears, dog.ageMonths)}</span>
                       <span>{SIZE_LABELS[dog.size]}</span>
                       <span>Aggiunto: {fmtDate(dog.arrivalDate)}</span>

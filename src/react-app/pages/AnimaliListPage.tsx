@@ -6,6 +6,7 @@ import { usePageView } from "../hooks/usePageView";
 import { SIZE_LABELS, SEX_LABELS, AGE_CATEGORY_LABELS } from "../../lib/constants";
 import { formatAge } from "../../lib/format";
 import { PawIcon } from "../components/icons";
+import { StatusBadge, AnimalTypeBadge } from "../components/ui";
 
 function SkeletonCard() {
   return (
@@ -57,43 +58,11 @@ function AnimalCard({ animal }: { animal: Dog }) {
         e.currentTarget.style.boxShadow = "var(--shadow-sm)";
       }}
     >
-      {animal.status === "riservato" && (
-        <span
-          style={{
-            position: "absolute" as const,
-            top: "0.75rem",
-            right: "0.75rem",
-            background: "var(--color-accent)",
-            color: "var(--color-text-primary)",
-            fontSize: "0.7rem",
-            fontWeight: 700,
-            padding: "0.25rem 0.6rem",
-            borderRadius: "var(--radius-full)",
-            fontFamily: "var(--font-sans)",
-            zIndex: 1,
-          }}
-        >
-          Riservato
-        </span>
-      )}
-      {animal.status === "disponibile" && (
-        <span
-          style={{
-            position: "absolute" as const,
-            top: "0.75rem",
-            right: "0.75rem",
-            background: "var(--color-secondary)",
-            color: "var(--color-text-on-primary)",
-            fontSize: "0.7rem",
-            fontWeight: 700,
-            padding: "0.25rem 0.6rem",
-            borderRadius: "var(--radius-full)",
-            fontFamily: "var(--font-sans)",
-            zIndex: 1,
-          }}
-        >
-          Disponibile
-        </span>
+      {animal.status !== "adottato" && (
+        <StatusBadge
+          status={animal.status}
+          style={{ position: "absolute" as const, top: "0.75rem", right: "0.75rem", zIndex: 1, fontSize: "0.7rem", padding: "0.25rem 0.6rem" }}
+        />
       )}
 
       {animal.primaryMediaKey ? (
@@ -154,20 +123,7 @@ function AnimalCard({ animal }: { animal: Dog }) {
             marginTop: "0.875rem",
           }}
         >
-          <span
-            style={{
-              background: animal.animal === "gatto" ? "#f0f4ff" : "#fff7ed",
-              color: animal.animal === "gatto" ? "#3b5bdb" : "#c2410c",
-              fontSize: "0.75rem",
-              fontWeight: 700,
-              padding: "0.2rem 0.65rem",
-              borderRadius: "var(--radius-full)",
-              fontFamily: "var(--font-sans)",
-              letterSpacing: "0.01em",
-            }}
-          >
-            {animal.animal === "gatto" ? "Gatto" : "Cane"}
-          </span>
+          <AnimalTypeBadge animal={animal.animal} />
 
           <span
             style={{
