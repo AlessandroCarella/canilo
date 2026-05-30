@@ -24,6 +24,8 @@ export interface StatsResponse {
   views: Record<string, Record<string, number>>;
   /** Total contact-link clicks keyed by dog UUID. */
   contacts: Record<string, number>;
+  /** Daily unique visitor counts keyed by date (`YYYY-MM-DD`). */
+  uniqueVisitors: Record<string, number>;
 }
 
 // ---------------------------------------------------------------------------
@@ -314,6 +316,17 @@ export async function getPublicStats(): Promise<PublicStatsResponse> {
   return fetchJSON<PublicStatsResponse>("/api/stats");
 }
 
+const VISITOR_ID_KEY = "canilo_visitor_id";
+
+function getOrCreateVisitorId(): string {
+  let id = localStorage.getItem(VISITOR_ID_KEY);
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem(VISITOR_ID_KEY, id);
+  }
+  return id;
+}
+
 /**
  * Records a page view for the given page identifier.
  * Call this on mount for every public page.
@@ -322,10 +335,11 @@ export async function getPublicStats(): Promise<PublicStatsResponse> {
  * @endpoint `POST /api/stats/pageview`
  */
 export async function recordPageView(page: string): Promise<void> {
+  const visitorId = getOrCreateVisitorId();
   const res = await fetch("/api/stats/pageview", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ page }),
+    body: JSON.stringify({ page, visitorId }),
   });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/stats/pageview`);
 }

@@ -11,6 +11,8 @@ import {
   incrementContact,
   getViewsForDateRange,
   getContactCount,
+  recordUniqueVisitor,
+  getUniqueVisitorCountsForDateRange,
   getUserByUsername,
   saveAuthUser,
   deleteAuthUser,
@@ -238,9 +240,12 @@ app.get("/api/banner", async (c) => {
  * @endpoint POST /api/stats/pageview
  */
 app.post("/api/stats/pageview", async (c) => {
-  const { page } = await c.req.json<{ page: string }>();
+  const { page, visitorId } = await c.req.json<{ page: string; visitorId?: string }>();
   const date = new Date().toISOString().slice(0, 10);
   await incrementPageView(c.env.KV, page, date);
+  if (visitorId) {
+    await recordUniqueVisitor(c.env.KV, visitorId, date);
+  }
   return c.json({ ok: true });
 });
 
@@ -418,16 +423,17 @@ app.get("/api/admin/stats", async (c) => {
   const from = c.req.query("from") ?? thirtyDaysAgo;
   const to = c.req.query("to") ?? today;
 
-  const [dogs, views] = await Promise.all([
+  const [dogs, views, uniqueVisitors] = await Promise.all([
     getAllDogs(c.env.KV),
     getViewsForDateRange(c.env.KV, from, to),
+    getUniqueVisitorCountsForDateRange(c.env.KV, from, to),
   ]);
 
   const ids = [...dogs.map((d) => d.id), "general"];
   const counts = await Promise.all(ids.map((id) => getContactCount(c.env.KV, id)));
   const contacts = Object.fromEntries(ids.map((id, i) => [id, counts[i]]));
 
-  return c.json({ views, contacts });
+  return c.json({ views, contacts, uniqueVisitors });
 });
 
 /**

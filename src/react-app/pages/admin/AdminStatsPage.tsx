@@ -309,6 +309,7 @@ export default function AdminStatsPage() {
       dateRange.map((full) => ({
         date: `${full.slice(8)}-${full.slice(5, 7)}`,
         visite: Object.values(stats?.views[full] ?? {}).reduce((s, n) => s + n, 0),
+        visitatori: stats?.uniqueVisitors?.[full] ?? 0,
       })),
     [stats, dateRange]
   );
@@ -525,14 +526,54 @@ export default function AdminStatsPage() {
               )}
             </div>
 
-            {/* 4. Visite giornaliere — line chart */}
+            {/* 4. Visitatori unici giornalieri — line chart */}
             <div style={sectionCard}>
               <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", justifyContent: "space-between", alignItems: isMobile ? "flex-start" : "baseline", gap: "0.25rem", marginBottom: "1rem" }}>
                 <h2 style={{ ...sectionTitle, marginBottom: 0 }}>
-                  Visite giornaliere ({fmtDate(fromInput)} → {fmtDate(toInput)})
+                  Visitatori unici ({fmtDate(fromInput)} → {fmtDate(toInput)})
+                </h2>
+                <span style={{ fontSize: "1.25rem", fontWeight: 800, color: "#0d7c5f" }}>
+                  Totale: {dailyViews.reduce((s, d) => s + d.visitatori, 0)}
+                </span>
+              </div>
+              {dailyViews.every((d) => d.visitatori === 0) ? (
+                <EmptyChart />
+              ) : (
+                <ResponsiveContainer width="100%" height={220}>
+                  <LineChart
+                    data={dailyViews}
+                    margin={{ top: 0, right: 16, left: 0, bottom: 0 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis
+                      dataKey="date"
+                      tick={{ fontSize: 11, angle: isMobile ? -90 : 0, textAnchor: isMobile ? "end" : "middle" }}
+                      interval={Math.max(1, Math.floor(dateRange.length / 10))}
+                      height={isMobile ? 60 : 30}
+                    />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+                    <Tooltip />
+                    <Line
+                      type="monotone"
+                      dataKey="visitatori"
+                      stroke="#0d7c5f"
+                      strokeWidth={2}
+                      dot={false}
+                      activeDot={{ r: 4 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+
+            {/* 5. Pagine visitate al giorno — line chart */}
+            <div style={sectionCard}>
+              <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", justifyContent: "space-between", alignItems: isMobile ? "flex-start" : "baseline", gap: "0.25rem", marginBottom: "1rem" }}>
+                <h2 style={{ ...sectionTitle, marginBottom: 0 }}>
+                  Pagine visitate al giorno ({fmtDate(fromInput)} → {fmtDate(toInput)})
                 </h2>
                 <span style={{ fontSize: "1.25rem", fontWeight: 800, color: "#1e3a5f" }}>
-                  Visite totali: {dailyViews.reduce((s, d) => s + d.visite, 0)}
+                  Totale: {dailyViews.reduce((s, d) => s + d.visite, 0)}
                 </span>
               </div>
               {dailyViews.every((d) => d.visite === 0) ? (
@@ -565,10 +606,10 @@ export default function AdminStatsPage() {
               )}
             </div>
 
-            {/* 5. Cloudflare Analytics */}
+            {/* 6. Cloudflare Analytics */}
             <CloudflareCard />
 
-            {/* 6. Export Excel */}
+            {/* 7. Export Excel */}
             <div style={{ textAlign: "center", marginTop: "0.5rem", marginBottom: "2rem" }}>
               <button
                 onClick={() => exportExcel(dogs, stats, dogViewTotals)}

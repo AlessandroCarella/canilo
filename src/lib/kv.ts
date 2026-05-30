@@ -9,12 +9,14 @@ export type { Banner } from "./types";
  * - `DOG` — individual dog entry, keyed by UUID.
  * - `STATS_VIEWS` — page-view counters per day, keyed by ISO date (`YYYY-MM-DD`).
  * - `STATS_CONTACTS` — WhatsApp/contact-click counter per dog, keyed by dog UUID.
+ * - `STATS_UNIQ` — unique visitor set per day, keyed by ISO date (`YYYY-MM-DD`).
  */
 export const KV_KEYS = {
   DOGS_LIST: "dogs",
   DOG: (id: string) => `dog:${id}`,
   STATS_VIEWS: (date: string) => `stats:views:${date}`,
   STATS_CONTACTS: (dogId: string) => `stats:contacts:${dogId}`,
+  STATS_UNIQ: (date: string) => `stats:uniq:${date}`,
   BANNER: "banner:current",
 } as const;
 
@@ -221,6 +223,53 @@ export async function getContactCount(
   const raw = await kv.get(KV_KEYS.STATS_CONTACTS(dogId));
   if (raw === null) return 0;
   return parseInt(raw, 10);
+}
+
+/**
+ * Records a visitor ID for the given date. Returns `true` if this was a new
+ * visitor (first time this ID is seen today), `false` if already recorded.
+ *
+ * Unique visitors are stored as a JSON object `{ [visitorId]: 1 }` at key
+ * `stats:uniq:YYYY-MM-DD`.
+ */
+export async function recordUniqueVisitor(
+  kv: KVNamespace,
+  visitorId: string,
+  date: string
+): Promise<boolean> {
+  const key = KV_KEYS.STATS_UNIQ(date);
+  const raw = await kv.get(key);
+  const set: Record<string, 1> = raw ? (JSON.parse(raw) as Record<string, 1>) : {};
+  if (set[visitorId]) return false;
+  set[visitorId] = 1;
+  await kv.put(key, JSON.stringify(set));
+  return true;
+}
+
+/**
+ * Returns daily unique visitor counts for every date in the inclusive range
+ * `[from, to]`. Dates with no data are omitted.
+ */
+export async function getUniqueVisitorCountsForDateRange(
+  kv: KVNamespace,
+  from: string,
+  to: string
+): Promise<Record<string, number>> {
+  const result: Record<string, number> = {};
+
+  const current = new Date(from);
+  const end = new Date(to);
+
+  while (current <= end) {
+    const dateStr = current.toISOString().slice(0, 10);
+    const raw = await kv.get(KV_KEYS.STATS_UNIQ(dateStr));
+    if (raw !== null) {
+      result[dateStr] = Object.keys(JSON.parse(raw) as Record<string, 1>).length;
+    }
+    current.setUTCDate(current.getUTCDate() + 1);
+  }
+
+  return result;
 }
 
 // ---------------------------------------------------------------------------
