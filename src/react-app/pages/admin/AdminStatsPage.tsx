@@ -204,29 +204,120 @@ function CloudflareCard() {
 function exportExcel(
   dogs: Dog[],
   stats: StatsResponse | null,
-  dogViewTotals: Record<string, number>
+  dogViewTotals: Record<string, number>,
+  dailyViews: { date: string; visite: number; visitatori: number }[],
+  dateRange: string[],
+  fromInput: string,
+  toInput: string,
+  disponibili: number,
+  riservati: number,
+  adottati: number,
+  totalContacts: number
 ): void {
-  const headers = [
+  const wb = XLSX.utils.book_new();
+
+  // Sheet 1 — Riepilogo
+  const totalVisite = dailyViews.reduce((s, d) => s + d.visite, 0);
+  const totalVisitatori = dailyViews.reduce((s, d) => s + d.visitatori, 0);
+  const summaryData = [
+    ["Periodo", `${fmtDate(fromInput)} → ${fmtDate(toInput)}`],
+    ["Giorni", dateRange.length],
+    [],
+    ["Animali disponibili", disponibili],
+    ["Animali riservati", riservati],
+    ["Animali adottati", adottati],
+    [],
+    ["Pagine visitate (totale periodo)", totalVisite],
+    ["Visitatori unici (totale periodo)", totalVisitatori],
+    ["Clic sul bottone contatta (totale periodo)", totalContacts],
+  ];
+  const wsRiepilogo = XLSX.utils.aoa_to_sheet(summaryData);
+  wsRiepilogo["!cols"] = [{ wch: 42 }, { wch: 24 }];
+  XLSX.utils.book_append_sheet(wb, wsRiepilogo, "Riepilogo");
+
+  // Sheet 2 — Visite giornaliere
+  const dailyHeaders = ["Data", "Pagine visitate", "Visitatori unici"];
+  const dailyRows = dailyViews.map((d) => [d.date, d.visite, d.visitatori]);
+  const wsDaily = XLSX.utils.aoa_to_sheet([dailyHeaders, ...dailyRows]);
+  wsDaily["!cols"] = [{ wch: 12 }, { wch: 18 }, { wch: 18 }];
+  XLSX.utils.book_append_sheet(wb, wsDaily, "Visite giornaliere");
+
+  // Sheets 3 & 4 — Cani / Gatti
+  const animalHeaders = [
     "Nome",
     "Razza",
+    "Sesso",
+    "Anni",
+    "Mesi aggiuntivi",
+    "Taglia",
+    "Fascia d'età",
     "Stato",
-    "Data aggiunta",
-    "Visite",
-    "Hanno cliccato sul bottone contatta",
+    "Vaccinato",
+    "Sterilizzato",
+    "Microchippato",
+    "Tag personalità",
+    "Descrizione",
+    "Data arrivo",
+    "Data creazione",
+    "Ultimo aggiornamento",
+    "Visite nel periodo",
+    "Clic contatta nel periodo",
+    "Data ultima prenotazione",
+    "Data ultima adozione",
+    "Storico stati completo",
   ];
-
-  const rows = dogs.map((dog) => [
-    dog.name,
-    dog.breed,
-    dog.status,
-    fmtDate(dog.arrivalDate),
-    dogViewTotals[dog.id] ?? 0,
-    stats?.contacts[dog.id] ?? 0,
+  const animalCols = [
+    { wch: 18 }, { wch: 20 }, { wch: 10 }, { wch: 6 },
+    { wch: 18 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 12 },
+    { wch: 14 }, { wch: 14 }, { wch: 30 }, { wch: 40 }, { wch: 14 },
+    { wch: 18 }, { wch: 22 }, { wch: 20 }, { wch: 26 },
+    { wch: 24 }, { wch: 20 }, { wch: 60 },
+  ];
+  function animalToRow(dog: Dog) {
+    const history = dog.statusHistory ?? [];
+    const lastReserved = [...history].reverse().find((e) => e.status === "riservato");
+    const lastAdopted = [...history].reverse().find((e) => e.status === "adottato");
+    const historyStr = history
+      .map((e) => `${e.status} ${fmtDate(e.changedAt.slice(0, 10))} ${e.changedAt.slice(11, 16)}`)
+      .join(" → ");
+    return [
+      dog.name,
+      dog.breed,
+      dog.sex === "M" ? "Maschio" : "Femmina",
+      dog.ageYears,
+      dog.ageMonths,
+      dog.size,
+      dog.ageCategory,
+      dog.status,
+      dog.isVaccinated ? "Sì" : "No",
+      dog.isSterilized ? "Sì" : "No",
+      dog.isMicrochipped ? "Sì" : "No",
+      dog.personalityTags.join(", "),
+      dog.description,
+      fmtDate(dog.arrivalDate),
+      fmtDate(dog.createdAt.slice(0, 10)),
+      fmtDate(dog.updatedAt.slice(0, 10)),
+      dogViewTotals[dog.id] ?? 0,
+      stats?.contacts[dog.id] ?? 0,
+      lastReserved ? fmtDate(lastReserved.changedAt.slice(0, 10)) : "",
+      lastAdopted ? fmtDate(lastAdopted.changedAt.slice(0, 10)) : "",
+      historyStr,
+    ];
+  }
+  const wsCani = XLSX.utils.aoa_to_sheet([
+    animalHeaders,
+    ...dogs.filter((d) => d.animal !== "gatto").map(animalToRow),
   ]);
+  wsCani["!cols"] = animalCols;
+  XLSX.utils.book_append_sheet(wb, wsCani, "Cani");
 
-  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Statistiche");
+  const wsGatti = XLSX.utils.aoa_to_sheet([
+    animalHeaders,
+    ...dogs.filter((d) => d.animal === "gatto").map(animalToRow),
+  ]);
+  wsGatti["!cols"] = animalCols;
+  XLSX.utils.book_append_sheet(wb, wsGatti, "Gatti");
+
   XLSX.writeFile(wb, "canilo-statistiche.xlsx");
 }
 
@@ -612,7 +703,21 @@ export default function AdminStatsPage() {
             {/* 7. Export Excel */}
             <div style={{ textAlign: "center", marginTop: "0.5rem", marginBottom: "2rem" }}>
               <button
-                onClick={() => exportExcel(dogs, stats, dogViewTotals)}
+                onClick={() =>
+                  exportExcel(
+                    dogs,
+                    stats,
+                    dogViewTotals,
+                    dailyViews,
+                    dateRange,
+                    fromInput,
+                    toInput,
+                    disponibili,
+                    riservati,
+                    adottati,
+                    totalContacts
+                  )
+                }
                 style={{
                   padding: "0.75rem 2rem",
                   background: "#1e3a5f",

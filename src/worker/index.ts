@@ -260,6 +260,27 @@ app.post("/api/stats/contact", async (c) => {
 });
 
 // ---------------------------------------------------------------------------
+// Status-history helper
+// ---------------------------------------------------------------------------
+
+function applyStatusChange(existing: Dog, newStatus: Dog["status"], now: string): Dog {
+  const history = [...(existing.statusHistory ?? [])];
+  const last = history[history.length - 1];
+  const beforeLast: Dog["status"] = history[history.length - 2]?.status ?? "disponibile";
+  const isReversal = !!last && newStatus === beforeLast;
+  const withinWindow =
+    !!last &&
+    new Date(now).getTime() - new Date(last.changedAt).getTime() < 12 * 3600 * 1000;
+
+  if (isReversal && withinWindow) {
+    history.pop();
+  } else {
+    history.push({ status: newStatus, changedAt: now });
+  }
+  return { ...existing, status: newStatus, updatedAt: now, statusHistory: history };
+}
+
+// ---------------------------------------------------------------------------
 // Protected dog mutation routes (require auth)
 // ---------------------------------------------------------------------------
 
@@ -272,7 +293,8 @@ app.patch("/api/dogs/:id", requireAuth, async (c) => {
   const existing = await getDogById(c.env.KV, id);
   if (!existing) return c.json({ error: "Not found" }, 404);
   const { status } = await c.req.json<{ status: Dog["status"] }>();
-  const updated: Dog = { ...existing, status, updatedAt: new Date().toISOString() };
+  const now = new Date().toISOString();
+  const updated = applyStatusChange(existing, status, now);
   await saveDog(c.env.KV, updated);
   return c.json(updated);
 });
@@ -387,14 +409,23 @@ app.put("/api/admin/dogs/:id", async (c) => {
   const existing = await getDogById(c.env.KV, id);
   if (!existing) return c.json({ error: "Not found" }, 404);
   const body = await c.req.json<Partial<Dog>>();
+  const now = new Date().toISOString();
   const mergedKeys = body.mediaKeys ?? existing.mediaKeys;
+  const incomingStatus: Dog["status"] = body.status ?? existing.status;
+  const withHistory =
+    incomingStatus !== existing.status
+      ? applyStatusChange(existing, incomingStatus, now)
+      : existing;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { statusHistory: _ignored, ...bodyWithoutHistory } = body;
   const updated: Dog = {
     ...existing,
-    ...body,
+    ...bodyWithoutHistory,
     id,
     animal: body.animal ?? existing.animal ?? "cane",
     primaryMediaKey: mergedKeys[0] ?? "",
-    updatedAt: new Date().toISOString(),
+    updatedAt: now,
+    statusHistory: withHistory.statusHistory,
   };
   await saveDog(c.env.KV, updated);
   return c.json(updated);

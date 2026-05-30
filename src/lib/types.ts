@@ -38,6 +38,8 @@ export interface Dog {
   createdAt: string;
   /** ISO 8601 timestamp updated on every save. */
   updatedAt: string;
+  /** Ordered log of status transitions. Each entry is the status transitioned *to* plus an ISO timestamp. Changes that are reversed within 12 hours are cancelled out and removed from the log. */
+  statusHistory?: Array<{ status: "disponibile" | "riservato" | "adottato"; changedAt: string }>;
 }
 
 export interface Banner {

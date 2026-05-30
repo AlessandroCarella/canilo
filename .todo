@@ -1,13 +1,14 @@
-the excel generated shall contain the same charts data shown in the admin page with a bigger level of detail. right now what is generated is just the number of visits per dog, it should include way more info instead
+put the generated excel in the backup zip that gets generated, replaces the statistics.csv file
 
 the link to the location of the shelter shown in the homepage and /contatti is still not the correct one 
+
+---
+
+the excel generated shall contain the same charts data shown in the admin page with a bigger level of detail. right now what is generated is just the number of visits per dog, it should include way more info instead
 
 the number of visits recorded is the total amount of pages visited, correct?
 if so that means that when the same user navigates to the home page, then the dogs page and later to one of the dogs pages it counts as 3 visits, correct?
 if so i need the data that you query cloudflare for change, i need to know the number of users visiting the shelter page, not the number of pages visited (that can stay as a separate chart)
-
-
----
 
 the download backup button shall be a new page in the admin page (/admin/backup), it doesn't make sense for it to be inside the statistics page
 i need the data extracted to contain both the statistics excel file, the dogs and cats data of the shelter
