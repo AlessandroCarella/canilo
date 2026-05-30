@@ -192,8 +192,6 @@ export default function AdminEditDogPage() {
 
     if (uploading) {
       newErrors.media = "Attendi il completamento del caricamento";
-    } else if (totalMedia === 0) {
-      newErrors.media = "Aggiungi almeno una foto";
     }
 
     if (Object.keys(newErrors).length > 0) {
