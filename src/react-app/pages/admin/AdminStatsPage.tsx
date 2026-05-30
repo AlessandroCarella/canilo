@@ -15,7 +15,7 @@ import {
 } from "recharts";
 import type { Dog } from "../../../lib/types";
 import type { StatsResponse } from "../../../lib/api";
-import { getAllDogs, adminGetStats, downloadBackup } from "../../../lib/api";
+import { getAllDogs, adminGetStats } from "../../../lib/api";
 
 // ─── Module-level constants ───────────────────────────────────────────────────
 
@@ -245,29 +245,6 @@ export default function AdminStatsPage() {
   const [toInput, setToInput] = useState(TODAY);
   const [activePreset, setActivePreset] = useState<number | null>(30);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-  const [backupBusy, setBackupBusy] = useState(false);
-  const [backupError, setBackupError] = useState<string | null>(null);
-
-  async function handleBackup() {
-    setBackupBusy(true);
-    setBackupError(null);
-    try {
-      const blob = await downloadBackup();
-      const filename = `canilo-backup-${new Date().toISOString().slice(0, 10)}.zip`;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    } catch (err: unknown) {
-      setBackupError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setBackupBusy(false);
-    }
-  }
 
   useEffect(() => {
     const handler = () => setIsMobile(window.innerWidth < 768);
@@ -591,46 +568,24 @@ export default function AdminStatsPage() {
             {/* 5. Cloudflare Analytics */}
             <CloudflareCard />
 
-            {/* 6. Export Excel & backup */}
-            <div style={{ textAlign: "center", marginTop: "0.5rem", marginBottom: "2rem", display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem" }}>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", justifyContent: "center" }}>
-                <button
-                  onClick={() => exportExcel(dogs, stats, dogViewTotals)}
-                  style={{
-                    padding: "0.75rem 2rem",
-                    background: "#1e3a5f",
-                    color: "#fff",
-                    fontWeight: 700,
-                    fontSize: "0.9375rem",
-                    borderRadius: "9999px",
-                    border: "none",
-                    cursor: "pointer",
-                    boxShadow: "0 2px 8px rgba(30,58,95,0.25)",
-                  }}
-                >
-                  Esporta dati Excel
-                </button>
-                <button
-                  onClick={handleBackup}
-                  disabled={backupBusy}
-                  style={{
-                    padding: "0.75rem 2rem",
-                    background: backupBusy ? "#94a3b8" : "#1e3a5f",
-                    color: "#fff",
-                    fontWeight: 700,
-                    fontSize: "0.9375rem",
-                    borderRadius: "9999px",
-                    border: "none",
-                    cursor: backupBusy ? "not-allowed" : "pointer",
-                    boxShadow: "0 2px 8px rgba(30,58,95,0.25)",
-                  }}
-                >
-                  {backupBusy ? "Generazione…" : "Scarica backup"}
-                </button>
-              </div>
-              {backupError && (
-                <p style={{ color: "#dc2626", fontSize: "0.875rem", margin: 0 }}>{backupError}</p>
-              )}
+            {/* 6. Export Excel */}
+            <div style={{ textAlign: "center", marginTop: "0.5rem", marginBottom: "2rem" }}>
+              <button
+                onClick={() => exportExcel(dogs, stats, dogViewTotals)}
+                style={{
+                  padding: "0.75rem 2rem",
+                  background: "#1e3a5f",
+                  color: "#fff",
+                  fontWeight: 700,
+                  fontSize: "0.9375rem",
+                  borderRadius: "9999px",
+                  border: "none",
+                  cursor: "pointer",
+                  boxShadow: "0 2px 8px rgba(30,58,95,0.25)",
+                }}
+              >
+                Esporta dati Excel
+              </button>
             </div>
           </>
         )}

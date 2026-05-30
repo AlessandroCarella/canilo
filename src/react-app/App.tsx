@@ -23,6 +23,7 @@ const AdminEditDogPage    = lazy(() => import("./pages/admin/AdminEditDogPage"))
 const AdminLoginPage      = lazy(() => import("./pages/admin/AdminLoginPage"));
 const AdminUsersPage      = lazy(() => import("./pages/admin/AdminUsersPage"));
 const AdminBannerPage     = lazy(() => import("./pages/admin/AdminBannerPage"));
+const AdminBackupPage     = lazy(() => import("./pages/admin/AdminBackupPage"));
 
 function PageLoader() {
   return (
@@ -74,6 +75,7 @@ export default function App() {
                 <Route path="banner" element={<AdminBannerPage />} />
                 <Route path="modifica/:id" element={<AdminEditDogPage />} />
                 <Route path="utenti" element={<AdminUsersPage />} />
+                <Route path="backup" element={<AdminBackupPage />} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

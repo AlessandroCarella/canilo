@@ -431,69 +431,122 @@ app.get("/api/admin/stats", async (c) => {
 });
 
 /**
- * Returns a zip archive containing a full dump of every KV entry plus a flat
- * list of `/r2/<key>` URLs referenced by dogs and the banner. Image binaries
- * are not included — only the URL inventory.
+ * Returns a zip archive organised as:
+ *   animals/dogs/{name-slug}/   — image binaries for each dog
+ *   animals/dogs/dogs.json      — all dog profiles
+ *   animals/cats/{name-slug}/   — image binaries for each cat
+ *   animals/cats/cats.json      — all cat profiles
+ *   statistics.csv              — all-time views and contacts per animal
  * @endpoint GET /api/admin/backup
  */
-app.get("/api/admin/backup", async (c) => {
-  const allData: Record<string, unknown> = {};
-  let cursor: string | undefined;
+app.get("/api/admin/backup", requireAuth, async (c) => {
+  function toSlug(name: string): string {
+    return (name ?? "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "animale";
+  }
 
+  function uniqueFolderNames(animals: Dog[]): string[] {
+    const seen = new Map<string, number>();
+    return animals.map((a) => {
+      const base = toSlug(a.name);
+      const count = seen.get(base) ?? 0;
+      seen.set(base, count + 1);
+      return count === 0 ? base : `${base}-${count}`;
+    });
+  }
+
+  const allAnimals = await getAllDogs(c.env.KV);
+  const dogs = allAnimals.filter((a) => a.animal === "cane");
+  const cats = allAnimals.filter((a) => a.animal === "gatto");
+
+  const dogFolders = uniqueFolderNames(dogs);
+  const catFolders = uniqueFolderNames(cats);
+
+  // Collect all-time views per animal id
+  const viewsMap: Record<string, number> = {};
+  let cursor: string | undefined;
   while (true) {
-    const result: KVNamespaceListResult<unknown, string> = await c.env.KV.list({ cursor });
+    const result = await c.env.KV.list({ prefix: "stats:views:", cursor });
     for (const { name } of result.keys) {
       const raw = await c.env.KV.get(name);
       if (raw === null) continue;
-      try {
-        allData[name] = JSON.parse(raw);
-      } catch {
-        allData[name] = raw;
+      const dayViews = JSON.parse(raw) as Record<string, number>;
+      for (const [page, count] of Object.entries(dayViews)) {
+        let id: string | null = null;
+        if (page.startsWith("/adotta/")) id = page.slice(8);
+        else if (page.startsWith("/animali/")) id = page.slice(9);
+        else if (page.startsWith("/cani/")) id = page.slice(6);
+        if (id) viewsMap[id] = (viewsMap[id] ?? 0) + count;
       }
     }
     if (result.list_complete) break;
     cursor = result.cursor;
   }
 
-  const imageUrls = new Set<string>();
-  const collectFromDog = (dog: Dog) => {
-    if (dog.primaryMediaKey) imageUrls.add(`/r2/${dog.primaryMediaKey}`);
-    for (const key of dog.mediaKeys ?? []) {
-      if (key) imageUrls.add(`/r2/${key}`);
+  // Collect all-time contacts per animal id
+  const contactsMap: Record<string, number> = {};
+  cursor = undefined;
+  while (true) {
+    const result = await c.env.KV.list({ prefix: "stats:contacts:", cursor });
+    for (const { name } of result.keys) {
+      const raw = await c.env.KV.get(name);
+      if (raw !== null) {
+        const id = name.slice("stats:contacts:".length);
+        contactsMap[id] = parseInt(raw, 10) || 0;
+      }
     }
-  };
+    if (result.list_complete) break;
+    cursor = result.cursor;
+  }
 
-  const dogsList = allData["dogs"];
-  if (Array.isArray(dogsList)) {
-    for (const dog of dogsList as Dog[]) collectFromDog(dog);
-  }
-  for (const [key, value] of Object.entries(allData)) {
-    if (key.startsWith("dog:") && value && typeof value === "object") {
-      collectFromDog(value as Dog);
+  // Build zip entries
+  type ZipEntries = Record<string, Uint8Array>;
+  const zipEntries: ZipEntries = {};
+
+  zipEntries["animals/dogs/dogs.json"] = strToU8(JSON.stringify(dogs, null, 2));
+  for (let i = 0; i < dogs.length; i++) {
+    for (const mediaKey of dogs[i].mediaKeys ?? []) {
+      if (!mediaKey) continue;
+      const obj = await c.env.MEDIA.get(mediaKey);
+      if (!obj) continue;
+      zipEntries[`animals/dogs/${dogFolders[i]}/${mediaKey}`] = new Uint8Array(await obj.arrayBuffer());
     }
   }
-  const banner = allData["banner:current"];
-  if (banner && typeof banner === "object") {
-    const url = (banner as Banner).imageUrl;
-    if (typeof url === "string" && url.startsWith("/r2/")) imageUrls.add(url);
+
+  zipEntries["animals/cats/cats.json"] = strToU8(JSON.stringify(cats, null, 2));
+  for (let i = 0; i < cats.length; i++) {
+    for (const mediaKey of cats[i].mediaKeys ?? []) {
+      if (!mediaKey) continue;
+      const obj = await c.env.MEDIA.get(mediaKey);
+      if (!obj) continue;
+      zipEntries[`animals/cats/${catFolders[i]}/${mediaKey}`] = new Uint8Array(await obj.arrayBuffer());
+    }
   }
+
+  // Statistics CSV
+  const csvEsc = (s: string) => `"${String(s ?? "").replace(/"/g, '""')}"`;
+  const csvHeader = "Nome,Razza,Tipo,Stato,Data aggiunta,Visite totali,Contatti totali\n";
+  const csvRows = allAnimals
+    .map((a) =>
+      [
+        csvEsc(a.name),
+        csvEsc(a.breed),
+        a.animal === "gatto" ? "Gatto" : "Cane",
+        a.status,
+        a.arrivalDate,
+        viewsMap[a.id] ?? 0,
+        contactsMap[a.id] ?? 0,
+      ].join(",")
+    )
+    .join("\n");
+  zipEntries["statistics.csv"] = strToU8(csvHeader + csvRows);
 
   const today = new Date().toISOString().slice(0, 10);
-  const readme =
-    `Canilo KV backup\n` +
-    `Timestamp: ${new Date().toISOString()}\n` +
-    `Schema version: 1\n\n` +
-    `Contents:\n` +
-    `  data.json              — full JSON dump of every KV entry (parsed where valid JSON).\n` +
-    `  images-manifest.json   — flat list of /r2/<key> URLs referenced by KV data.\n` +
-    `  README.txt             — this file.\n\n` +
-    `Image binaries are NOT included; only the URL inventory.\n`;
-
-  const zipped = zipSync({
-    "data.json": strToU8(JSON.stringify(allData, null, 2)),
-    "images-manifest.json": strToU8(JSON.stringify({ urls: [...imageUrls] }, null, 2)),
-    "README.txt": strToU8(readme),
-  });
+  const zipped = zipSync(zipEntries);
 
   return new Response(zipped, {
     status: 200,
