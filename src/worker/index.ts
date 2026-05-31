@@ -24,6 +24,7 @@ import {
   type SessionRecord,
 } from "../lib/kv";
 import type { Dog, Banner } from "../lib/kv";
+import type { AnimalType, Sex, Size, AgeCategory } from "../lib/types";
 import { getSiteConfig } from "../../config/site.config";
 import { fmtDate } from "../lib/format";
 import { ANIMAL_COLS, buildAnimalHeaders, animalToRow } from "../lib/excel-report";
@@ -320,14 +321,14 @@ app.post("/api/imagesVideo/upload", requireAuth, async (c) => {
  */
 app.post("/api/dogs", requireAuth, async (c) => {
   const body = await c.req.json<{
-    animal?: "cane" | "gatto";
+    animal?: AnimalType;
     name: string;
     breed: string;
     ageYears: number;
     ageMonths: number;
-    sex: "M" | "F";
-    size: "piccolo" | "medio" | "grande";
-    ageCategory: "cucciolo" | "adulto" | "anziano";
+    sex: Sex;
+    size: Size;
+    ageCategory: AgeCategory;
     description: string;
     isVaccinated: boolean;
     isSterilized: boolean;
@@ -498,7 +499,7 @@ app.get("/api/admin/backup", requireAuth, async (c) => {
   const uniqueVisitorsByDate: Record<string, number> = {};
   cursor = undefined;
   while (true) {
-    const result = await c.env.KV.list({ prefix: "stats:uniq:", cursor });
+    const result: KVNamespaceListResult<unknown, string> = await c.env.KV.list({ prefix: "stats:uniq:", cursor });
     for (const { name } of result.keys) {
       const raw = await c.env.KV.get(name);
       if (raw !== null) {

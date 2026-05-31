@@ -1,5 +1,5 @@
 import type { Dog, Banner } from "./types";
-export type { Banner } from "./types";
+export type { Banner, AnimalType, Sex, Size, AgeCategory, Status } from "./types";
 
 /**
  * Shelter display configuration returned by `GET /api/config`.
@@ -149,23 +149,10 @@ export async function updateBanner(banner: Banner): Promise<Banner> {
 }
 
 /** Payload for creating a new animal via `POST /api/dogs`. */
-export interface CreateDogPayload {
-  animal: "cane" | "gatto";
-  name: string;
-  breed: string;
-  ageYears: number;
-  ageMonths: number;
-  sex: "M" | "F";
-  size: "piccolo" | "medio" | "grande";
-  ageCategory: "cucciolo" | "adulto" | "anziano";
-  description: string;
-  isVaccinated: boolean;
-  isSterilized: boolean;
-  isMicrochipped: boolean;
-  personalityTags: string[];
-  arrivalDate: string;
-  mediaKeys: string[];
-}
+export type CreateDogPayload = Omit<
+  Dog,
+  "id" | "primaryMediaKey" | "status" | "isContacted" | "createdAt" | "updatedAt" | "statusHistory"
+>;
 
 /**
  * Uploads a single media file to R2 via the worker.
@@ -227,25 +214,10 @@ export async function removeDog(id: string): Promise<void> {
  * Payload for fully updating an existing animal via `PUT /api/admin/dogs/:id`.
  * All fields must be provided; the worker merges with timestamps automatically.
  */
-export interface UpdateDogPayload {
-  animal: "cane" | "gatto";
-  name: string;
-  breed: string;
-  ageYears: number;
-  ageMonths: number;
-  sex: "M" | "F";
-  size: "piccolo" | "medio" | "grande";
-  ageCategory: "cucciolo" | "adulto" | "anziano";
-  description: string;
-  isVaccinated: boolean;
-  isSterilized: boolean;
-  isMicrochipped: boolean;
-  personalityTags: string[];
-  arrivalDate: string;
-  mediaKeys: string[];
-  status: Dog["status"];
-  isContacted: boolean;
-}
+export type UpdateDogPayload = Omit<
+  Dog,
+  "id" | "primaryMediaKey" | "createdAt" | "updatedAt" | "statusHistory"
+>;
 
 /**
  * Updates an existing dog profile with the provided JSON payload.

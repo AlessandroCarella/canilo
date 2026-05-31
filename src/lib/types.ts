@@ -1,3 +1,9 @@
+export type AnimalType  = "cane" | "gatto";
+export type Sex         = "M" | "F";
+export type Size        = "piccolo" | "medio" | "grande";
+export type AgeCategory = "cucciolo" | "adulto" | "anziano";
+export type Status      = "disponibile" | "riservato" | "adottato";
+
 /**
  * A dog profile stored in the shelter's KV namespace.
  *
@@ -11,15 +17,15 @@ export interface Dog {
   /** UUID v4 assigned at creation. */
   id: string;
   /** "cane" for dogs, "gatto" for cats. Legacy records without this field are treated as "cane". */
-  animal: "cane" | "gatto";
+  animal: AnimalType;
   name: string;
   breed: string;
   ageYears: number;
   /** Additional months on top of `ageYears`. Useful for puppies under 1 year. */
   ageMonths: number;
-  sex: "M" | "F";
-  size: "piccolo" | "medio" | "grande";
-  ageCategory: "cucciolo" | "adulto" | "anziano";
+  sex: Sex;
+  size: Size;
+  ageCategory: AgeCategory;
   description: string;
   isVaccinated: boolean;
   isSterilized: boolean;
@@ -27,7 +33,7 @@ export interface Dog {
   personalityTags: string[];
   /** ISO date string (e.g. `"2024-03-15"`). */
   arrivalDate: string;
-  status: "disponibile" | "riservato" | "adottato";
+  status: Status;
   /** True once a visitor has opened the WhatsApp contact flow for this dog. */
   isContacted: boolean;
   /** R2 object key for the main listing photo. */
@@ -39,7 +45,7 @@ export interface Dog {
   /** ISO 8601 timestamp updated on every save. */
   updatedAt: string;
   /** Ordered log of status transitions. Each entry is the status transitioned *to* plus an ISO timestamp. Changes that are reversed within 12 hours are cancelled out and removed from the log. */
-  statusHistory?: Array<{ status: "disponibile" | "riservato" | "adottato"; changedAt: string }>;
+  statusHistory?: Array<{ status: Status; changedAt: string }>;
 }
 
 export interface Banner {
