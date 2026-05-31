@@ -1,170 +1,37 @@
-import { useState, useEffect, Fragment } from "react";
+import { useState } from "react";
 import type { CSSProperties } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import type { Dog } from "../../../lib/types";
-import { getAllDogs, updateDogStatus, removeDog } from "../../../lib/api";
-import { SIZE_LABELS, STATUS_LABELS } from "../../../lib/constants";
+import { STATUS_LABELS } from "../../../lib/constants";
 import { InstagramGenerator } from "../../components/InstagramGenerator";
-import { formatAge, fmtDate } from "../../../lib/format";
-import { PawIcon } from "../../components/icons";
 import { useIsWide } from "../../hooks/useIsWide";
-import { Toast, StatusBadge, AnimalTypeBadge } from "../../components/ui";
+import { Toast } from "../../components/ui";
+import { useDogs } from "./manage/useDogs";
+import DogsTableDesktop from "./manage/DogsTableDesktop";
+import DogsListMobile from "./manage/DogsListMobile";
 
-// ---- Types ----
+const STATUS_ORDER: Record<Dog["status"], number> = { riservato: 0, disponibile: 1, adottato: 2 };
 
-interface DeleteConfirm {
-  id: string;
-  name: string;
-}
-
-// ---- Sub-components ----
-
-/** Dog thumbnail with fallback paw placeholder on missing/broken image. */
-function DogThumbnail({ mediaKey, name, size = 48 }: { mediaKey: string; name: string; size?: number }) {
-  const [error, setError] = useState(false);
-
-  if (!mediaKey || error) {
-    return (
-      <div
-        style={{
-          width: size,
-          height: size,
-          background: "var(--color-warning-bg)",
-          borderRadius: "0.4rem",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flexShrink: 0,
-        }}
-      >
-        <PawIcon size={Math.round(size * 0.6)} color="var(--color-warning)" />
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src={`/r2/${mediaKey}`}
-      alt={name}
-      onError={() => setError(true)}
-      style={{ width: size, height: size, borderRadius: "0.4rem", objectFit: "cover", flexShrink: 0 }}
-    />
-  );
-}
-
-
-/** White chip showing a count and label with a color-coded left border. */
 function SummaryChip({ label, count, color }: { label: string; count: number; color: string }) {
   return (
-    <div
-      style={{
-        background: "#fff",
-        borderRadius: "0.5rem",
-        padding: "0.75rem 1.25rem",
-        boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
-        borderLeft: `4px solid ${color}`,
-        display: "flex",
-        alignItems: "baseline",
-        gap: "0.5rem",
-      }}
-    >
+    <div style={{ background: "#fff", borderRadius: "0.5rem", padding: "0.75rem 1.25rem", boxShadow: "0 1px 4px rgba(0,0,0,0.08)", borderLeft: `4px solid ${color}`, display: "flex", alignItems: "baseline", gap: "0.5rem" }}>
       <span style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--color-admin)" }}>{count}</span>
       <span style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>{label}</span>
     </div>
   );
 }
 
-
-/** Inline confirmation card shown before a destructive delete action. */
-function ConfirmDialog({
-  dogName,
-  onConfirm,
-  onCancel,
-}: {
-  dogName: string;
-  onConfirm: () => void;
-  onCancel: () => void;
-}) {
-  return (
-    <div
-      style={{
-        background: "#fff",
-        borderLeft: "4px solid #dc2626",
-        borderRadius: "0.5rem",
-        padding: "0.85rem 1rem",
-        marginTop: "0.5rem",
-        boxShadow: "0 1px 4px rgba(0,0,0,0.1)",
-      }}
-    >
-      <p style={{ margin: "0 0 0.75rem", color: "var(--color-admin)", fontSize: "0.875rem" }}>
-        Sei sicuro di voler rimuovere <strong>{dogName}</strong>? Questa azione è irreversibile.
-      </p>
-      <div style={{ display: "flex", gap: "0.5rem" }}>
-        <button
-          onClick={onCancel}
-          style={{
-            background: "none",
-            border: "1px solid #d1d5db",
-            borderRadius: "0.5rem",
-            padding: "0.35rem 0.75rem",
-            cursor: "pointer",
-            color: "var(--color-text-muted)",
-            fontSize: "0.8rem",
-          }}
-        >
-          Annulla
-        </button>
-        <button
-          onClick={onConfirm}
-          style={{
-            background: "var(--color-danger)",
-            border: "none",
-            borderRadius: "0.5rem",
-            padding: "0.35rem 0.75rem",
-            cursor: "pointer",
-            color: "#fff",
-            fontSize: "0.8rem",
-            fontWeight: 600,
-          }}
-        >
-          Elimina
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// ---- Main Component ----
-
 /**
  * Admin page listing all animal profiles with status management, inline delete
  * confirmation, edit navigation, and name/status/type filtering.
  */
 export default function AdminManageDogsPage() {
-  const navigate = useNavigate();
-  const [dogs, setDogs] = useState<Dog[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { dogs, loading, updatingId, deleteConfirm, setDeleteConfirm, toast, setToast, handleStatusChange, handleDelete } = useDogs();
   const [statusFilter, setStatusFilter] = useState<"" | Dog["status"]>("");
   const [animalTypeFilter, setAnimalTypeFilter] = useState<"" | "cane" | "gatto">("");
   const [nameSearch, setNameSearch] = useState("");
-  const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [deleteConfirm, setDeleteConfirm] = useState<DeleteConfirm | null>(null);
   const [instagramDog, setInstagramDog] = useState<Dog | null>(null);
-  const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const isDesktop = useIsWide();
-
-  useEffect(() => {
-    getAllDogs()
-      .then(setDogs)
-      .catch((err: unknown) => {
-        const msg = err instanceof Error ? err.message : "Errore sconosciuto";
-        setToast({ type: "error", message: msg });
-      })
-      .finally(() => setLoading(false));
-  }, []);
-
-
-  const STATUS_ORDER: Record<Dog["status"], number> = { riservato: 0, disponibile: 1, adottato: 2 };
 
   const filtered = dogs
     .filter((d) => statusFilter === "" || d.status === statusFilter)
@@ -176,111 +43,36 @@ export default function AdminManageDogsPage() {
     .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
 
   const disponibili = dogs.filter((d) => d.status === "disponibile").length;
-  const riservati = dogs.filter((d) => d.status === "riservato").length;
-  const adottati = dogs.filter((d) => d.status === "adottato").length;
+  const riservati   = dogs.filter((d) => d.status === "riservato").length;
+  const adottati    = dogs.filter((d) => d.status === "adottato").length;
 
-  async function handleStatusChange(id: string, status: Dog["status"]) {
-    setUpdatingId(id);
-    try {
-      const updated = await updateDogStatus(id, status);
-      setDogs((prev) => prev.map((d) => (d.id === id ? updated : d)));
-      setToast({ type: "success", message: "Stato aggiornato" });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Errore aggiornamento";
-      setToast({ type: "error", message: msg });
-    } finally {
-      setUpdatingId(null);
-    }
-  }
-
-  async function handleDelete(id: string) {
-    const prevDogs = dogs;
-    setDeleteConfirm(null);
-    setDogs((prev) => prev.filter((d) => d.id !== id));
-    try {
-      await removeDog(id);
-      setToast({ type: "success", message: "Cane rimosso con successo" });
-    } catch (err) {
-      setDogs(prevDogs);
-      const msg = err instanceof Error ? err.message : "Errore eliminazione";
-      setToast({ type: "error", message: msg });
-    }
-  }
-
-  const pillBase: CSSProperties = {
-    border: "1px solid #d1d5db",
-    borderRadius: "9999px",
-    padding: "0.35rem 0.9rem",
-    cursor: "pointer",
-    fontSize: "0.85rem",
-    fontWeight: 500,
-    background: "none",
-    whiteSpace: "normal",
-  };
-
+  const pillBase: CSSProperties = { border: "1px solid #d1d5db", borderRadius: "9999px", padding: "0.35rem 0.9rem", cursor: "pointer", fontSize: "0.85rem", fontWeight: 500, background: "none", whiteSpace: "normal" };
   function pillStyle(active: boolean): CSSProperties {
-    return active
-      ? { ...pillBase, background: "var(--color-admin)", color: "#fff", borderColor: "var(--color-admin)" }
-      : { ...pillBase, color: "var(--color-admin)" };
+    return active ? { ...pillBase, background: "var(--color-admin)", color: "#fff", borderColor: "var(--color-admin)" } : { ...pillBase, color: "var(--color-admin)" };
   }
 
-  const selectStyle: CSSProperties = {
-    border: "1px solid #d1d5db",
-    borderRadius: "0.4rem",
-    padding: "0.25rem 0.5rem",
-    fontSize: "0.8rem",
-    color: "var(--color-admin)",
-    cursor: "pointer",
-    background: "#fff",
-  };
-
-  const actionBtn: CSSProperties = {
-    border: "none",
-    borderRadius: "0.4rem",
-    padding: "0.3rem 0.65rem",
-    cursor: "pointer",
-    fontSize: "0.78rem",
-    fontWeight: 500,
-  };
+  const listProps = { filtered, updatingId, deleteConfirm, setDeleteConfirm, setInstagramDog, handleStatusChange, handleDelete };
 
   return (
     <main style={{ background: "var(--color-bg-base)", minHeight: "100vh" }}>
-      {/* Header */}
       <div style={{ background: "var(--color-admin)", padding: "2rem 1.5rem" }}>
         <div style={{ maxWidth: "960px", margin: "0 auto" }}>
-          <h1 style={{ color: "#fff", fontWeight: 800, fontSize: "1.75rem", margin: 0 }}>
-            Gestisci animali
-          </h1>
+          <h1 style={{ color: "#fff", fontWeight: 800, fontSize: "1.75rem", margin: 0 }}>Gestisci animali</h1>
         </div>
       </div>
 
       <div style={{ maxWidth: "960px", margin: "0 auto", padding: "2rem 1.5rem" }}>
-        {/* Summary strip */}
         <div style={{ display: "flex", gap: "1rem", marginBottom: "1.5rem", flexWrap: "wrap" }}>
           <SummaryChip label="disponibili" count={disponibili} color="var(--color-success)" />
-          <SummaryChip label="riservati" count={riservati} color="var(--color-accent)" />
-          <SummaryChip label="adottati" count={adottati} color="var(--color-text-muted)" />
+          <SummaryChip label="riservati"   count={riservati}   color="var(--color-accent)" />
+          <SummaryChip label="adottati"    count={adottati}    color="var(--color-text-muted)" />
         </div>
 
         {/* Filter bar */}
-        <div
-          style={{
-            background: "#fff",
-            borderRadius: "0.75rem",
-            padding: "1rem 1.5rem",
-            boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
-            marginBottom: "1.5rem",
-            display: "flex",
-            gap: "0.5rem",
-            flexWrap: "wrap",
-            alignItems: "center",
-          }}
-        >
+        <div style={{ background: "#fff", borderRadius: "0.75rem", padding: "1rem 1.5rem", boxShadow: "0 1px 4px rgba(0,0,0,0.08)", marginBottom: "1.5rem", display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
           <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--color-text-muted)" }}>Tipo:</span>
           {([["", "Tutti"], ["cane", "Cani"], ["gatto", "Gatti"]] as const).map(([val, label]) => (
-            <button key={val} style={pillStyle(animalTypeFilter === val)} onClick={() => setAnimalTypeFilter(val)}>
-              {label}
-            </button>
+            <button key={val} style={pillStyle(animalTypeFilter === val)} onClick={() => setAnimalTypeFilter(val)}>{label}</button>
           ))}
           <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--color-text-muted)", marginLeft: "0.5rem" }}>Stato:</span>
           {(["", "disponibile", "riservato", "adottato"] as const).map((s) => (
@@ -293,301 +85,34 @@ export default function AdminManageDogsPage() {
             placeholder="Cerca per nome…"
             value={nameSearch}
             onChange={(e) => setNameSearch(e.target.value)}
-            style={{
-              marginLeft: isDesktop ? "auto" : 0,
-              width: isDesktop ? undefined : "100%",
-              border: "1px solid #d1d5db",
-              borderRadius: "0.5rem",
-              padding: "0.4rem 0.75rem",
-              fontSize: "0.875rem",
-              color: "var(--color-admin)",
-              outline: "none",
-              minWidth: isDesktop ? "180px" : 0,
-              boxSizing: "border-box" as const,
-            }}
+            style={{ marginLeft: isDesktop ? "auto" : 0, width: isDesktop ? undefined : "100%", border: "1px solid #d1d5db", borderRadius: "0.5rem", padding: "0.4rem 0.75rem", fontSize: "0.875rem", color: "var(--color-admin)", outline: "none", minWidth: isDesktop ? "180px" : 0, boxSizing: "border-box" as const }}
           />
         </div>
 
-        {/* Loading */}
-        {loading && (
-          <div style={{ textAlign: "center", padding: "3rem", color: "var(--color-text-muted)" }}>
-            Caricamento…
-          </div>
-        )}
+        {loading && <div style={{ textAlign: "center", padding: "3rem", color: "var(--color-text-muted)" }}>Caricamento…</div>}
 
-        {/* Empty — no animals at all */}
         {!loading && dogs.length === 0 && (
-          <div
-            style={{
-              background: "#fff",
-              borderRadius: "0.75rem",
-              padding: "3rem",
-              textAlign: "center",
-              boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
-            }}
-          >
-            <p style={{ color: "var(--color-text-muted)", marginBottom: "1.25rem" }}>
-              Nessun animale presente. Inizia aggiungendo il primo!
-            </p>
-            <Link
-              to="/admin/aggiungi"
-              style={{
-                background: "var(--color-admin)",
-                color: "#fff",
-                borderRadius: "0.5rem",
-                padding: "0.5rem 1.25rem",
-                textDecoration: "none",
-                fontWeight: 600,
-                fontSize: "0.9rem",
-              }}
-            >
-              Aggiungi animale
-            </Link>
+          <div style={{ background: "#fff", borderRadius: "0.75rem", padding: "3rem", textAlign: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.08)" }}>
+            <p style={{ color: "var(--color-text-muted)", marginBottom: "1.25rem" }}>Nessun animale presente. Inizia aggiungendo il primo!</p>
+            <Link to="/admin/aggiungi" style={{ background: "var(--color-admin)", color: "#fff", borderRadius: "0.5rem", padding: "0.5rem 1.25rem", textDecoration: "none", fontWeight: 600, fontSize: "0.9rem" }}>Aggiungi animale</Link>
           </div>
         )}
 
-        {/* Empty — filter match */}
         {!loading && dogs.length > 0 && filtered.length === 0 && (
-          <div
-            style={{
-              background: "#fff",
-              borderRadius: "0.75rem",
-              padding: "2rem",
-              textAlign: "center",
-              boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
-              color: "var(--color-text-muted)",
-            }}
-          >
+          <div style={{ background: "#fff", borderRadius: "0.75rem", padding: "2rem", textAlign: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.08)", color: "var(--color-text-muted)" }}>
             Nessun animale trovato con i filtri selezionati.
           </div>
         )}
 
-        {/* Desktop table */}
-        {!loading && isDesktop && filtered.length > 0 && (
-          <div
-            style={{
-              background: "#fff",
-              borderRadius: "0.75rem",
-              boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
-              overflow: "hidden",
-            }}
-          >
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem" }}>
-              <thead>
-                <tr style={{ background: "var(--color-bg-surface)", borderBottom: "1px solid #e5e7eb" }}>
-                  {["", "Nome", "Tipo", "Età", "Taglia", "Stato", "", "Aggiunto", "Azioni"].map((h, i) => (
-                    <th
-                      key={i}
-                      style={{
-                        padding: "0.75rem 1rem",
-                        textAlign: "left",
-                        fontWeight: 600,
-                        color: "var(--color-text-muted)",
-                        fontSize: "0.75rem",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.04em",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((dog) => (
-                  <Fragment key={dog.id}>
-                    <tr style={{ borderBottom: "1px solid #f3f4f6" }}>
-                      <td style={{ padding: "0.75rem 1rem", width: "60px" }}>
-                        <DogThumbnail mediaKey={dog.primaryMediaKey} name={dog.name} />
-                      </td>
-                      <td style={{ padding: "0.75rem 1rem" }}>
-                        <div style={{ fontWeight: 700, color: "var(--color-admin)" }}>{dog.name}</div>
-                        <div style={{ color: "var(--color-text-muted)", fontSize: "0.8rem" }}>{dog.breed || "—"}</div>
-                      </td>
-                      <td style={{ padding: "0.75rem 1rem" }}>
-                        <AnimalTypeBadge animal={dog.animal} />
-                      </td>
-                      <td style={{ padding: "0.75rem 1rem", color: "var(--color-text-primary)", whiteSpace: "nowrap" }}>
-                        {formatAge(dog.ageYears, dog.ageMonths)}
-                      </td>
-                      <td style={{ padding: "0.75rem 1rem", color: "var(--color-text-primary)" }}>
-                        {SIZE_LABELS[dog.size]}
-                      </td>
-                      <td style={{ padding: "0.75rem 1rem" }}>
-                        <StatusBadge status={dog.status} />
-                      </td>
-                      <td style={{ padding: "0.75rem 0.5rem", textAlign: "center" }}>
-                        {dog.isContacted ? "•" : ""}
-                      </td>
-                      <td style={{ padding: "0.75rem 1rem", color: "var(--color-text-muted)", fontSize: "0.8rem", whiteSpace: "nowrap" }}>
-                        {fmtDate(dog.arrivalDate)}
-                      </td>
-                      <td style={{ padding: "0.75rem 1rem" }}>
-                        <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center" }}>
-                          <select
-                            value={dog.status}
-                            disabled={updatingId === dog.id}
-                            onChange={(e) =>
-                              handleStatusChange(dog.id, e.target.value as Dog["status"])
-                            }
-                            style={selectStyle}
-                          >
-                            <option value="disponibile">Disponibile</option>
-                            <option value="riservato">Riservato</option>
-                            <option value="adottato">Adottato</option>
-                          </select>
-                          <button
-                            onClick={() => navigate(`/admin/modifica/${dog.id}`)}
-                            style={{ ...actionBtn, background: "var(--color-info-bg)", color: "var(--color-admin)" }}
-                          >
-                            Modifica
-                          </button>
-                          <button
-                            onClick={() => setInstagramDog(dog)}
-                            style={{ ...actionBtn, background: "var(--color-warning-bg)", color: "var(--color-warning)" }}
-                          >
-                            Instagram
-                          </button>
-                          <button
-                            onClick={() =>
-                              setDeleteConfirm(
-                                deleteConfirm?.id === dog.id ? null : { id: dog.id, name: dog.name }
-                              )
-                            }
-                            style={{ ...actionBtn, background: "var(--color-danger-bg)", color: "var(--color-danger)" }}
-                          >
-                            Elimina
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    {deleteConfirm?.id === dog.id && (
-                      <tr>
-                        <td colSpan={9} style={{ padding: "0 1rem 0.75rem" }}>
-                          <ConfirmDialog
-                            dogName={dog.name}
-                            onConfirm={() => handleDelete(dog.id)}
-                            onCancel={() => setDeleteConfirm(null)}
-                          />
-                        </td>
-                      </tr>
-                    )}
-                  </Fragment>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {/* Mobile card list */}
-        {!loading && !isDesktop && filtered.length > 0 && (
-          <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-            {filtered.map((dog) => (
-              <div
-                key={dog.id}
-                style={{
-                  background: "#fff",
-                  borderRadius: "0.75rem",
-                  boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
-                  overflow: "hidden",
-                }}
-              >
-                <div style={{ display: "flex", gap: "1rem", padding: "1rem", alignItems: "flex-start" }}>
-                  <DogThumbnail mediaKey={dog.primaryMediaKey} name={dog.name} size={64} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem" }}>
-                      <div>
-                        <div style={{ fontWeight: 700, color: "var(--color-admin)", fontSize: "1rem" }}>
-                          {dog.name}
-                        </div>
-                        <div style={{ color: "var(--color-text-muted)", fontSize: "0.8rem" }}>{dog.breed || "—"}</div>
-                      </div>
-                      <StatusBadge status={dog.status} />
-                    </div>
-                    <div
-                      style={{
-                        marginTop: "0.4rem",
-                        display: "flex",
-                        gap: "0.5rem",
-                        fontSize: "0.8rem",
-                        color: "var(--color-text-muted)",
-                        flexWrap: "wrap",
-                        alignItems: "center",
-                      }}
-                    >
-                      <AnimalTypeBadge animal={dog.animal} />
-                      <span>{formatAge(dog.ageYears, dog.ageMonths)}</span>
-                      <span>{SIZE_LABELS[dog.size]}</span>
-                      <span>Aggiunto: {fmtDate(dog.arrivalDate)}</span>
-                    </div>
-                  </div>
-                </div>
-                <div
-                  style={{
-                    borderTop: "1px solid #f3f4f6",
-                    padding: "0.75rem 1rem",
-                    display: "flex",
-                    gap: "0.5rem",
-                    flexWrap: "wrap",
-                    alignItems: "center",
-                  }}
-                >
-                  <select
-                    value={dog.status}
-                    disabled={updatingId === dog.id}
-                    onChange={(e) =>
-                      handleStatusChange(dog.id, e.target.value as Dog["status"])
-                    }
-                    style={selectStyle}
-                  >
-                    <option value="disponibile">Disponibile</option>
-                    <option value="riservato">Riservato</option>
-                    <option value="adottato">Adottato</option>
-                  </select>
-                  <button
-                    onClick={() => navigate(`/admin/modifica/${dog.id}`)}
-                    style={{ ...actionBtn, background: "var(--color-info-bg)", color: "var(--color-admin)" }}
-                  >
-                    ✏️ Modifica
-                  </button>
-                  <button
-                    onClick={() => setInstagramDog(dog)}
-                    style={{ ...actionBtn, background: "var(--color-warning-bg)", color: "var(--color-warning)" }}
-                  >
-                    📸 Instagram
-                  </button>
-                  <button
-                    onClick={() =>
-                      setDeleteConfirm(
-                        deleteConfirm?.id === dog.id ? null : { id: dog.id, name: dog.name }
-                      )
-                    }
-                    style={{ ...actionBtn, background: "var(--color-danger-bg)", color: "var(--color-danger)" }}
-                  >
-                    🗑️ Elimina
-                  </button>
-                </div>
-                {deleteConfirm?.id === dog.id && (
-                  <div style={{ padding: "0 1rem 0.75rem" }}>
-                    <ConfirmDialog
-                      dogName={dog.name}
-                      onConfirm={() => handleDelete(dog.id)}
-                      onCancel={() => setDeleteConfirm(null)}
-                    />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+        {!loading && filtered.length > 0 && (
+          isDesktop
+            ? <DogsTableDesktop {...listProps} />
+            : <DogsListMobile  {...listProps} />
         )}
       </div>
 
       <Toast toast={toast} onDismiss={() => setToast(null)} />
-
-      {instagramDog && (
-        <InstagramGenerator dog={instagramDog} onClose={() => setInstagramDog(null)} />
-      )}
+      {instagramDog && <InstagramGenerator dog={instagramDog} onClose={() => setInstagramDog(null)} />}
     </main>
   );
 }

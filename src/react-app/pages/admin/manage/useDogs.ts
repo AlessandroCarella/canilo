@@ -1,0 +1,63 @@
+import { useState, useEffect } from "react";
+import type { Dog } from "../../../../lib/types";
+import { getAllDogs, updateDogStatus, removeDog } from "../../../../lib/api";
+
+export interface DeleteConfirm { id: string; name: string; }
+
+export function useDogs() {
+  const [dogs, setDogs] = useState<Dog[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<DeleteConfirm | null>(null);
+  const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
+
+  useEffect(() => {
+    getAllDogs()
+      .then(setDogs)
+      .catch((err: unknown) => {
+        const msg = err instanceof Error ? err.message : "Errore sconosciuto";
+        setToast({ type: "error", message: msg });
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  async function handleStatusChange(id: string, status: Dog["status"]) {
+    setUpdatingId(id);
+    try {
+      const updated = await updateDogStatus(id, status);
+      setDogs((prev) => prev.map((d) => (d.id === id ? updated : d)));
+      setToast({ type: "success", message: "Stato aggiornato" });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Errore aggiornamento";
+      setToast({ type: "error", message: msg });
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
+  async function handleDelete(id: string) {
+    const snapshot = dogs;
+    setDeleteConfirm(null);
+    setDogs((prev) => prev.filter((d) => d.id !== id));
+    try {
+      await removeDog(id);
+      setToast({ type: "success", message: "Animale rimosso con successo" });
+    } catch (err) {
+      setDogs(snapshot);
+      const msg = err instanceof Error ? err.message : "Errore eliminazione";
+      setToast({ type: "error", message: msg });
+    }
+  }
+
+  return {
+    dogs,
+    loading,
+    updatingId,
+    deleteConfirm,
+    setDeleteConfirm,
+    toast,
+    setToast,
+    handleStatusChange,
+    handleDelete,
+  };
+}
