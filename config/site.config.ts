@@ -18,6 +18,7 @@ export interface SiteEnv {
 
 import type { SiteConfig } from "../src/lib/types";
 export type { SiteConfig } from "../src/lib/types";
+import { SHELTER_INFO } from "../src/lib/shelter";
 
 /**
  * Builds a fully-typed {@link SiteConfig} from the Cloudflare Workers environment
@@ -40,9 +41,9 @@ export type { SiteConfig } from "../src/lib/types";
  */
 export function getSiteConfig(env: SiteEnv): SiteConfig {
   return {
-    shelterName: env.SHELTER_NAME ?? "Canile Sanitario Bari",
-    shelterAddress: env.SHELTER_ADDRESS ?? "Via dei Fiordalisi 24 Zona industriale",
-    shelterCity: env.SHELTER_CITY ?? "Bari",
+    shelterName: env.SHELTER_NAME ?? SHELTER_INFO.name,
+    shelterAddress: env.SHELTER_ADDRESS ?? SHELTER_INFO.address,
+    shelterCity: env.SHELTER_CITY ?? SHELTER_INFO.city,
     whatsappNumber: env.WHATSAPP_NUMBER ?? "393518053605",
     whatsappDefaultMessage:
       env.WHATSAPP_DEFAULT_MESSAGE ??
