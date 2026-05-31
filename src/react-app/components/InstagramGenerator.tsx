@@ -5,6 +5,46 @@ import type { SiteConfig } from "../../lib/api";
 import { getSiteConfig } from "../../lib/api";
 import { buildCaption } from "./instagram/captionBuilder";
 
+// ─── Module-level styles ──────────────────────────────────────────────────────
+
+const overlayStyle: CSSProperties = {
+  position: "fixed",
+  top: 0, left: 0, right: 0, bottom: 0,
+  background: "rgba(0,0,0,0.5)",
+  zIndex: 1000,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  padding: "1rem",
+  overflowY: "auto",
+};
+
+const panelStyle: CSSProperties = {
+  background: "#fff",
+  borderRadius: "16px",
+  maxWidth: "560px",
+  width: "100%",
+  maxHeight: "90vh",
+  overflowY: "auto",
+  boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
+  display: "flex",
+  flexDirection: "column",
+};
+
+const sectionStyle: CSSProperties = {
+  padding: "1.25rem 1.5rem",
+  borderBottom: "1px solid #f3f4f6",
+};
+
+const labelStyle: CSSProperties = {
+  fontSize: "0.75rem",
+  fontWeight: 700,
+  color: "#6b7280",
+  textTransform: "uppercase",
+  letterSpacing: "0.06em",
+  margin: "0 0 0.75rem",
+};
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 /**
@@ -39,44 +79,6 @@ export function InstagramGenerator({ dog, onClose }: { dog: Dog; onClose: () => 
 
 
   const previewLines = fullText.split("\n").filter((l) => l.trim() && !l.startsWith("#")).slice(0, 2).join(" ");
-
-  const overlayStyle: CSSProperties = {
-    position: "fixed",
-    top: 0, left: 0, right: 0, bottom: 0,
-    background: "rgba(0,0,0,0.5)",
-    zIndex: 1000,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: "1rem",
-    overflowY: "auto",
-  };
-
-  const panelStyle: CSSProperties = {
-    background: "#fff",
-    borderRadius: "16px",
-    maxWidth: "560px",
-    width: "100%",
-    maxHeight: "90vh",
-    overflowY: "auto",
-    boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-    display: "flex",
-    flexDirection: "column",
-  };
-
-  const sectionStyle: CSSProperties = {
-    padding: "1.25rem 1.5rem",
-    borderBottom: "1px solid #f3f4f6",
-  };
-
-  const labelStyle: CSSProperties = {
-    fontSize: "0.75rem",
-    fontWeight: 700,
-    color: "#6b7280",
-    textTransform: "uppercase",
-    letterSpacing: "0.06em",
-    margin: "0 0 0.75rem",
-  };
 
   async function downloadImage(key: string, index: number) {
     const res = await fetch(`/r2/${key}`);

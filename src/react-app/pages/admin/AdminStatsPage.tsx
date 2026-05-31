@@ -17,9 +17,25 @@ import { useIsWide } from "../../hooks/useIsWide";
 import { useStats } from "./stats/useStats";
 import { exportStats } from "./stats/exportStats";
 
-// ─── Module-level constants ───────────────────────────────────────────────────
+// ─── Module-level constants and styles ───────────────────────────────────────
 
 const TODAY = new Date().toISOString().slice(0, 10);
+
+const sectionCard: CSSProperties = {
+  background: "#fff",
+  borderRadius: "12px",
+  padding: "1.5rem",
+  marginBottom: "1.5rem",
+  boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
+};
+
+const sectionTitle: CSSProperties = {
+  color: "var(--color-admin)",
+  fontWeight: 800,
+  fontSize: "1.1rem",
+  marginTop: 0,
+  marginBottom: "1rem",
+};
 
 function daysAgoStr(n: number): string {
   return new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
@@ -243,24 +259,6 @@ export default function AdminStatsPage() {
       })),
     [stats, dateRange]
   );
-
-  // ── Styles ──────────────────────────────────────────────────────────────────
-
-  const sectionCard: CSSProperties = {
-    background: "#fff",
-    borderRadius: "12px",
-    padding: "1.5rem",
-    marginBottom: "1.5rem",
-    boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
-  };
-
-  const sectionTitle: CSSProperties = {
-    color: "var(--color-admin)",
-    fontWeight: 800,
-    fontSize: "1.1rem",
-    marginTop: 0,
-    marginBottom: "1rem",
-  };
 
   // ── Render ──────────────────────────────────────────────────────────────────
 
