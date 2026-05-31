@@ -1,17 +1,18 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import type { Dog } from "../../../lib/types";
-import { getDogById, uploadMedia, adminUpdateDog } from "../../../lib/api";
+import { getDogById, adminUpdateDog } from "../../../lib/api";
 import { PERSONALITY_TAGS } from "../../../lib/constants";
 import { InstagramGenerator } from "../../components/InstagramGenerator";
 import {
-  type MediaItem,
   SectionCard,
   MediaUploader,
   Toast,
   DogFormBody,
   useDogForm,
 } from "../../components/admin/DogFormComponents";
+import { useMediaUpload } from "../../components/admin/useMediaUpload";
+import ExistingMediaSection from "../../components/admin/ExistingMediaSection";
 
 export default function AdminEditDogPage() {
   const { id } = useParams<{ id: string }>();
@@ -29,7 +30,7 @@ export default function AdminEditDogPage() {
   } = form;
 
   const [existingKeys, setExistingKeys] = useState<string[]>([]);
-  const [newMediaItems, setNewMediaItems] = useState<MediaItem[]>([]);
+  const newMedia = useMediaUpload();
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -55,7 +56,7 @@ export default function AdminEditDogPage() {
         setIsMicrochipped(d.isMicrochipped);
         setDescription(d.description);
         setArrivalDate(d.arrivalDate);
-        setExistingKeys(d.mediaKeys);
+        setExistingKeys(d.mediaKeys ?? []);
         setSelectedTags(d.personalityTags.filter((t) => PERSONALITY_TAGS.includes(t)));
         setCustomTags(d.personalityTags.filter((t) => !PERSONALITY_TAGS.includes(t)));
       })
@@ -68,48 +69,9 @@ export default function AdminEditDogPage() {
     setDescription, setArrivalDate, setSelectedTags, setCustomTags,
   ]);
 
-  function handleFilesSelected(files: FileList) {
-    const totalExisting = existingKeys.length + newMediaItems.length;
-    const newFiles = Array.from(files).slice(0, 10 - totalExisting);
-    if (newFiles.length === 0) return;
-    const newItems: MediaItem[] = newFiles.map((file) => ({
-      localId: crypto.randomUUID(),
-      file,
-      key: null,
-      status: "uploading",
-      errorMsg: "",
-    }));
-    setNewMediaItems((prev) => [...prev, ...newItems]);
-    newItems.forEach((item) => {
-      uploadMedia(item.file)
-        .then(({ key }) =>
-          setNewMediaItems((prev) =>
-            prev.map((m) => (m.localId === item.localId ? { ...m, key, status: "done" } : m))
-          )
-        )
-        .catch((err: unknown) => {
-          const msg = err instanceof Error ? err.message : "Errore sconosciuto";
-          setNewMediaItems((prev) =>
-            prev.map((m) => (m.localId === item.localId ? { ...m, status: "error", errorMsg: msg } : m))
-          );
-        });
-    });
-  }
-
   function handleMoveExisting(key: string, dir: -1 | 1) {
     setExistingKeys((prev) => {
       const idx = prev.indexOf(key);
-      const next = [...prev];
-      const target = idx + dir;
-      if (target < 0 || target >= next.length) return prev;
-      [next[idx], next[target]] = [next[target], next[idx]];
-      return next;
-    });
-  }
-
-  function handleMoveNew(localId: string, dir: -1 | 1) {
-    setNewMediaItems((prev) => {
-      const idx = prev.findIndex((m) => m.localId === localId);
       const next = [...prev];
       const target = idx + dir;
       if (target < 0 || target >= next.length) return prev;
@@ -122,14 +84,14 @@ export default function AdminEditDogPage() {
     if (!dog) return;
     const newErrors: Record<string, string> = {};
     if (!form.name.trim()) newErrors.name = "Il nome è obbligatorio";
-    if (newMediaItems.some((m) => m.status === "uploading"))
+    if (newMedia.items.some((m) => m.status === "uploading"))
       newErrors.media = "Attendi il completamento del caricamento";
     if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
 
     setErrors({});
     setSubmitting(true);
     try {
-      const newKeys = newMediaItems.filter((m) => m.status === "done" && m.key).map((m) => m.key!);
+      const newKeys = newMedia.items.filter((m) => m.status === "done" && m.key).map((m) => m.key!);
       const updated = await adminUpdateDog(id!, {
         animal: form.animalType,
         name: form.name.trim(),
@@ -188,91 +150,22 @@ export default function AdminEditDogPage() {
       </div>
 
       <div style={{ maxWidth: "800px", margin: "2rem auto", padding: "0 1.5rem" }}>
-        {existingKeys.length > 0 && (
-          <SectionCard title="Foto/video esistenti">
-            <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", margin: "0 0 0.75rem" }}>
-              Prima foto = immagine principale. Clicca × per rimuovere.
-            </p>
-            <div style={{ display: "flex", flexDirection: "column" as const, gap: "0.5rem" }}>
-              {existingKeys.map((key, i) => {
-                const isVideo = /\.(mp4|mov|webm|avi)$/i.test(key);
-                return (
-                  <div
-                    key={key}
-                    style={{
-                      display: "flex", alignItems: "center", gap: "0.75rem",
-                      background: "var(--color-bg-surface)", borderRadius: "0.5rem", padding: "0.6rem 0.75rem",
-                      border: "1px solid #e5e7eb",
-                    }}
-                  >
-                    {isVideo ? (
-                      <div style={{ width: "48px", height: "48px", background: "var(--color-border)", borderRadius: "0.375rem",
-                        display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-muted)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <rect x="2" y="7" width="15" height="10" rx="2"/><path d="M17 9l5-2v10l-5-2V9z"/>
-                        </svg>
-                      </div>
-                    ) : (
-                      <img src={`/r2/${key}`} alt={`media-${i}`}
-                        style={{ width: "48px", height: "48px", objectFit: "cover", borderRadius: "0.375rem", flexShrink: 0 }}
-                      />
-                    )}
-                    <div style={{
-                      flex: 1, minWidth: 0, fontSize: "0.85rem", color: "var(--color-admin)", fontWeight: 500,
-                      overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const,
-                    }}>
-                      {i === 0 && (
-                        <span style={{
-                          background: "var(--color-accent)", color: "#fff", fontSize: "0.7rem", fontWeight: 700,
-                          borderRadius: "9999px", padding: "0.1rem 0.45rem", marginRight: "0.4rem",
-                        }}>
-                          Principale
-                        </span>
-                      )}
-                      {key}
-                    </div>
-                    <div style={{ display: "flex", gap: "0.3rem", flexShrink: 0 }}>
-                      <button
-                        onClick={() => handleMoveExisting(key, -1)} disabled={i === 0} title="Sposta su"
-                        style={{
-                          padding: "0.25rem 0.45rem", background: "none", border: "1px solid #d1d5db",
-                          borderRadius: "0.375rem", cursor: i === 0 ? "default" : "pointer",
-                          color: i === 0 ? "var(--color-border-strong)" : "var(--color-text-muted)", fontSize: "0.8rem", fontWeight: 700,
-                        }}
-                      >↑</button>
-                      <button
-                        onClick={() => handleMoveExisting(key, 1)} disabled={i === existingKeys.length - 1} title="Sposta giù"
-                        style={{
-                          padding: "0.25rem 0.45rem", background: "none", border: "1px solid #d1d5db",
-                          borderRadius: "0.375rem", cursor: i === existingKeys.length - 1 ? "default" : "pointer",
-                          color: i === existingKeys.length - 1 ? "var(--color-border-strong)" : "var(--color-text-muted)", fontSize: "0.8rem", fontWeight: 700,
-                        }}
-                      >↓</button>
-                      <button
-                        onClick={() => setExistingKeys((prev) => prev.filter((k) => k !== key))} title="Rimuovi"
-                        style={{
-                          padding: "0.25rem 0.5rem", background: "none", border: "1px solid #fca5a5",
-                          borderRadius: "0.375rem", cursor: "pointer", color: "var(--color-danger)", fontSize: "0.8rem", fontWeight: 700,
-                        }}
-                      >×</button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </SectionCard>
-        )}
+        <ExistingMediaSection
+          keys={existingKeys}
+          onMove={handleMoveExisting}
+          onRemove={(key) => setExistingKeys((prev) => prev.filter((k) => k !== key))}
+        />
 
         <SectionCard title="Aggiungi nuove foto/video">
           {errors.media && (
             <p style={{ color: "var(--color-danger)", fontSize: "0.85rem", margin: "0 0 0.75rem" }}>{errors.media}</p>
           )}
           <MediaUploader
-            items={newMediaItems}
-            onFilesSelected={handleFilesSelected}
-            onRemove={(id) => setNewMediaItems((prev) => prev.filter((m) => m.localId !== id))}
-            onMoveUp={(id) => handleMoveNew(id, -1)}
-            onMoveDown={(id) => handleMoveNew(id, 1)}
+            items={newMedia.items}
+            onFilesSelected={(f) => newMedia.addFiles(f, existingKeys.length)}
+            onRemove={newMedia.remove}
+            onMoveUp={(id) => newMedia.move(id, -1)}
+            onMoveDown={(id) => newMedia.move(id, 1)}
           />
         </SectionCard>
 
