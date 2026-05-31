@@ -1,7 +1,6 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import * as XLSX from "xlsx";
 import {
   BarChart,
   Bar,
@@ -13,13 +12,10 @@ import {
   Line,
   ResponsiveContainer,
 } from "recharts";
-import type { Dog } from "../../../lib/types";
-import type { StatsResponse } from "../../../lib/api";
-import { getAllDogs, adminGetStats } from "../../../lib/api";
-
 import { fmtDate } from "../../../lib/format";
-import { ANIMAL_COLS, buildAnimalHeaders, animalToRow } from "../../../lib/excel-report";
 import { useIsWide } from "../../hooks/useIsWide";
+import { useStats } from "./stats/useStats";
+import { exportStats } from "./stats/exportStats";
 
 // ─── Module-level constants ───────────────────────────────────────────────────
 
@@ -38,34 +34,6 @@ function buildDateRange(from: string, to: string): string[] {
     cur.setUTCDate(cur.getUTCDate() + 1);
   }
   return dates;
-}
-
-// ─── Custom hook ──────────────────────────────────────────────────────────────
-
-function useStats(
-  from: string,
-  to: string
-): { dogs: Dog[]; stats: StatsResponse | null; loading: boolean; error: string | null } {
-  const [dogs, setDogs] = useState<Dog[]>([]);
-  const [stats, setStats] = useState<StatsResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setLoading(true);
-    setError(null);
-    Promise.all([getAllDogs(), adminGetStats(from, to)])
-      .then(([d, s]) => {
-        setDogs(d);
-        setStats(s);
-      })
-      .catch((err: unknown) =>
-        setError(err instanceof Error ? err.message : String(err))
-      )
-      .finally(() => setLoading(false));
-  }, [from, to]);
-
-  return { dogs, stats, loading, error };
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -196,68 +164,6 @@ function CloudflareCard() {
       </a>
     </div>
   );
-}
-
-// ─── Excel export helper ──────────────────────────────────────────────────────
-
-function exportExcel(
-  dogs: Dog[],
-  stats: StatsResponse | null,
-  dogViewTotals: Record<string, number>,
-  dailyViews: { date: string; visite: number; visitatori: number }[],
-  dateRange: string[],
-  fromInput: string,
-  toInput: string,
-  disponibili: number,
-  riservati: number,
-  adottati: number,
-  totalContacts: number
-): void {
-  const wb = XLSX.utils.book_new();
-
-  // Sheet 1 — Riepilogo
-  const totalVisite = dailyViews.reduce((s, d) => s + d.visite, 0);
-  const totalVisitatori = dailyViews.reduce((s, d) => s + d.visitatori, 0);
-  const summaryData = [
-    ["Periodo", `${fmtDate(fromInput)} → ${fmtDate(toInput)}`],
-    ["Giorni", dateRange.length],
-    [],
-    ["Animali disponibili", disponibili],
-    ["Animali riservati", riservati],
-    ["Animali adottati", adottati],
-    [],
-    ["Pagine visitate (totale periodo)", totalVisite],
-    ["Visitatori unici (totale periodo)", totalVisitatori],
-    ["Clic sul bottone contatta (totale periodo)", totalContacts],
-  ];
-  const wsRiepilogo = XLSX.utils.aoa_to_sheet(summaryData);
-  wsRiepilogo["!cols"] = [{ wch: 42 }, { wch: 24 }];
-  XLSX.utils.book_append_sheet(wb, wsRiepilogo, "Riepilogo");
-
-  // Sheet 2 — Visite giornaliere
-  const dailyHeaders = ["Data", "Pagine visitate", "Visitatori unici"];
-  const dailyRows = dailyViews.map((d) => [d.date, d.visite, d.visitatori]);
-  const wsDaily = XLSX.utils.aoa_to_sheet([dailyHeaders, ...dailyRows]);
-  wsDaily["!cols"] = [{ wch: 12 }, { wch: 18 }, { wch: 18 }];
-  XLSX.utils.book_append_sheet(wb, wsDaily, "Visite giornaliere");
-
-  // Sheets 3 & 4 — Cani / Gatti
-  const headers = buildAnimalHeaders("nel periodo");
-  const wsCani = XLSX.utils.aoa_to_sheet([
-    headers,
-    ...dogs.filter((d) => d.animal !== "gatto").map((d) => animalToRow(d, dogViewTotals[d.id] ?? 0, stats?.contacts[d.id] ?? 0)),
-  ]);
-  wsCani["!cols"] = ANIMAL_COLS;
-  XLSX.utils.book_append_sheet(wb, wsCani, "Cani");
-
-  const wsGatti = XLSX.utils.aoa_to_sheet([
-    headers,
-    ...dogs.filter((d) => d.animal === "gatto").map((d) => animalToRow(d, dogViewTotals[d.id] ?? 0, stats?.contacts[d.id] ?? 0)),
-  ]);
-  wsGatti["!cols"] = ANIMAL_COLS;
-  XLSX.utils.book_append_sheet(wb, wsGatti, "Gatti");
-
-  XLSX.writeFile(wb, "canilo-statistiche.xlsx");
 }
 
 // ─── Page component ───────────────────────────────────────────────────────────
@@ -637,19 +543,7 @@ export default function AdminStatsPage() {
             <div style={{ textAlign: "center", marginTop: "0.5rem", marginBottom: "2rem" }}>
               <button
                 onClick={() =>
-                  exportExcel(
-                    dogs,
-                    stats,
-                    dogViewTotals,
-                    dailyViews,
-                    dateRange,
-                    fromInput,
-                    toInput,
-                    disponibili,
-                    riservati,
-                    adottati,
-                    totalContacts
-                  )
+                  exportStats({ dogs, stats, dogViewTotals, dailyViews, dateRange, fromInput, toInput, disponibili, riservati, adottati, totalContacts })
                 }
                 style={{
                   padding: "0.75rem 2rem",
