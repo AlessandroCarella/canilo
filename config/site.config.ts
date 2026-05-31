@@ -16,29 +16,8 @@ export interface SiteEnv {
   WHATSAPP_DEFAULT_MESSAGE?: string;
 }
 
-/**
- * Typed configuration object used throughout the application.
- * All fields are guaranteed to be non-null strings — either from the
- * environment or from the built-in fallback defaults.
- */
-export interface SiteConfig {
-  /** Display name of the shelter shown in the header and page title. */
-  shelterName: string;
-  /** Street address displayed in the footer and contact section. */
-  shelterAddress: string;
-  /** City name displayed alongside the address. */
-  shelterCity: string;
-  /**
-   * WhatsApp contact number in international format without the leading `+`
-   * (e.g. `"393331234567"`). Used to construct `wa.me` deep-links.
-   */
-  whatsappNumber: string;
-  /**
-   * URL-encoded default message pre-filled in the WhatsApp chat window
-   * when a visitor taps the adoption CTA button.
-   */
-  whatsappDefaultMessage: string;
-}
+import type { SiteConfig } from "../src/lib/types";
+export type { SiteConfig } from "../src/lib/types";
 
 /**
  * Builds a fully-typed {@link SiteConfig} from the Cloudflare Workers environment

@@ -1,3 +1,20 @@
+/**
+ * Typed configuration object used throughout the application.
+ * Canonical definition — both api.ts (client) and site.config.ts (worker) import from here.
+ */
+export interface SiteConfig {
+  /** Display name of the shelter shown in the header and page title. */
+  shelterName: string;
+  /** Street address displayed in the footer and contact section. */
+  shelterAddress: string;
+  /** City name displayed alongside the address. */
+  shelterCity: string;
+  /** WhatsApp contact number in international format without the leading `+` (e.g. `"393331234567"`). */
+  whatsappNumber: string;
+  /** URL-encoded default message pre-filled in the WhatsApp chat window. */
+  whatsappDefaultMessage: string;
+}
+
 export type AnimalType  = "cane" | "gatto";
 export type Sex         = "M" | "F";
 export type Size        = "piccolo" | "medio" | "grande";

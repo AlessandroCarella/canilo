@@ -1,20 +1,5 @@
-import type { Dog, Banner } from "./types";
-export type { AnimalType, Sex, Size, AgeCategory, Status } from "./types";
-
-/**
- * Shelter display configuration returned by `GET /api/config`.
- * Mirrors `SiteConfig` from `config/site.config.ts` — redefined here so the
- * React app does not import from the worker-side config module.
- */
-export interface SiteConfig {
-  shelterName: string;
-  shelterAddress: string;
-  shelterCity: string;
-  /** International format without leading `+` (e.g. `"393331234567"`). */
-  whatsappNumber: string;
-  /** Pre-filled message used in WhatsApp deep-links. */
-  whatsappDefaultMessage: string;
-}
+import type { Dog, Banner, SiteConfig } from "./types";
+export type { AnimalType, Sex, Size, AgeCategory, Status, SiteConfig } from "./types";
 
 /**
  * Response shape returned by `GET /api/admin/stats`.
