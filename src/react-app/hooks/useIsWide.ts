@@ -1,6 +1,10 @@
 import { useState, useEffect } from "react";
 
-/** Returns true when viewport width is >= breakpoint (default 768px). Updates on resize. */
+/**
+ * Returns true when viewport width is >= breakpoint (default 768px). Updates on resize.
+ * CSR-only: reads window.innerWidth in the state initializer; would throw in SSR.
+ * This app is Vite CSR-only, so this is intentional.
+ */
 export function useIsWide(breakpoint = 768): boolean {
   const [isWide, setIsWide] = useState(() => window.innerWidth >= breakpoint);
   useEffect(() => {
