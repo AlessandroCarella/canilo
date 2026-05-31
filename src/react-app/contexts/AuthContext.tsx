@@ -8,14 +8,11 @@ import {
   apiLogout,
 } from "../../lib/api";
 
-interface AuthState {
+interface AuthContextValue {
   isLoggedIn: boolean;
   username: string | null;
   isAdmin: boolean;
   isLoading: boolean;
-}
-
-interface AuthContextValue extends AuthState {
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -23,11 +20,11 @@ interface AuthContextValue extends AuthState {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthState>({
-    isLoggedIn: false,
-    username: null,
-    isAdmin: false,
-    isLoading: true,
+  const [state, setState] = useState({
+    isLoggedIn: false as boolean,
+    username: null as string | null,
+    isAdmin: false as boolean,
+    isLoading: true as boolean,
   });
 
   useEffect(() => {
