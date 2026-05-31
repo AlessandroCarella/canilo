@@ -122,7 +122,7 @@ const inputStyle: React.CSSProperties = {
   color: "var(--color-admin)",
 };
 
-function pillToggle(label: string, active: boolean, onClick: () => void): React.ReactNode {
+function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
       onClick={onClick}
@@ -138,7 +138,7 @@ function pillToggle(label: string, active: boolean, onClick: () => void): React.
         whiteSpace: "normal" as const,
       }}
     >
-      {label}
+      {children}
     </button>
   );
 }
@@ -190,8 +190,8 @@ export function DogFormBody({
     <>
       <SectionCard title="Tipo di animale">
         <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-          {pillToggle("Cane", animalType === "cane", () => setAnimalType("cane"))}
-          {pillToggle("Gatto", animalType === "gatto", () => setAnimalType("gatto"))}
+          <Pill active={animalType === "cane"} onClick={() => setAnimalType("cane")}>Cane</Pill>
+          <Pill active={animalType === "gatto"} onClick={() => setAnimalType("gatto")}>Gatto</Pill>
         </div>
       </SectionCard>
 
@@ -249,26 +249,26 @@ export function DogFormBody({
         <div style={{ marginBottom: "1rem" }}>
           {fieldLabel("Sesso")}
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            {pillToggle("♂ Maschio", sex === "M", () => setSex("M"))}
-            {pillToggle("♀ Femmina", sex === "F", () => setSex("F"))}
+            <Pill active={sex === "M"} onClick={() => setSex("M")}>♂ Maschio</Pill>
+            <Pill active={sex === "F"} onClick={() => setSex("F")}>♀ Femmina</Pill>
           </div>
         </div>
 
         <div style={{ marginBottom: "1rem" }}>
           {fieldLabel("Taglia")}
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            {pillToggle("Piccolo", size === "piccolo", () => setSize("piccolo"))}
-            {pillToggle("Medio", size === "medio", () => setSize("medio"))}
-            {pillToggle("Grande", size === "grande", () => setSize("grande"))}
+            <Pill active={size === "piccolo"} onClick={() => setSize("piccolo")}>Piccolo</Pill>
+            <Pill active={size === "medio"} onClick={() => setSize("medio")}>Medio</Pill>
+            <Pill active={size === "grande"} onClick={() => setSize("grande")}>Grande</Pill>
           </div>
         </div>
 
         <div>
           {fieldLabel("Fascia d'età")}
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            {pillToggle("Cucciolo", ageCategory === "cucciolo", () => setAgeCategory("cucciolo"))}
-            {pillToggle("Adulto", ageCategory === "adulto", () => setAgeCategory("adulto"))}
-            {pillToggle("Anziano", ageCategory === "anziano", () => setAgeCategory("anziano"))}
+            <Pill active={ageCategory === "cucciolo"} onClick={() => setAgeCategory("cucciolo")}>Cucciolo</Pill>
+            <Pill active={ageCategory === "adulto"} onClick={() => setAgeCategory("adulto")}>Adulto</Pill>
+            <Pill active={ageCategory === "anziano"} onClick={() => setAgeCategory("anziano")}>Anziano</Pill>
           </div>
         </div>
       </SectionCard>
