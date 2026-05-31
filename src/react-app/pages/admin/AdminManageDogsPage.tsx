@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Dog } from "../../../lib/types";
 import { getAllDogs, updateDogStatus, removeDog } from "../../../lib/api";
-import { SIZE_LABELS } from "../../../lib/constants";
+import { SIZE_LABELS, STATUS_LABELS } from "../../../lib/constants";
 import { InstagramGenerator } from "../../components/InstagramGenerator";
 import { formatAge, fmtDate } from "../../../lib/format";
 import { PawIcon } from "../../components/icons";

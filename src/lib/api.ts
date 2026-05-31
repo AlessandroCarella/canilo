@@ -34,8 +34,16 @@ export interface StatsResponse {
 
 const TOKEN_KEY = "canilo_auth_token";
 
-function getStoredToken(): string | null {
+export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
+}
+
+export function storeToken(token: string): void {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearStoredToken(): void {
+  localStorage.removeItem(TOKEN_KEY);
 }
 
 async function fetchJSON<T>(url: string, init?: RequestInit): Promise<T> {

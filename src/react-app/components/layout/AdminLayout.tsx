@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useIsWide } from "../hooks/useIsWide";
+import { useIsWide } from "../../hooks/useIsWide";
 import { NavLink, Outlet, Navigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { MenuIcon, XIcon } from "../icons";
