@@ -1,9 +1,9 @@
 import { Fragment } from "react";
 import type { CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
-import type { Dog } from "../../../../lib/types";
-import { SIZE_LABELS } from "../../../../lib/constants";
-import { formatAge, fmtDate } from "../../../../lib/format";
+import type { Dog } from "../../../../shared/types";
+import { SIZE_LABELS } from "../../../../shared/constants";
+import { formatAge, fmtDate } from "../../../../shared/format";
 import { PawIcon } from "../../../components/icons";
 import { StatusBadge, AnimalTypeBadge } from "../../../components/ui";
 import type { DeleteConfirm } from "./useDogs";

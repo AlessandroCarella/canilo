@@ -1,5 +1,5 @@
-import type { Dog } from "../../../lib/types";
-import type { SiteConfig } from "../../../lib/api";
+import type { Dog } from "../../../shared/types";
+import type { SiteConfig } from "../../../lib/client/api";
 
 const DOG_HASHTAG_POOL = [
   "#adottaunmestizo", "#rescuedog", "#saveadog", "#caniitaliani",

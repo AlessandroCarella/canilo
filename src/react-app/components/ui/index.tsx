@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import type { Dog } from "../../../lib/types";
-import { STATUS_LABELS, STATUS_COLORS } from "../../../lib/constants";
+import type { Dog } from "../../../shared/types";
+import { STATUS_LABELS, STATUS_COLORS } from "../../../shared/constants";
 
 export function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import type { CSSProperties } from "react";
-import type { Dog } from "../../lib/types";
+import type { Dog } from "../../shared/types";
 import { buildCaption } from "./instagram/captionBuilder";
 import { useSiteConfig } from "../hooks/useSiteConfig";
 

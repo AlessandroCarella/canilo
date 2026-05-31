@@ -1,10 +1,10 @@
 import { useState } from "react";
 import "./ContactPage.css";
 import type { CSSProperties } from "react";
-import { trackGeneralContact, type SiteConfig } from "../../../lib/api";
+import { trackGeneralContact, type SiteConfig } from "../../../lib/client/api";
 import { useSiteConfig } from "../../hooks/useSiteConfig";
 import { usePageView } from "../../hooks/usePageView";
-import { SHELTER_INFO, SHELTER_LINKS, buildWhatsAppUrl } from "../../../lib/shelter";
+import { SHELTER_INFO, SHELTER_LINKS, buildWhatsAppUrl } from "../../../shared/shelter";
 
 import { WhatsAppIcon, InstagramIcon, FacebookIcon, ChevronDownIcon } from "../../components/icons";
 

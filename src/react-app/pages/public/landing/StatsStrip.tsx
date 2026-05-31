@@ -1,4 +1,4 @@
-import type { PublicStatsResponse } from "../../../../lib/api";
+import type { PublicStatsResponse } from "../../../../lib/client/api";
 
 const ANNI_ATTIVITA = 10;
 

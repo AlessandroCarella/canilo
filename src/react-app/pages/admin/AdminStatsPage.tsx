@@ -12,11 +12,11 @@ import {
   Line,
   ResponsiveContainer,
 } from "recharts";
-import { fmtDate } from "../../../lib/format";
+import { fmtDate } from "../../../shared/format";
 import { useIsWide } from "../../hooks/useIsWide";
 import { useStats } from "./stats/useStats";
 import { exportStats } from "./stats/exportStats";
-import { dogIdFromPageKey } from "../../../lib/pageRoutes";
+import { dogIdFromPageKey } from "../../../shared/pageRoutes";
 
 // ─── Module-level constants and styles ───────────────────────────────────────
 

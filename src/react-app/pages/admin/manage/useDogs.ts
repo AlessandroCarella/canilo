@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import type { Dog } from "../../../../lib/types";
-import { getAllDogs, updateDogStatus, removeDog } from "../../../../lib/api";
+import type { Dog } from "../../../../shared/types";
+import { getAllDogs, updateDogStatus, removeDog } from "../../../../lib/client/api";
 
 export interface DeleteConfirm { id: string; name: string; }
 

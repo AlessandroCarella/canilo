@@ -1,12 +1,12 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import "./AnimaliListPage.css";
-import type { Dog } from "../../../lib/types";
-import { getAllDogs } from "../../../lib/api";
+import type { Dog } from "../../../shared/types";
+import { getAllDogs } from "../../../lib/client/api";
 import { usePageView } from "../../hooks/usePageView";
 import { useIsWide } from "../../hooks/useIsWide";
-import { SIZE_LABELS, SEX_LABELS, AGE_CATEGORY_LABELS } from "../../../lib/constants";
-import { formatAge } from "../../../lib/format";
+import { SIZE_LABELS, SEX_LABELS, AGE_CATEGORY_LABELS } from "../../../shared/constants";
+import { formatAge } from "../../../shared/format";
 import { PawIcon } from "../../components/icons";
 import { StatusBadge, AnimalTypeBadge } from "../../components/ui";
 

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { SHELTER_INFO, SHELTER_LINKS } from "../../../lib/shelter";
+import { SHELTER_INFO, SHELTER_LINKS } from "../../../shared/shelter";
 import { InstagramIcon, FacebookIcon, MapPinIcon } from "../icons";
 import "./Footer.css";
 

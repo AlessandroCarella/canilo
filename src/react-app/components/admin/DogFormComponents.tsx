@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { PERSONALITY_TAGS } from "../../../lib/constants";
+import { PERSONALITY_TAGS } from "../../../shared/constants";
 import { SectionCard, Toast } from "../ui";
 export { SectionCard, Toast };
 

@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import type { Dog } from "../../../lib/types";
-import { getDogById, adminUpdateDog } from "../../../lib/api";
-import { PERSONALITY_TAGS } from "../../../lib/constants";
+import type { Dog } from "../../../shared/types";
+import { getDogById, adminUpdateDog } from "../../../lib/client/api";
+import { PERSONALITY_TAGS } from "../../../shared/constants";
 import { InstagramGenerator } from "../../components/InstagramGenerator";
 import {
   SectionCard,

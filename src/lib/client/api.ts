@@ -1,5 +1,5 @@
-import type { Dog, Banner, SiteConfig } from "./types";
-export type { AnimalType, Sex, Size, AgeCategory, Status, SiteConfig } from "./types";
+import type { Dog, Banner, SiteConfig } from "../../shared/types";
+export type { AnimalType, Sex, Size, AgeCategory, Status, SiteConfig } from "../../shared/types";
 
 /**
  * Response shape returned by `GET /api/admin/stats`.

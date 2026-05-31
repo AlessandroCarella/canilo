@@ -6,7 +6,7 @@ import {
   apiLogin,
   apiCheckAuth,
   apiLogout,
-} from "../../lib/api";
+} from "../../lib/client/api";
 
 interface AuthContextValue {
   isLoggedIn: boolean;

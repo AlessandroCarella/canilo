@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../../contexts/AuthContext";
-import { listUsers, createUser, changePassword, deleteAdminUser } from "../../../lib/api";
+import { listUsers, createUser, changePassword, deleteAdminUser } from "../../../lib/client/api";
 import { SectionCard } from "../../components/ui";
 
 function FieldGroup({ label, children }: { label: string; children: React.ReactNode }) {

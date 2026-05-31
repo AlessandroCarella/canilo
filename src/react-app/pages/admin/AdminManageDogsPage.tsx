@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import type { Dog } from "../../../lib/types";
-import { STATUS_LABELS } from "../../../lib/constants";
+import type { Dog } from "../../../shared/types";
+import { STATUS_LABELS } from "../../../shared/constants";
 import { InstagramGenerator } from "../../components/InstagramGenerator";
 import { useIsWide } from "../../hooks/useIsWide";
 import { Toast } from "../../components/ui";

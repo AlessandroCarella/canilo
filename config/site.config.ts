@@ -16,9 +16,9 @@ export interface SiteEnv {
   WHATSAPP_DEFAULT_MESSAGE?: string;
 }
 
-import type { SiteConfig } from "../src/lib/types";
-export type { SiteConfig } from "../src/lib/types";
-import { SHELTER_INFO } from "../src/lib/shelter";
+import type { SiteConfig } from "../src/shared/types";
+export type { SiteConfig } from "../src/shared/types";
+import { SHELTER_INFO } from "../src/shared/shelter";
 
 /**
  * Builds a fully-typed {@link SiteConfig} from the Cloudflare Workers environment

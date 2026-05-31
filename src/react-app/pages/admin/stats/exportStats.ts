@@ -1,8 +1,8 @@
 import * as XLSX from "xlsx";
-import type { Dog } from "../../../../lib/types";
-import type { StatsResponse } from "../../../../lib/api";
-import { fmtDate } from "../../../../lib/format";
-import { ANIMAL_COLS, buildAnimalHeaders, animalToRow } from "../../../../lib/excel-report";
+import type { Dog } from "../../../../shared/types";
+import type { StatsResponse } from "../../../../lib/client/api";
+import { fmtDate } from "../../../../shared/format";
+import { ANIMAL_COLS, buildAnimalHeaders, animalToRow } from "../../../../shared/excel-report";
 
 export interface ExportStatsParams {
   dogs: Dog[];

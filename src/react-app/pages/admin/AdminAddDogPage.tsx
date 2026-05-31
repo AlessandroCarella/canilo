@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import type { Dog } from "../../../lib/types";
-import { createDog } from "../../../lib/api";
+import type { Dog } from "../../../shared/types";
+import { createDog } from "../../../lib/client/api";
 import { InstagramGenerator } from "../../components/InstagramGenerator";
 import {
   SectionCard,

@@ -22,12 +22,12 @@ import {
   saveSession,
   deleteSession,
   type SessionRecord,
-} from "../lib/kv";
-import type { Dog, Banner, AnimalType, Sex, Size, AgeCategory } from "../lib/types";
+} from "../lib/server/kv";
+import type { Dog, Banner, AnimalType, Sex, Size, AgeCategory } from "../shared/types";
 import { getSiteConfig } from "../../config/site.config";
-import { fmtDate } from "../lib/format";
-import { dogIdFromPageKey } from "../lib/pageRoutes";
-import { ANIMAL_COLS, buildAnimalHeaders, animalToRow } from "../lib/excel-report";
+import { fmtDate } from "../shared/format";
+import { dogIdFromPageKey } from "../shared/pageRoutes";
+import { ANIMAL_COLS, buildAnimalHeaders, animalToRow } from "../shared/excel-report";
 
 // ---------------------------------------------------------------------------
 // Password helpers (Web Crypto / PBKDF2)

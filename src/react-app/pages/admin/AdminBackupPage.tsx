@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { downloadBackup } from "../../../lib/api";
+import { downloadBackup } from "../../../lib/client/api";
 
 export default function AdminBackupPage() {
   const [busy, setBusy] = useState(false);

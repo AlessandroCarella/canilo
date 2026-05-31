@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { getBanner } from "../../lib/api";
-import type { Banner as BannerData } from "../../lib/types";
+import { getBanner } from "../../lib/client/api";
+import type { Banner as BannerData } from "../../shared/types";
 
 const DISMISS_KEY = "banner_dismissed";
 

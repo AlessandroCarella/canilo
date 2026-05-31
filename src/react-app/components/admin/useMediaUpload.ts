@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { uploadMedia } from "../../../lib/api";
+import { uploadMedia } from "../../../lib/client/api";
 import type { MediaItem } from "./DogFormComponents";
 
 export function useMediaUpload(maxItems = 10) {

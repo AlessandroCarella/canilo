@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import type { Dog } from "../../../../lib/types";
-import type { StatsResponse } from "../../../../lib/api";
-import { getAllDogs, adminGetStats } from "../../../../lib/api";
+import type { Dog } from "../../../../shared/types";
+import type { StatsResponse } from "../../../../lib/client/api";
+import { getAllDogs, adminGetStats } from "../../../../lib/client/api";
 
 export function useStats(
   from: string,

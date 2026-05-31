@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getBanner, updateBanner, uploadMedia } from "../../../lib/api";
+import { getBanner, updateBanner, uploadMedia } from "../../../lib/client/api";
 import {
   type MediaItem,
   SectionCard,
