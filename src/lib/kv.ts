@@ -1,6 +1,4 @@
 import type { Dog, Banner } from "./types";
-export type { Dog } from "./types";
-export type { Banner } from "./types";
 
 /**
  * All KV key patterns used by the shelter application.

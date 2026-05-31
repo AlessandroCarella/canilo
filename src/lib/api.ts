@@ -1,5 +1,5 @@
 import type { Dog, Banner } from "./types";
-export type { Banner, AnimalType, Sex, Size, AgeCategory, Status } from "./types";
+export type { AnimalType, Sex, Size, AgeCategory, Status } from "./types";
 
 /**
  * Shelter display configuration returned by `GET /api/config`.

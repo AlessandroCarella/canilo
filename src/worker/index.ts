@@ -23,8 +23,7 @@ import {
   deleteSession,
   type SessionRecord,
 } from "../lib/kv";
-import type { Dog, Banner } from "../lib/kv";
-import type { AnimalType, Sex, Size, AgeCategory } from "../lib/types";
+import type { Dog, Banner, AnimalType, Sex, Size, AgeCategory } from "../lib/types";
 import { getSiteConfig } from "../../config/site.config";
 import { fmtDate } from "../lib/format";
 import { ANIMAL_COLS, buildAnimalHeaders, animalToRow } from "../lib/excel-report";
