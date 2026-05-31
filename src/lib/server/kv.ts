@@ -278,16 +278,22 @@ export interface UserRecord {
   username: string;
   passwordHash: string;
   salt: string;
+  role: "admin" | "user";
 }
 
 export interface SessionRecord {
   username: string;
   expiresAt: number;
+  role: "admin" | "user";
 }
 
 export async function getUserByUsername(kv: KVNamespace, username: string): Promise<UserRecord | null> {
   const raw = await kv.get(`auth:user:${username}`);
-  return raw ? (JSON.parse(raw) as UserRecord) : null;
+  if (!raw) return null;
+  const user = JSON.parse(raw) as UserRecord;
+  // Migration: records written before the role field was added default to
+  // "admin" for the bootstrapped "admin" account, "user" for everyone else.
+  return { ...user, role: user.role ?? (username === "admin" ? "admin" : "user") };
 }
 
 export async function saveAuthUser(kv: KVNamespace, user: UserRecord): Promise<void> {
@@ -312,7 +318,10 @@ export async function listUsernames(kv: KVNamespace): Promise<string[]> {
 
 export async function getSession(kv: KVNamespace, token: string): Promise<SessionRecord | null> {
   const raw = await kv.get(`auth:session:${token}`);
-  return raw ? (JSON.parse(raw) as SessionRecord) : null;
+  if (!raw) return null;
+  const session = JSON.parse(raw) as SessionRecord;
+  // Migration: sessions written before the role field was added.
+  return { ...session, role: session.role ?? (session.username === "admin" ? "admin" : "user") };
 }
 
 export async function saveSession(kv: KVNamespace, token: string, session: SessionRecord, ttl: number): Promise<void> {

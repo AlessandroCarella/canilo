@@ -36,7 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     apiCheckAuth(token)
       .then((user) => {
         if (user) {
-          setState({ isLoggedIn: true, username: user.username, isAdmin: user.username === "admin", isLoading: false });
+          setState({ isLoggedIn: true, username: user.username, isAdmin: user.role === "admin", isLoading: false });
         } else {
           clearStoredToken();
           setState({ isLoggedIn: false, username: null, isAdmin: false, isLoading: false });
@@ -49,9 +49,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(async (username: string, password: string) => {
-    const { token, username: returnedUsername } = await apiLogin(username, password);
+    const { token, username: returnedUsername, role } = await apiLogin(username, password);
     storeToken(token);
-    setState({ isLoggedIn: true, username: returnedUsername, isAdmin: returnedUsername === "admin", isLoading: false });
+    setState({ isLoggedIn: true, username: returnedUsername, isAdmin: role === "admin", isLoading: false });
   }, []);
 
   const logout = useCallback(async () => {

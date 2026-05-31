@@ -32,9 +32,9 @@ app.post("/api/auth/login", async (c) => {
   const valid = await verifyPassword(password, user.salt, user.passwordHash);
   if (!valid) return c.json({ error: "Credenziali non valide" }, 401);
   const token = crypto.randomUUID();
-  const session: SessionRecord = { username, expiresAt: Date.now() + 86_400_000 };
+  const session: SessionRecord = { username, role: user.role, expiresAt: Date.now() + 86_400_000 };
   await saveSession(c.env.KV, token, session, 86_400);
-  return c.json({ token, username });
+  return c.json({ token, username, role: user.role });
 });
 
 /** @endpoint POST /api/auth/logout */
@@ -46,7 +46,7 @@ app.post("/api/auth/logout", async (c) => {
 });
 
 /** @endpoint GET /api/auth/me */
-app.get("/api/auth/me", requireAuth, (c) => c.json({ username: c.get("username") }));
+app.get("/api/auth/me", requireAuth, (c) => c.json({ username: c.get("username"), role: c.get("role") }));
 
 registerPublicDogRoutes(app);
 registerPublicBannerRoutes(app);

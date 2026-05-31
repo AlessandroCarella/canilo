@@ -26,6 +26,6 @@ export async function bootstrapAuth(kv: KVNamespace): Promise<void> {
   if (users.length === 0) {
     const salt = await generateSalt();
     const hash = await hashPassword("admin", salt);
-    await saveAuthUser(kv, { username: "admin", passwordHash: hash, salt });
+    await saveAuthUser(kv, { username: "admin", passwordHash: hash, salt, role: "admin" });
   }
 }

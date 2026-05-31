@@ -1,7 +1,7 @@
 import { type MiddlewareHandler } from "hono";
 import { getSession, deleteSession } from "../lib/server/kv";
 
-export type Variables = { username: string };
+export type Variables = { username: string; role: "admin" | "user" };
 export type AppType = { Bindings: Env; Variables: Variables };
 
 export const requireAuth: MiddlewareHandler<AppType> = async (c, next) => {
@@ -17,10 +17,11 @@ export const requireAuth: MiddlewareHandler<AppType> = async (c, next) => {
   }
 
   c.set("username", session.username);
+  c.set("role", session.role);
   await next();
 };
 
 export const requireAdmin: MiddlewareHandler<AppType> = async (c, next) => {
-  if (c.get("username") !== "admin") return c.json({ error: "Accesso negato" }, 403);
+  if (c.get("role") !== "admin") return c.json({ error: "Accesso negato" }, 403);
   await next();
 };

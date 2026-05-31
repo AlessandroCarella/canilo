@@ -23,7 +23,7 @@ export function registerUserRoutes(router: Hono<AppType>): void {
 
     const salt = await generateSalt();
     const hash = await hashPassword(password, salt);
-    await saveAuthUser(c.env.KV, { username, passwordHash: hash, salt });
+    await saveAuthUser(c.env.KV, { username, passwordHash: hash, salt, role: "user" });
     return c.json({ ok: true }, 201);
   });
 
@@ -32,7 +32,7 @@ export function registerUserRoutes(router: Hono<AppType>): void {
     const target = c.req.param("username");
     const caller = c.get("username");
 
-    if (caller !== "admin" && caller !== target) {
+    if (c.get("role") !== "admin" && caller !== target) {
       return c.json({ error: "Accesso negato" }, 403);
     }
 
@@ -42,7 +42,7 @@ export function registerUserRoutes(router: Hono<AppType>): void {
     const user = await getUserByUsername(c.env.KV, target);
     if (!user) return c.json({ error: "Utente non trovato" }, 404);
 
-    if (caller !== "admin") {
+    if (c.get("role") !== "admin") {
       if (!currentPassword) return c.json({ error: "Password attuale richiesta" }, 400);
       const valid = await verifyPassword(currentPassword, user.salt, user.passwordHash);
       if (!valid) return c.json({ error: "Password attuale non corretta" }, 400);
@@ -57,7 +57,9 @@ export function registerUserRoutes(router: Hono<AppType>): void {
   /** @endpoint DELETE /api/admin/users/:username */
   router.delete("/api/admin/users/:username", requireAdmin, async (c) => {
     const target = c.req.param("username");
-    if (target === "admin") return c.json({ error: "Impossibile eliminare l'account admin" }, 400);
+    const targetUser = await getUserByUsername(c.env.KV, target);
+    if (!targetUser) return c.json({ error: "Utente non trovato" }, 404);
+    if (targetUser.role === "admin") return c.json({ error: "Impossibile eliminare un account admin" }, 400);
     await deleteAuthUser(c.env.KV, target);
     return c.json({ ok: true });
   });

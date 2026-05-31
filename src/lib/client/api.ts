@@ -342,11 +342,11 @@ export async function deleteAdminUser(username: string): Promise<void> {
 // Auth
 // ---------------------------------------------------------------------------
 
-/** Logs in and returns the JWT token and username. */
+/** Logs in and returns the JWT token, username, and role. */
 export async function apiLogin(
   username: string,
   password: string
-): Promise<{ token: string; username: string }> {
+): Promise<{ token: string; username: string; role: "admin" | "user" }> {
   const res = await fetch("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -356,14 +356,14 @@ export async function apiLogin(
     const err = (await res.json()) as { error: string };
     throw new Error(err.error || "Login fallito");
   }
-  return res.json() as Promise<{ token: string; username: string }>;
+  return res.json() as Promise<{ token: string; username: string; role: "admin" | "user" }>;
 }
 
 /** Verifies a stored token and returns the user info, or null if invalid/expired. */
-export async function apiCheckAuth(token: string): Promise<{ username: string } | null> {
+export async function apiCheckAuth(token: string): Promise<{ username: string; role: "admin" | "user" } | null> {
   const res = await fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) return null;
-  return res.json() as Promise<{ username: string }>;
+  return res.json() as Promise<{ username: string; role: "admin" | "user" }>;
 }
 
 /** Invalidates the token server-side. Ignores network errors. */
