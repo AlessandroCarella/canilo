@@ -243,13 +243,16 @@ app.post("/api/stats/contact", async (c) => {
 function applyStatusChange(existing: Dog, newStatus: Dog["status"], now: string): Dog {
   const history = [...(existing.statusHistory ?? [])];
   const last = history[history.length - 1];
-  const beforeLast: Dog["status"] = history[history.length - 2]?.status ?? "disponibile";
-  const isReversal = !!last && newStatus === beforeLast;
   const withinWindow =
     !!last &&
     new Date(now).getTime() - new Date(last.changedAt).getTime() < 12 * 3600 * 1000;
 
-  if (isReversal && withinWindow) {
+  // Only treat as reversal when we have an explicit previous entry to restore —
+  // never fall back to a guessed "disponibile" when history has a single entry.
+  const prevEntry = history[history.length - 2];
+  const isConfirmedReversal = !!prevEntry && newStatus === prevEntry.status;
+
+  if (isConfirmedReversal && withinWindow) {
     history.pop();
   } else {
     history.push({ status: newStatus, changedAt: now });
@@ -393,16 +396,14 @@ app.put("/api/admin/dogs/:id", async (c) => {
     incomingStatus !== existing.status
       ? applyStatusChange(existing, incomingStatus, now)
       : existing;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { statusHistory: _ignored, ...bodyWithoutHistory } = body;
   const updated: Dog = {
-    ...existing,
+    ...withHistory,
     ...bodyWithoutHistory,
     id,
     animal: body.animal ?? existing.animal ?? "cane",
     primaryMediaKey: mergedKeys[0] ?? "",
     updatedAt: now,
-    statusHistory: withHistory.statusHistory,
   };
   await saveDog(c.env.KV, updated);
   return c.json(updated);
