@@ -1,5 +1,6 @@
 import type { Dog } from "./types";
 import { fmtDate } from "./format";
+import { SEX_LABELS } from "./constants";
 
 export const ANIMAL_COLS = [
   { wch: 18 }, { wch: 20 }, { wch: 10 }, { wch: 6 },
@@ -32,7 +33,7 @@ export function animalToRow(
     .join(" → ");
   return [
     animal.name, animal.breed,
-    animal.sex === "M" ? "Maschio" : "Femmina",
+    SEX_LABELS[animal.sex],
     animal.ageYears, animal.ageMonths, animal.size, animal.ageCategory, animal.status,
     animal.isVaccinated ? "Sì" : "No",
     animal.isSterilized ? "Sì" : "No",

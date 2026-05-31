@@ -149,7 +149,7 @@ function AnimalCard({ animal }: { animal: Dog }) {
               borderRadius: "var(--radius-full)",
             }}
           >
-            {animal.sex === "M" ? "Maschio" : "Femmina"}
+            {SEX_LABELS[animal.sex]}
           </span>
         </div>
 
