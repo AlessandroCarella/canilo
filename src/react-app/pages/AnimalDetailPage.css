@@ -1,0 +1,7 @@
+.whatsapp-btn:hover {
+  background: var(--color-whatsapp-hover) !important;
+}
+
+.back-link:hover {
+  color: var(--color-primary) !important;
+}

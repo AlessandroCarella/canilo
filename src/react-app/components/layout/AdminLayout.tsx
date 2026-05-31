@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useIsWide } from "../../hooks/useIsWide";
+import "./AdminLayout.css";
 import { NavLink, Outlet, Navigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { MenuIcon, XIcon } from "../icons";
@@ -67,8 +68,7 @@ export default function AdminLayout() {
             fontFamily: "inherit",
             fontWeight: 400,
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = "var(--color-bg-muted)"; e.currentTarget.style.color = "var(--color-text-primary)"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--color-text-muted)"; }}
+          className="admin-logout-btn"
         >
           Esci ({username})
         </button>

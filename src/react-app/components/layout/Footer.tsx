@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { SHELTER_INFO, SHELTER_LINKS } from "../../../lib/shelter";
 import { InstagramIcon, FacebookIcon, MapPinIcon } from "../icons";
+import "./Footer.css";
 
 /**
  * Site footer — deep warm brown background, cream text, terracotta top border.
@@ -9,7 +10,6 @@ export default function Footer() {
   const FOOTER_BG = "#2E241C";
   const TEXT_PRIMARY = "#FDF7ED";
   const TEXT_SECONDARY = "rgba(253, 247, 237, 0.70)";
-  const ACCENT = "#D4A84B";
   const BORDER_TOP = "#C4704A";
 
   return (
@@ -62,8 +62,7 @@ export default function Footer() {
               transition: "color var(--duration-base) ease-out",
               fontFamily: "var(--font-sans)",
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = ACCENT)}
-            onMouseLeave={(e) => (e.currentTarget.style.color = TEXT_SECONDARY)}
+            className="footer-address-link"
             aria-label="Apri indirizzo del rifugio in Google Maps"
           >
             <MapPinIcon />
@@ -91,16 +90,7 @@ export default function Footer() {
                 cursor: "pointer",
                 transition: "all var(--duration-base) ease-out",
               }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = ACCENT;
-                e.currentTarget.style.borderColor = ACCENT;
-                e.currentTarget.style.background = "rgba(212, 168, 75, 0.12)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = TEXT_SECONDARY;
-                e.currentTarget.style.borderColor = "rgba(253, 247, 237, 0.15)";
-                e.currentTarget.style.background = "rgba(253, 247, 237, 0.08)";
-              }}
+              className="footer-social-btn"
               aria-label="Instagram del Canile Sanitario di Bari"
             >
               <InstagramIcon />
@@ -122,16 +112,7 @@ export default function Footer() {
                 cursor: "pointer",
                 transition: "all var(--duration-base) ease-out",
               }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = ACCENT;
-                e.currentTarget.style.borderColor = ACCENT;
-                e.currentTarget.style.background = "rgba(212, 168, 75, 0.12)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = TEXT_SECONDARY;
-                e.currentTarget.style.borderColor = "rgba(253, 247, 237, 0.15)";
-                e.currentTarget.style.background = "rgba(253, 247, 237, 0.08)";
-              }}
+              className="footer-social-btn"
               aria-label="Facebook del Canile Sanitario di Bari"
             >
               <FacebookIcon />
@@ -164,8 +145,7 @@ export default function Footer() {
                   fontFamily: "var(--font-sans)",
                   transition: "color var(--duration-base) ease-out",
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = ACCENT)}
-                onMouseLeave={(e) => (e.currentTarget.style.color = TEXT_SECONDARY)}
+                className="footer-legal-link"
               >
                 Privacy Policy
               </Link>
@@ -179,8 +159,7 @@ export default function Footer() {
                   fontFamily: "var(--font-sans)",
                   transition: "color var(--duration-base) ease-out",
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = ACCENT)}
-                onMouseLeave={(e) => (e.currentTarget.style.color = TEXT_SECONDARY)}
+                className="footer-legal-link"
               >
                 Cookie Policy
               </Link>

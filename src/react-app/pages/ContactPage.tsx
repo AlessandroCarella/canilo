@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import "./ContactPage.css";
 import type { CSSProperties } from "react";
 import type { SiteConfig } from "../../lib/api";
 import { getSiteConfig, trackGeneralContact } from "../../lib/api";
@@ -76,12 +77,7 @@ function WhatsAppSection({ config }: { config: SiteConfig | null }) {
           minHeight: "48px",
         }}
         onClick={() => trackGeneralContact().catch(() => {})}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.background = "var(--color-whatsapp-hover)";
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.background = "var(--color-whatsapp)";
-        }}
+        className="contact-wa-btn"
       >
         <WhatsAppIcon />
         Scrivici su WhatsApp
@@ -154,8 +150,7 @@ function ShelterInfoSection() {
             fontFamily: "var(--font-sans)",
             transition: "color var(--duration-base) ease-out",
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-primary-dark)")}
-          onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-primary)")}
+          className="contact-address-link"
         >
           {SHELTER_INFO.address}, {SHELTER_INFO.city}
         </a>
@@ -215,16 +210,7 @@ function SocialSection() {
           target="_blank"
           rel="noopener noreferrer"
           style={linkStyle}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = "var(--color-primary)";
-            e.currentTarget.style.color = "var(--color-text-on-primary)";
-            e.currentTarget.style.borderColor = "var(--color-primary)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = "var(--color-bg-muted)";
-            e.currentTarget.style.color = "var(--color-text-secondary)";
-            e.currentTarget.style.borderColor = "var(--color-border)";
-          }}
+          className="contact-social-link"
         >
           <InstagramIcon size={22} />
           Instagram
@@ -234,16 +220,7 @@ function SocialSection() {
           target="_blank"
           rel="noopener noreferrer"
           style={linkStyle}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = "var(--color-primary)";
-            e.currentTarget.style.color = "var(--color-text-on-primary)";
-            e.currentTarget.style.borderColor = "var(--color-primary)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = "var(--color-bg-muted)";
-            e.currentTarget.style.color = "var(--color-text-secondary)";
-            e.currentTarget.style.borderColor = "var(--color-border)";
-          }}
+          className="contact-social-link"
         >
           <FacebookIcon size={22} />
           Facebook

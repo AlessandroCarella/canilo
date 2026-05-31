@@ -1,0 +1,4 @@
+.animal-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: var(--shadow-lg) !important;
+}

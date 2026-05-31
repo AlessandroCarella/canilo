@@ -1,5 +1,6 @@
 import { useState, useEffect, Fragment } from "react";
 import { Link, useParams } from "react-router-dom";
+import "./AnimalDetailPage.css";
 import type { Dog } from "../../lib/types";
 import {
   getDogById,
@@ -333,8 +334,7 @@ function WhatsAppCTA({
           boxShadow: "var(--shadow-md)",
           transition: "all var(--duration-base) ease-out",
         }}
-        onMouseEnter={(e) => { e.currentTarget.style.background = "var(--color-whatsapp-hover)"; }}
-        onMouseLeave={(e) => { e.currentTarget.style.background = "var(--color-whatsapp)"; }}
+        className="whatsapp-btn"
       >
         <WhatsAppIcon size={20} />
         Chiedi di {animal.name} su WhatsApp
@@ -510,8 +510,7 @@ export default function AnimalDetailPage() {
             gap: "0.35rem",
             transition: "color var(--duration-base) ease-out",
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-primary)")}
-          onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-text-secondary)")}
+          className="back-link"
         >
           ← Torna agli animali
         </Link>

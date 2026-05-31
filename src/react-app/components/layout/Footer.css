@@ -1,0 +1,13 @@
+.footer-address-link:hover {
+  color: var(--color-accent) !important;
+}
+
+.footer-social-btn:hover {
+  color: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+  background: rgba(212, 168, 75, 0.12) !important;
+}
+
+.footer-legal-link:hover {
+  color: var(--color-accent) !important;
+}

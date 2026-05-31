@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import "./landing/landing.css";
 import type { Dog } from "../../lib/types";
 import { getAllDogs, getPublicStats, getSiteConfig, type PublicStatsResponse, type SiteConfig } from "../../lib/api";
 import { usePageView } from "../hooks/usePageView";

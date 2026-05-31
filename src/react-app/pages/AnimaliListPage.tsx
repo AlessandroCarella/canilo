@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
+import "./AnimaliListPage.css";
 import type { Dog } from "../../lib/types";
 import { getAllDogs } from "../../lib/api";
 import { usePageView } from "../hooks/usePageView";
@@ -52,14 +53,7 @@ function AnimalCard({ animal }: { animal: Dog }) {
         transition: "all var(--duration-base) ease-out",
         position: "relative" as const,
       }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.transform = "translateY(-4px)";
-        e.currentTarget.style.boxShadow = "var(--shadow-lg)";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = "translateY(0)";
-        e.currentTarget.style.boxShadow = "var(--shadow-sm)";
-      }}
+      className="animal-card"
     >
       {animal.status !== "adottato" && (
         <StatusBadge

@@ -1,0 +1,4 @@
+.admin-logout-btn:hover {
+  background: var(--color-bg-muted) !important;
+  color: var(--color-text-primary) !important;
+}

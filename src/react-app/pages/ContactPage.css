@@ -1,0 +1,13 @@
+.contact-wa-btn:hover {
+  background: var(--color-whatsapp-hover) !important;
+}
+
+.contact-address-link:hover {
+  color: var(--color-primary-dark) !important;
+}
+
+.contact-social-link:hover {
+  background: var(--color-primary) !important;
+  color: var(--color-text-on-primary) !important;
+  border-color: var(--color-primary) !important;
+}

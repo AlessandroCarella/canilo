@@ -1,0 +1,22 @@
+.hero-btn-primary:hover {
+  background: var(--color-primary-light) !important;
+}
+
+.hero-btn-outline:hover {
+  background: var(--color-primary) !important;
+  color: var(--color-text-on-primary) !important;
+}
+
+.featured-dog-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+.featured-see-all-btn:hover {
+  background: var(--color-primary) !important;
+  color: var(--color-text-on-primary) !important;
+}
+
+.cta-btn:hover {
+  background: var(--color-bg-base) !important;
+}
