@@ -1,14 +1,14 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import "./AnimaliListPage.css";
-import type { Dog } from "../../lib/types";
-import { getAllDogs } from "../../lib/api";
-import { usePageView } from "../hooks/usePageView";
-import { useIsWide } from "../hooks/useIsWide";
-import { SIZE_LABELS, SEX_LABELS, AGE_CATEGORY_LABELS } from "../../lib/constants";
-import { formatAge } from "../../lib/format";
-import { PawIcon } from "../components/icons";
-import { StatusBadge, AnimalTypeBadge } from "../components/ui";
+import type { Dog } from "../../../lib/types";
+import { getAllDogs } from "../../../lib/api";
+import { usePageView } from "../../hooks/usePageView";
+import { useIsWide } from "../../hooks/useIsWide";
+import { SIZE_LABELS, SEX_LABELS, AGE_CATEGORY_LABELS } from "../../../lib/constants";
+import { formatAge } from "../../../lib/format";
+import { PawIcon } from "../../components/icons";
+import { StatusBadge, AnimalTypeBadge } from "../../components/ui";
 
 const STATUS_ORDER: Record<Dog["status"], number> = { disponibile: 0, riservato: 1, adottato: 2 };
 

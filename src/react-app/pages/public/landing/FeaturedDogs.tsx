@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import type { Dog } from "../../../lib/types";
-import { formatAge } from "../../../lib/format";
-import { PawIcon, HeartIcon } from "../../components/icons";
+import type { Dog } from "../../../../lib/types";
+import { formatAge } from "../../../../lib/format";
+import { PawIcon, HeartIcon } from "../../../components/icons";
 
 function DogCard({ dog }: { dog: Dog }) {
   return (

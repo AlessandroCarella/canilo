@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import "./landing/landing.css";
-import type { Dog } from "../../lib/types";
-import { getAllDogs, getPublicStats, type PublicStatsResponse } from "../../lib/api";
-import { useSiteConfig } from "../hooks/useSiteConfig";
-import { usePageView } from "../hooks/usePageView";
-import { SHELTER_LINKS, buildWhatsAppUrl } from "../../lib/shelter";
-import Banner from "../components/Banner";
+import type { Dog } from "../../../lib/types";
+import { getAllDogs, getPublicStats, type PublicStatsResponse } from "../../../lib/api";
+import { useSiteConfig } from "../../hooks/useSiteConfig";
+import { usePageView } from "../../hooks/usePageView";
+import { SHELTER_LINKS, buildWhatsAppUrl } from "../../../lib/shelter";
+import Banner from "../../components/Banner";
 import Hero from "./landing/Hero";
 import StatsStrip from "./landing/StatsStrip";
 import HowItWorks from "./landing/HowItWorks";

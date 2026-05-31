@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { PawIcon, HeartIcon } from "../../components/icons";
+import { PawIcon, HeartIcon } from "../../../components/icons";
 
 export default function Hero({ mapsUrl }: { waUrl: string; mapsUrl: string }) {
   return (

@@ -8,12 +8,12 @@ import Layout from "./components/layout/Layout";
 import AdminLayout from "./components/layout/AdminLayout";
 
 // Public pages — split into their own chunks
-const LandingPage         = lazy(() => import("./pages/LandingPage"));
-const AnimaliListPage     = lazy(() => import("./pages/AnimaliListPage"));
-const AnimalDetailPage    = lazy(() => import("./pages/AnimalDetailPage"));
-const ContactPage         = lazy(() => import("./pages/ContactPage"));
-const PrivacyPolicyPage   = lazy(() => import("./pages/PrivacyPolicyPage"));
-const CookiePolicyPage    = lazy(() => import("./pages/CookiePolicyPage"));
+const LandingPage         = lazy(() => import("./pages/public/LandingPage"));
+const AnimaliListPage     = lazy(() => import("./pages/public/AnimaliListPage"));
+const AnimalDetailPage    = lazy(() => import("./pages/public/AnimalDetailPage"));
+const ContactPage         = lazy(() => import("./pages/public/ContactPage"));
+const PrivacyPolicyPage   = lazy(() => import("./pages/public/PrivacyPolicyPage"));
+const CookiePolicyPage    = lazy(() => import("./pages/public/CookiePolicyPage"));
 
 // Admin pages — isolated chunk keeps Recharts out of the public bundle
 const AdminAddDogPage     = lazy(() => import("./pages/admin/AdminAddDogPage"));

@@ -1,19 +1,19 @@
 import { useState, useEffect, Fragment } from "react";
 import { Link, useParams } from "react-router-dom";
 import "./AnimalDetailPage.css";
-import type { Dog } from "../../lib/types";
+import type { Dog } from "../../../lib/types";
 import {
   getDogById,
   getSiteConfig,
   recordContact,
   type SiteConfig,
-} from "../../lib/api";
-import { usePageView } from "../hooks/usePageView";
-import { useIsWide } from "../hooks/useIsWide";
-import { SIZE_LABELS, SEX_LABELS, AGE_CATEGORY_LABELS } from "../../lib/constants";
-import { formatAge } from "../../lib/format";
-import { PawIcon, CheckIcon, XIcon, WhatsAppIcon } from "../components/icons";
-import { StatusBadge, AnimalTypeBadge } from "../components/ui";
+} from "../../../lib/api";
+import { usePageView } from "../../hooks/usePageView";
+import { useIsWide } from "../../hooks/useIsWide";
+import { SIZE_LABELS, SEX_LABELS, AGE_CATEGORY_LABELS } from "../../../lib/constants";
+import { formatAge } from "../../../lib/format";
+import { PawIcon, CheckIcon, XIcon, WhatsAppIcon } from "../../components/icons";
+import { StatusBadge, AnimalTypeBadge } from "../../components/ui";
 
 function PhotoGallery({ animal, isWide }: { animal: Dog; isWide: boolean }) {
   const [activeIndex, setActiveIndex] = useState(0);

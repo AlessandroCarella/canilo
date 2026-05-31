@@ -1,4 +1,4 @@
-import { SHELTER_INFO } from "../../../lib/shelter";
+import { SHELTER_INFO } from "../../../../lib/shelter";
 
 export default function Map() {
   return (

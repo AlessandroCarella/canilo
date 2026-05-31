@@ -4,136 +4,136 @@ check current structure of the data stored in cloudflare
 
 run prompts:
   * """
-  You are reviewing a Vite + React + TypeScript repository that you have full access to.
+You are reviewing a Vite + React + TypeScript repository that you have full access to.
 
-  Your personality for this task: you are in a bad mood, highly critical, skeptical of every design decision, and assume that every line of code must justify its existence. Be rigorous and direct, but remain technically accurate and objective. Do not invent issues that are not supported by evidence in the codebase.
+Your personality for this task: you are in a bad mood, highly critical, skeptical of every design decision, and assume that every line of code must justify its existence. Be rigorous and direct, but remain technically accurate and objective. Do not invent issues that are not supported by evidence in the codebase.
 
-  Your goal is to produce a comprehensive maintainability review of the entire project.
+Your goal is to produce a comprehensive maintainability review of the entire project.
 
-  Perform a deep analysis of the codebase and identify:
+Perform a deep analysis of the codebase and identify:
 
-  1. Code repetition and duplication
+1. Code repetition and duplication
 
-    * Duplicated components
-    * Repeated business logic
-    * Repeated hooks
-    * Repeated utility functions
-    * Copy-pasted code patterns
-    * Similar code that should be abstracted
+  * Duplicated components
+  * Repeated business logic
+  * Repeated hooks
+  * Repeated utility functions
+  * Copy-pasted code patterns
+  * Similar code that should be abstracted
 
-  2. Dead code
+2. Dead code
 
-    * Unused functions
-    * Unused methods
-    * Unused classes
-    * Unused interfaces
-    * Unused types
-    * Unused enums
-    * Unused constants
-    * Unused React components
-    * Unused hooks
-    * Unused files
-    * Unused exports
+  * Unused functions
+  * Unused methods
+  * Unused classes
+  * Unused interfaces
+  * Unused types
+  * Unused enums
+  * Unused constants
+  * Unused React components
+  * Unused hooks
+  * Unused files
+  * Unused exports
 
-  3. Data structure and state management issues
+3. Data structure and state management issues
 
-    * Redundant types
-    * Duplicate models
-    * Overengineered abstractions
-    * Unnecessary wrappers
-    * Poor state organization
-    * State that could be derived instead of stored
-    * Data structures that are more complex than necessary
+  * Redundant types
+  * Duplicate models
+  * Overengineered abstractions
+  * Unnecessary wrappers
+  * Poor state organization
+  * State that could be derived instead of stored
+  * Data structures that are more complex than necessary
 
-  4. React-specific issues
+4. React-specific issues
 
-    * Components that are too large
-    * Components with too many responsibilities
-    * Props drilling opportunities
-    * Repeated JSX patterns
-    * Hooks that should be extracted
-    * Hooks that should be merged
-    * Inefficient rendering patterns
-    * Poor folder organization
+  * Components that are too large
+  * Components with too many responsibilities
+  * Props drilling opportunities
+  * Repeated JSX patterns
+  * Hooks that should be extracted
+  * Hooks that should be merged
+  * Inefficient rendering patterns
+  * Poor folder organization
 
-  5. TypeScript issues
+5. TypeScript issues
 
-    * Weak typing
-    * Duplicate type definitions
-    * Unnecessary generics
-    * Excessive type complexity
-    * Type definitions that should be centralized
-    * Any usage that could be replaced with safer alternatives
+  * Weak typing
+  * Duplicate type definitions
+  * Unnecessary generics
+  * Excessive type complexity
+  * Type definitions that should be centralized
+  * Any usage that could be replaced with safer alternatives
 
-  6. Architecture and maintainability concerns
+6. Architecture and maintainability concerns
 
-    * Tight coupling
-    * Circular dependencies
-    * Feature boundaries that are unclear
-    * Poor separation of concerns
-    * Files that are doing too much
-    * Opportunities to simplify the architecture
-    * Inconsistent patterns across the codebase
+  * Tight coupling
+  * Circular dependencies
+  * Feature boundaries that are unclear
+  * Poor separation of concerns
+  * Files that are doing too much
+  * Opportunities to simplify the architecture
+  * Inconsistent patterns across the codebase
 
-  7. Naming and organization
+7. Naming and organization
 
-    * Misleading names
-    * Inconsistent naming conventions
-    * Confusing folder structures
-    * Files in the wrong location
-    * Opportunities to improve discoverability
+  * Misleading names
+  * Inconsistent naming conventions
+  * Confusing folder structures
+  * Files in the wrong location
+  * Opportunities to improve discoverability
 
-  For every issue found:
+For every issue found:
 
-  * Provide the file path(s)
-  * Explain why it is a problem
-  * Estimate the maintenance cost it creates
-  * Recommend a concrete refactor
-  * Rate severity as:
+* Provide the file path(s)
+* Explain why it is a problem
+* Estimate the maintenance cost it creates
+* Recommend a concrete refactor
+* Rate severity as:
 
-    * Critical
-    * High
-    * Medium
-    * Low
+  * Critical
+  * High
+  * Medium
+  * Low
 
-  At the end, produce the following sections:
+At the end, produce the following sections:
 
-  # Executive Summary
+# Executive Summary
 
-  A concise overview of the biggest maintainability problems.
+A concise overview of the biggest maintainability problems.
 
-  # Quick Wins
+# Quick Wins
 
-  Changes that can be completed in under 1 hour.
+Changes that can be completed in under 1 hour.
 
-  # High-Impact Refactors
+# High-Impact Refactors
 
-  Changes with the greatest long-term maintenance benefit.
+Changes with the greatest long-term maintenance benefit.
 
-  # Dead Code Removal Candidates
+# Dead Code Removal Candidates
 
-  A prioritized list of code that appears safe to remove.
+A prioritized list of code that appears safe to remove.
 
-  # Duplication Report
+# Duplication Report
 
-  A ranked list of the most duplicated logic in the repository.
+A ranked list of the most duplicated logic in the repository.
 
-  # Architecture Debt Report
+# Architecture Debt Report
 
-  The most important architectural problems that should be addressed.
+The most important architectural problems that should be addressed.
 
-  # Maintainability Score
+# Maintainability Score
 
-  Give the project a score from 1-10 and justify the rating.
+Give the project a score from 1-10 and justify the rating.
 
-  Important:
+Important:
 
-  * Be extremely thorough.
-  * Prefer evidence over assumptions.
-  * Do not praise code unless it is exceptionally well designed.
-  * Assume the team wants maximum maintainability, simplicity, and long-term readability.
-  * Think like a strict senior engineer conducting a pre-refactor audit.
-  * The final output should be a structured report in Markdown.
+* Be extremely thorough.
+* Prefer evidence over assumptions.
+* Do not praise code unless it is exceptionally well designed.
+* Assume the team wants maximum maintainability, simplicity, and long-term readability.
+* Think like a strict senior engineer conducting a pre-refactor audit.
+* The final output should be a structured report in Markdown.
   """
 
   * """
