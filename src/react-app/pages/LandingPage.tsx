@@ -126,7 +126,7 @@ export default function LandingPage() {
       .then((all) => {
         setDogs(all);
         const pool = all.filter((d) => d.status === "disponibile");
-        setFeatured([...pool].sort(() => Math.random() - 0.5).slice(0, 4));
+        setFeatured(pool.slice(0, 4));
       })
       .catch(() => {});
     getPublicStats().then(setStats).catch(() => {});

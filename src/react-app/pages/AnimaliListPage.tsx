@@ -9,6 +9,8 @@ import { formatAge } from "../../lib/format";
 import { PawIcon } from "../components/icons";
 import { StatusBadge, AnimalTypeBadge } from "../components/ui";
 
+const STATUS_ORDER: Record<Dog["status"], number> = { disponibile: 0, riservato: 1, adottato: 2 };
+
 function SkeletonCard() {
   return (
     <div
@@ -444,8 +446,6 @@ export default function AnimaliListPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const statusOrder: Record<Dog["status"], number> = { disponibile: 0, riservato: 1, adottato: 2 };
-
   const visibleAnimals = useMemo(() => {
     const trimmed = query.trim().toLowerCase();
     return allAnimals
@@ -459,7 +459,7 @@ export default function AnimaliListPage() {
         return a.name.toLowerCase().includes(trimmed) || a.breed.toLowerCase().includes(trimmed);
       })
       .sort((a, b) => {
-        const statusDiff = statusOrder[a.status] - statusOrder[b.status];
+        const statusDiff = STATUS_ORDER[a.status] - STATUS_ORDER[b.status];
         if (statusDiff !== 0) return statusDiff;
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       });
