@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import "./landing/landing.css";
 import type { Dog } from "../../lib/types";
-import { getAllDogs, getPublicStats, getSiteConfig, type PublicStatsResponse, type SiteConfig } from "../../lib/api";
+import { getAllDogs, getPublicStats, type PublicStatsResponse } from "../../lib/api";
+import { useSiteConfig } from "../hooks/useSiteConfig";
 import { usePageView } from "../hooks/usePageView";
 import { SHELTER_LINKS, buildWhatsAppUrl } from "../../lib/shelter";
 import Banner from "../components/Banner";
@@ -16,7 +17,7 @@ export default function LandingPage() {
   const [dogs, setDogs] = useState<Dog[]>([]);
   const [featured, setFeatured] = useState<Dog[]>([]);
   const [stats, setStats] = useState<PublicStatsResponse | null>(null);
-  const [config, setConfig] = useState<SiteConfig | null>(null);
+  const config = useSiteConfig();
 
   usePageView("/");
 
@@ -28,7 +29,6 @@ export default function LandingPage() {
       })
       .catch(() => {});
     getPublicStats().then(setStats).catch(() => {});
-    getSiteConfig().then(setConfig).catch(() => {});
   }, []);
 
   const waUrl = buildWhatsAppUrl(config?.whatsappNumber, config?.whatsappDefaultMessage);

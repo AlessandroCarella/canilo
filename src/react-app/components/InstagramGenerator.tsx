@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react";
 import type { CSSProperties } from "react";
 import type { Dog } from "../../lib/types";
-import type { SiteConfig } from "../../lib/api";
-import { getSiteConfig } from "../../lib/api";
 import { buildCaption } from "./instagram/captionBuilder";
+import { useSiteConfig } from "../hooks/useSiteConfig";
 
 // ─── Module-level styles ──────────────────────────────────────────────────────
 
@@ -53,23 +52,15 @@ const labelStyle: CSSProperties = {
  * Fetches shelter config from `GET /api/config` for the caption footer.
  */
 export function InstagramGenerator({ dog, onClose }: { dog: Dog; onClose: () => void }) {
-  const [config, setConfig] = useState<SiteConfig | null>(null);
+  const config = useSiteConfig();
   const [fullText, setFullText] = useState("");
   const [copiedCaption, setCopiedCaption] = useState(false);
   const [carouselIndex, setCarouselIndex] = useState(0);
 
   useEffect(() => {
-    getSiteConfig()
-      .then((cfg) => {
-        setConfig(cfg);
-        const { caption, hashtags } = buildCaption(dog, cfg);
-        setFullText(caption + "\n\n" + hashtags);
-      })
-      .catch(() => {
-        const { caption, hashtags } = buildCaption(dog, null);
-        setFullText(caption + "\n\n" + hashtags);
-      });
-  }, [dog]);
+    const { caption, hashtags } = buildCaption(dog, config);
+    setFullText(caption + "\n\n" + hashtags);
+  }, [dog, config]);
 
   function copy() {
     navigator.clipboard.writeText(fullText).catch(() => {});

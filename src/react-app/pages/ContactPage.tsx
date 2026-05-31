@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import "./ContactPage.css";
 import type { CSSProperties } from "react";
-import type { SiteConfig } from "../../lib/api";
-import { getSiteConfig, trackGeneralContact } from "../../lib/api";
+import { trackGeneralContact, type SiteConfig } from "../../lib/api";
+import { useSiteConfig } from "../hooks/useSiteConfig";
 import { usePageView } from "../hooks/usePageView";
 import { SHELTER_INFO, SHELTER_LINKS, buildWhatsAppUrl } from "../../lib/shelter";
 
@@ -371,15 +371,9 @@ function FaqAccordion() {
  * Public contact page for the shelter (`/contatti`).
  */
 export default function ContactPage() {
-  const [config, setConfig] = useState<SiteConfig | null>(null);
+  const config = useSiteConfig();
 
   usePageView("/contatti");
-
-  useEffect(() => {
-    getSiteConfig()
-      .then((cfg) => setConfig(cfg))
-      .catch(() => {});
-  }, []);
 
   return (
     <main style={{ background: "var(--color-bg-base)", minHeight: "100vh" }}>
