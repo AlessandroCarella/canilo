@@ -16,6 +16,7 @@ import { fmtDate } from "../../../lib/format";
 import { useIsWide } from "../../hooks/useIsWide";
 import { useStats } from "./stats/useStats";
 import { exportStats } from "./stats/exportStats";
+import { dogIdFromPageKey } from "../../../lib/pageRoutes";
 
 // ─── Module-level constants and styles ───────────────────────────────────────
 
@@ -221,10 +222,8 @@ export default function AdminStatsPage() {
     if (!stats) return totals;
     for (const dayViews of Object.values(stats.views)) {
       for (const [page, count] of Object.entries(dayViews)) {
-        if (page.startsWith("/adotta/") || page.startsWith("/animali/") || page.startsWith("/cani/")) {
-          const id = page.startsWith("/adotta/") ? page.slice(8) : page.startsWith("/animali/") ? page.slice(9) : page.slice(6);
-          totals[id] = (totals[id] ?? 0) + count;
-        }
+        const id = dogIdFromPageKey(page);
+        if (id !== null) totals[id] = (totals[id] ?? 0) + count;
       }
     }
     return totals;

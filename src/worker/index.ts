@@ -26,6 +26,7 @@ import {
 import type { Dog, Banner, AnimalType, Sex, Size, AgeCategory } from "../lib/types";
 import { getSiteConfig } from "../../config/site.config";
 import { fmtDate } from "../lib/format";
+import { dogIdFromPageKey } from "../lib/pageRoutes";
 import { ANIMAL_COLS, buildAnimalHeaders, animalToRow } from "../lib/excel-report";
 
 // ---------------------------------------------------------------------------
@@ -546,11 +547,8 @@ app.get("/api/admin/backup", requireAuth, async (c) => {
   const viewsMap: Record<string, number> = {};
   for (const dayViews of Object.values(viewsByDate)) {
     for (const [page, count] of Object.entries(dayViews)) {
-      let id: string | null = null;
-      if (page.startsWith("/adotta/")) id = page.slice(8);
-      else if (page.startsWith("/animali/")) id = page.slice(9);
-      else if (page.startsWith("/cani/")) id = page.slice(6);
-      if (id) viewsMap[id] = (viewsMap[id] ?? 0) + count;
+      const id = dogIdFromPageKey(page);
+      if (id !== null) viewsMap[id] = (viewsMap[id] ?? 0) + count;
     }
   }
 
