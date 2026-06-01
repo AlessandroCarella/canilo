@@ -17,7 +17,7 @@ const navLinkStyle = ({ isActive }: { isActive: boolean }): React.CSSProperties 
 
 /** Admin-page shell: fixed 220px sidebar on desktop, hamburger drawer on mobile. */
 export default function AdminLayout() {
-  const { isLoggedIn, isLoading, username, isAdmin, logout } = useAuth();
+  const { auth, logout } = useAuth();
   const isMobile = !useIsWide();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -25,7 +25,7 @@ export default function AdminLayout() {
     if (!isMobile) setMenuOpen(false);
   }, [isMobile]);
 
-  if (isLoading) {
+  if (auth.status === "loading") {
     return (
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <p style={{ color: "var(--color-text-muted)", fontFamily: "var(--font-sans)", fontSize: "0.9rem" }}>Caricamento…</p>
@@ -33,9 +33,12 @@ export default function AdminLayout() {
     );
   }
 
-  if (!isLoggedIn) {
+  if (auth.status !== "authenticated") {
     return <Navigate to="/admin/login" replace />;
   }
+
+  const { username } = auth;
+  const isAdmin = auth.role === "admin";
 
   function closeMenu() {
     setMenuOpen(false);

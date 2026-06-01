@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
+import type { Role } from "../../shared/types";
 import {
   getStoredToken,
   storeToken,
@@ -8,11 +9,13 @@ import {
   apiLogout,
 } from "../../lib/client/api";
 
+export type AuthState =
+  | { status: "loading" }
+  | { status: "anonymous" }
+  | { status: "authenticated"; username: string; role: Role };
+
 interface AuthContextValue {
-  isLoggedIn: boolean;
-  username: string | null;
-  isAdmin: boolean;
-  isLoading: boolean;
+  auth: AuthState;
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -20,51 +23,33 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState({
-    isLoggedIn: false as boolean,
-    username: null as string | null,
-    isAdmin: false as boolean,
-    isLoading: true as boolean,
-  });
+  const [auth, setAuth] = useState<AuthState>({ status: "loading" });
 
   useEffect(() => {
     const token = getStoredToken();
-    if (!token) {
-      setState({ isLoggedIn: false, username: null, isAdmin: false, isLoading: false });
-      return;
-    }
+    if (!token) { setAuth({ status: "anonymous" }); return; }
     apiCheckAuth(token)
       .then((user) => {
-        if (user) {
-          setState({ isLoggedIn: true, username: user.username, isAdmin: user.role === "admin", isLoading: false });
-        } else {
-          clearStoredToken();
-          setState({ isLoggedIn: false, username: null, isAdmin: false, isLoading: false });
-        }
+        if (user) setAuth({ status: "authenticated", username: user.username, role: user.role as Role });
+        else { clearStoredToken(); setAuth({ status: "anonymous" }); }
       })
-      .catch(() => {
-        clearStoredToken();
-        setState({ isLoggedIn: false, username: null, isAdmin: false, isLoading: false });
-      });
+      .catch(() => { clearStoredToken(); setAuth({ status: "anonymous" }); });
   }, []);
 
   const login = useCallback(async (username: string, password: string) => {
     const { token, username: returnedUsername, role } = await apiLogin(username, password);
     storeToken(token);
-    setState({ isLoggedIn: true, username: returnedUsername, isAdmin: role === "admin", isLoading: false });
+    setAuth({ status: "authenticated", username: returnedUsername, role: role as Role });
   }, []);
 
   const logout = useCallback(async () => {
     const token = getStoredToken();
-    if (token) {
-      await apiLogout(token);
-      clearStoredToken();
-    }
-    setState({ isLoggedIn: false, username: null, isAdmin: false, isLoading: false });
+    if (token) { await apiLogout(token); clearStoredToken(); }
+    setAuth({ status: "anonymous" });
   }, []);
 
   return (
-    <AuthContext.Provider value={{ ...state, login, logout }}>
+    <AuthContext.Provider value={{ auth, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

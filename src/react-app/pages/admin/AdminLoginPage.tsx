@@ -3,15 +3,15 @@ import { useNavigate, Navigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 
 export default function AdminLoginPage() {
-  const { isLoggedIn, isLoading, login } = useAuth();
+  const { auth, login } = useAuth();
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  if (isLoading) return null;
-  if (isLoggedIn) return <Navigate to="/admin" replace />;
+  if (auth.status === "loading") return null;
+  if (auth.status === "authenticated") return <Navigate to="/admin" replace />;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

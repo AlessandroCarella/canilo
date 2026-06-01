@@ -34,7 +34,9 @@ const inputStyle: React.CSSProperties = {
 };
 
 export default function AdminUsersPage() {
-  const { username, isAdmin } = useAuth();
+  const { auth } = useAuth();
+  const username = auth.status === "authenticated" ? auth.username : null;
+  const isAdmin = auth.status === "authenticated" && auth.role === "admin";
 
   // Change password state
   const [currentPw, setCurrentPw] = useState("");
