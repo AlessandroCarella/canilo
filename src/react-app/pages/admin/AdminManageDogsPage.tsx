@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import type { Animal } from "../../../shared/types";
 import { STATUS_LABELS } from "../../../shared/constants";
@@ -8,6 +7,7 @@ import { useIsWide } from "../../hooks/useIsWide";
 import { Toast } from "../../components/ui";
 import { useDogs } from "./manage/useDogs";
 import { type DeleteConfirm } from "./manage/_shared";
+import { Pill } from "../../components/admin/DogFormComponents";
 import DogsTableDesktop from "./manage/DogsTableDesktop";
 import DogsListMobile from "./manage/DogsListMobile";
 
@@ -49,11 +49,6 @@ export default function AdminManageDogsPage() {
   const riservati   = dogs.filter((d) => d.status === "riservato").length;
   const adottati    = dogs.filter((d) => d.status === "adottato").length;
 
-  const pillBase: CSSProperties = { border: "1px solid #d1d5db", borderRadius: "9999px", padding: "0.35rem 0.9rem", cursor: "pointer", fontSize: "0.85rem", fontWeight: 500, background: "none", whiteSpace: "normal" };
-  function pillStyle(active: boolean): CSSProperties {
-    return active ? { ...pillBase, background: "var(--color-admin)", color: "#fff", borderColor: "var(--color-admin)" } : { ...pillBase, color: "var(--color-admin)" };
-  }
-
   const onStatus = (id: string, status: Animal["status"]) =>
     handleStatusChange(id, status, (msg) => setToast({ type: "success", message: msg }), (msg) => setToast({ type: "error", message: msg }));
 
@@ -83,13 +78,13 @@ export default function AdminManageDogsPage() {
         <div style={{ background: "#fff", borderRadius: "0.75rem", padding: "1rem 1.5rem", boxShadow: "0 1px 4px rgba(0,0,0,0.08)", marginBottom: "1.5rem", display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
           <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--color-text-muted)" }}>Tipo:</span>
           {([["", "Tutti"], ["cane", "Cani"], ["gatto", "Gatti"]] as const).map(([val, label]) => (
-            <button key={val} style={pillStyle(animalTypeFilter === val)} onClick={() => setAnimalTypeFilter(val)}>{label}</button>
+            <Pill key={val} active={animalTypeFilter === val} onClick={() => setAnimalTypeFilter(val)}>{label}</Pill>
           ))}
           <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--color-text-muted)", marginLeft: "0.5rem" }}>Stato:</span>
           {(["", "disponibile", "riservato", "adottato"] as const).map((s) => (
-            <button key={s} style={pillStyle(statusFilter === s)} onClick={() => setStatusFilter(s)}>
+            <Pill key={s} active={statusFilter === s} onClick={() => setStatusFilter(s)}>
               {s === "" ? "Tutti" : STATUS_LABELS[s]}
-            </button>
+            </Pill>
           ))}
           <input
             type="text"

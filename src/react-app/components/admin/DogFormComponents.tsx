@@ -94,7 +94,7 @@ const inputStyle: React.CSSProperties = {
   color: "var(--color-admin)",
 };
 
-function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+export function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
       onClick={onClick}
