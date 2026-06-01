@@ -20,6 +20,16 @@ export interface StatsResponse {
   uniqueVisitors: Record<string, number>;
 }
 
+/**
+ * Response shape returned by `GET /api/stats`.
+ */
+export interface PublicStatsResponse {
+  caniDisponibili: number;
+  caniAdottati: number;
+  gattiDisponibili: number;
+  gattiAdottati: number;
+}
+
 // ---------------------------------------------------------------------------
 // Internal helpers
 // ---------------------------------------------------------------------------
@@ -230,19 +240,6 @@ export async function adminUpdateAnimal(id: string, payload: UpdateAnimalPayload
 
 /** @deprecated Use adminUpdateAnimal */
 export const adminUpdateDog = adminUpdateAnimal;
-
-/**
- * Returns the current public shelter stats: available and adopted dog counts.
- *
- * @returns `PublicStatsResponse` with `disponibili` and `adottati` counts.
- * @endpoint `GET /api/stats`
- */
-export interface PublicStatsResponse {
-  caniDisponibili: number;
-  caniAdottati: number;
-  gattiDisponibili: number;
-  gattiAdottati: number;
-}
 
 /** Fetches public adoption statistics (disponibili/adottati counts) from the API. */
 export async function getPublicStats(): Promise<PublicStatsResponse> {
