@@ -111,7 +111,7 @@ export default function HowItWorks({ waUrl, mapsUrl }: { waUrl: string; mapsUrl:
           n="1"
           title="Scopri i nostri cani e gatti"
           desc="Esplora i profili dei cani e gatti disponibili e scopri il loro carattere, età e storia."
-          href="/animali"
+          href="/adotta"
         />
         <StepCard
           n="2"
