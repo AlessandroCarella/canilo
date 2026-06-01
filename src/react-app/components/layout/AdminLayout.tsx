@@ -18,7 +18,7 @@ const navLinkStyle = ({ isActive }: { isActive: boolean }): React.CSSProperties 
 /** Admin-page shell: fixed 220px sidebar on desktop, hamburger drawer on mobile. */
 export default function AdminLayout() {
   const { auth, logout } = useAuth();
-  const isMobile = !useIsWide();
+  const { isMobile } = useIsWide();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {

@@ -34,7 +34,7 @@ export default function AdminManageDogsPage() {
   const [instagramDog, setInstagramDog] = useState<Animal | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<DeleteConfirm | null>(null);
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
-  const isDesktop = useIsWide();
+  const { isWide: isDesktop } = useIsWide();
 
   const filtered = dogs
     .filter((d) => statusFilter === "" || d.status === statusFilter)

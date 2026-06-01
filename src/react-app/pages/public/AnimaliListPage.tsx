@@ -25,7 +25,7 @@ const DEFAULT_FILTERS: Filters = { animalType: "", size: "", sex: "", ageCategor
 export default function AnimaliListPage() {
   const [allAnimals, setAllAnimals] = useState<Animal[]>([]);
   const [loading, setLoading] = useState(true);
-  const isWide = useIsWide();
+  const { isWide } = useIsWide();
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
 
   usePageView("/adotta");

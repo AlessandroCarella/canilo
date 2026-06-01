@@ -15,7 +15,7 @@ export default function AnimalDetailPage() {
   const [config, setConfig] = useState<SiteConfig | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-  const isWide = useIsWide();
+  const { isWide } = useIsWide();
 
   usePageView(id ? `/adotta/${id}` : "/adotta");
 

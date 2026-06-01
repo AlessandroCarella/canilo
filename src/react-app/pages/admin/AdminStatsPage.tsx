@@ -69,7 +69,7 @@ export default function AdminStatsPage() {
   const [fromInput, setFromInput] = useState(defaultFrom);
   const [toInput, setToInput] = useState(TODAY);
   const [activePreset, setActivePreset] = useState<number | null>(30);
-  const isMobile = !useIsWide();
+  const { isMobile } = useIsWide();
 
   const { dogs, stats, loading, error } = useStats(fromInput, toInput);
 
