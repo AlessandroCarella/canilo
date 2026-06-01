@@ -57,6 +57,12 @@ export async function getAnimalById(
 /** @deprecated Use getAnimalById */
 export const getDogById = getAnimalById;
 
+/** Reads the aggregated list, applies `updater`, and writes it back. */
+async function patchList(kv: KVNamespace, updater: (list: Animal[]) => Animal[]): Promise<void> {
+  const list = await getAllAnimals(kv);
+  await kv.put(KV_KEYS.DOGS_LIST, JSON.stringify(updater(list)));
+}
+
 /**
  * Persists an animal to KV, writing both the individual entry and the aggregated list.
  *
@@ -65,12 +71,13 @@ export const getDogById = getAnimalById;
  */
 export async function saveAnimal(kv: KVNamespace, animal: Animal): Promise<void> {
   await kv.put(KV_KEYS.DOG(animal.id), JSON.stringify(animal));
-
-  const list = await getAllAnimals(kv);
-  const idx = list.findIndex((d) => d.id === animal.id);
-  if (idx === -1) list.push(animal);
-  else list[idx] = animal;
-  await kv.put(KV_KEYS.DOGS_LIST, JSON.stringify(list));
+  await patchList(kv, (list) => {
+    const idx = list.findIndex((d) => d.id === animal.id);
+    if (idx === -1) return [...list, animal];
+    const next = [...list];
+    next[idx] = animal;
+    return next;
+  });
 }
 
 /** @deprecated Use saveAnimal */
@@ -85,10 +92,7 @@ export const saveDog = saveAnimal;
  */
 export async function deleteAnimal(kv: KVNamespace, id: string): Promise<void> {
   await kv.delete(KV_KEYS.DOG(id));
-
-  const list = await getAllAnimals(kv);
-  const filtered = list.filter((d) => d.id !== id);
-  await kv.put(KV_KEYS.DOGS_LIST, JSON.stringify(filtered));
+  await patchList(kv, (list) => list.filter((d) => d.id !== id));
 }
 
 /** @deprecated Use deleteAnimal */
@@ -276,13 +280,13 @@ export interface UserRecord {
   username: string;
   passwordHash: string;
   salt: string;
-  role: "admin" | "user";
+  role: Role;
 }
 
 export interface SessionRecord {
   username: string;
   expiresAt: number;
-  role: "admin" | "user";
+  role: Role;
 }
 
 export async function getUserByUsername(kv: KVNamespace, username: string): Promise<UserRecord | null> {
