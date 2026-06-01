@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import { PawIcon } from "../../../components/icons";
 
+export interface DeleteConfirm { id: string; name: string; }
+
 export const selectStyle: CSSProperties = {
   border: "1px solid #d1d5db",
   borderRadius: "0.4rem",

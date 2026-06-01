@@ -3,8 +3,7 @@ import type { Animal } from "../../../../shared/types";
 import { SIZE_LABELS } from "../../../../shared/constants";
 import { formatAge, fmtDate } from "../../../../shared/format";
 import { StatusBadge, AnimalTypeBadge } from "../../../components/ui";
-import type { DeleteConfirm } from "./useDogs";
-import { selectStyle, actionBtn, DogThumbnail, ConfirmDialog } from "./_shared";
+import { selectStyle, actionBtn, DogThumbnail, ConfirmDialog, type DeleteConfirm } from "./_shared";
 
 interface Props {
   filtered: Animal[];
@@ -12,8 +11,8 @@ interface Props {
   deleteConfirm: DeleteConfirm | null;
   setDeleteConfirm: (c: DeleteConfirm | null) => void;
   setInstagramDog: (dog: Animal | null) => void;
-  handleStatusChange: (id: string, status: Animal["status"]) => Promise<void>;
-  handleDelete: (id: string) => Promise<void>;
+  handleStatusChange: (id: string, status: Animal["status"]) => void;
+  handleDelete: (id: string) => void;
 }
 
 export default function DogsListMobile({ filtered, updatingId, deleteConfirm, setDeleteConfirm, setInstagramDog, handleStatusChange, handleDelete }: Props) {

@@ -7,6 +7,7 @@ import { InstagramGenerator } from "../../components/InstagramGenerator";
 import { useIsWide } from "../../hooks/useIsWide";
 import { Toast } from "../../components/ui";
 import { useDogs } from "./manage/useDogs";
+import { type DeleteConfirm } from "./manage/_shared";
 import DogsTableDesktop from "./manage/DogsTableDesktop";
 import DogsListMobile from "./manage/DogsListMobile";
 
@@ -26,11 +27,13 @@ function SummaryChip({ label, count, color }: { label: string; count: number; co
  * confirmation, edit navigation, and name/status/type filtering.
  */
 export default function AdminManageDogsPage() {
-  const { dogs, loading, updatingId, deleteConfirm, setDeleteConfirm, toast, setToast, handleStatusChange, handleDelete } = useDogs();
+  const { dogs, loading, updatingId, handleStatusChange, handleDelete } = useDogs();
   const [statusFilter, setStatusFilter] = useState<"" | Animal["status"]>("");
   const [animalTypeFilter, setAnimalTypeFilter] = useState<"" | "cane" | "gatto">("");
   const [nameSearch, setNameSearch] = useState("");
   const [instagramDog, setInstagramDog] = useState<Animal | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<DeleteConfirm | null>(null);
+  const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const isDesktop = useIsWide();
 
   const filtered = dogs
@@ -51,7 +54,15 @@ export default function AdminManageDogsPage() {
     return active ? { ...pillBase, background: "var(--color-admin)", color: "#fff", borderColor: "var(--color-admin)" } : { ...pillBase, color: "var(--color-admin)" };
   }
 
-  const listProps = { filtered, updatingId, deleteConfirm, setDeleteConfirm, setInstagramDog, handleStatusChange, handleDelete };
+  const onStatus = (id: string, status: Animal["status"]) =>
+    handleStatusChange(id, status, (msg) => setToast({ type: "success", message: msg }), (msg) => setToast({ type: "error", message: msg }));
+
+  const onDelete = (id: string) => {
+    setDeleteConfirm(null);
+    handleDelete(id, (msg) => setToast({ type: "success", message: msg }), (msg) => setToast({ type: "error", message: msg }));
+  };
+
+  const listProps = { filtered, updatingId, deleteConfirm, setDeleteConfirm, setInstagramDog, handleStatusChange: onStatus, handleDelete: onDelete };
 
   return (
     <main style={{ background: "var(--color-bg-base)", minHeight: "100vh" }}>
