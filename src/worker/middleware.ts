@@ -18,6 +18,9 @@ export const requireAuth: MiddlewareHandler<AppType> = async (c, next) => {
   }
 
   c.set("username", session.username);
+  // Role is read from the session record, not from the user record on every request.
+  // Sessions live up to 24 h (see index.ts SESSION_TTL_S). A role change (e.g. admin
+  // → user demotion) takes effect only when the old session expires or is deleted.
   c.set("role", session.role);
   await next();
 };
