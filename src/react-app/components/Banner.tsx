@@ -6,10 +6,8 @@ const DISMISS_KEY = "banner_dismissed";
 
 export default function Banner() {
   const [banner, setBanner] = useState<BannerData | null>(null);
-  // CSR-only: reads sessionStorage in the state initializer; would throw in SSR.
-  // This app is Vite CSR-only, so this is intentional.
   const [dismissed, setDismissed] = useState(
-    () => typeof sessionStorage !== "undefined" && sessionStorage.getItem(DISMISS_KEY) === "1"
+    () => sessionStorage.getItem(DISMISS_KEY) === "1"
   );
 
   useEffect(() => {
