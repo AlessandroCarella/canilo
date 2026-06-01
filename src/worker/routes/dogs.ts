@@ -110,7 +110,7 @@ export function registerPrivateDogRoutes(router: Hono<AppType>): void {
       ...withHistory,
       ...bodyWithoutHistory,
       id,
-      animal: body.animal ?? existing.animal ?? "cane",
+      animal: body.animal ?? existing.animal,
       primaryMediaKey: mergedKeys[0] ?? "",
       updatedAt: now,
     };

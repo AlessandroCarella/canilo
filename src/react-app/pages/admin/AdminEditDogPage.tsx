@@ -41,7 +41,7 @@ export default function AdminEditDogPage() {
         if (!d) { setNotFound(true); return; }
         setDog(d);
         form.resetForm({
-          animalType: d.animal ?? "cane",
+          animalType: d.animal,
           name: d.name,
           breed: d.breed,
           ageYears: d.ageYears,
