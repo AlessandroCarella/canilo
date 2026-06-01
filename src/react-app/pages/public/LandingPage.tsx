@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import "./landing/landing.css";
 import type { Animal } from "../../../shared/types";
-import { getAllAnimals, getPublicStats, type PublicStatsResponse } from "../../../lib/client/api";
+import { getAllAnimals, getStats, type PublicStatsResponse } from "../../../lib/client/api";
 import { useSiteConfig } from "../../hooks/useSiteConfig";
 import { usePageView } from "../../hooks/usePageView";
 import { SHELTER_LINKS, buildWhatsAppUrl } from "../../../shared/shelter";
@@ -22,7 +22,7 @@ export default function LandingPage() {
 
   useEffect(() => {
     getAllAnimals().then(setDogs).catch(() => {});
-    getPublicStats().then(setStats).catch(() => {});
+    getStats().then(setStats).catch(() => {});
   }, []);
 
   const featured = useMemo(

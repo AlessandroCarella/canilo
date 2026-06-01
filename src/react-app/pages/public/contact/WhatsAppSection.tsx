@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { SiteConfig } from "../../../../lib/client/api";
-import { trackGeneralContact } from "../../../../lib/client/api";
+import { recordGeneralContact } from "../../../../lib/client/api";
 import { buildWhatsAppUrl } from "../../../../shared/shelter";
 import { WhatsAppIcon } from "../../../components/icons";
 
@@ -12,7 +12,7 @@ export function WhatsAppSection({ config }: { config: SiteConfig | null }) {
     <section style={{ ...cardStyle, textAlign: "center", padding: "2.5rem 2rem" }}>
       <a href={waUrl} target="_blank" rel="noopener noreferrer"
         style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", background: "var(--color-whatsapp)", color: "var(--color-text-on-primary)", fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: "1.0625rem", padding: "0.9rem 2rem", borderRadius: "var(--radius-full)", textDecoration: "none", cursor: "pointer", border: "none", boxShadow: "0 4px 14px rgba(18,140,79,0.30)", transition: "all var(--duration-base) ease-out", minHeight: "48px" }}
-        onClick={() => trackGeneralContact().catch(() => {})}
+        onClick={() => recordGeneralContact().catch(() => {})}
         className="contact-wa-btn"
       >
         <WhatsAppIcon />

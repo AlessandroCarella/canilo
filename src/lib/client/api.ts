@@ -242,9 +242,11 @@ export async function adminUpdateAnimal(id: string, payload: UpdateAnimalPayload
 export const adminUpdateDog = adminUpdateAnimal;
 
 /** Fetches public adoption statistics (disponibili/adottati counts) from the API. */
-export async function getPublicStats(): Promise<PublicStatsResponse> {
+export async function getStats(): Promise<PublicStatsResponse> {
   return fetchJSON<PublicStatsResponse>("/api/stats");
 }
+
+/** @deprecated Use getStats */ export const getPublicStats = getStats;
 
 const VISITOR_ID_KEY = "canilo_visitor_id";
 
@@ -275,11 +277,11 @@ export async function recordPageView(page: string): Promise<void> {
 }
 
 /**
- * Tracks a general (non-dog-specific) WhatsApp contact event.
+ * Records a general (non-dog-specific) WhatsApp contact event from the contact page.
  *
  * @endpoint `POST /api/stats/contact`
  */
-export async function trackGeneralContact(): Promise<void> {
+export async function recordGeneralContact(): Promise<void> {
   const res = await fetch("/api/stats/contact", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -287,6 +289,8 @@ export async function trackGeneralContact(): Promise<void> {
   });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/stats/contact`);
 }
+
+/** @deprecated Use recordGeneralContact */ export const trackGeneralContact = recordGeneralContact;
 
 /**
  * Returns aggregated view and contact stats for the given date range.
