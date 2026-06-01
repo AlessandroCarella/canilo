@@ -1,5 +1,4 @@
 import { useState, useMemo } from "react";
-import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import {
   BarChart,
@@ -17,6 +16,9 @@ import { useIsWide } from "../../hooks/useIsWide";
 import { useStats } from "./stats/useStats";
 import { exportStats } from "./stats/exportStats";
 import { dogIdFromPageKey } from "../../../shared/pageRoutes";
+import { KpiCard } from "./stats/KpiCard";
+import { EmptyChart } from "./stats/EmptyChart";
+import { CloudflareCard } from "./stats/CloudflareCard";
 
 // ─── Module-level constants and styles ───────────────────────────────────────
 
@@ -51,136 +53,6 @@ function buildDateRange(from: string, to: string): string[] {
     cur.setUTCDate(cur.getUTCDate() + 1);
   }
   return dates;
-}
-
-// ─── Sub-components ───────────────────────────────────────────────────────────
-
-function KpiCard({
-  label,
-  value,
-  sub,
-}: {
-  label: string;
-  value: number;
-  sub?: string;
-}) {
-  const cardStyle: CSSProperties = {
-    background: "#fff",
-    borderRadius: "12px",
-    padding: "1.25rem 1rem",
-    boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    textAlign: "center",
-    gap: "0.25rem",
-  };
-
-  return (
-    <div style={cardStyle}>
-      <span
-        style={{
-          fontSize: "2rem",
-          fontWeight: 800,
-          color: "var(--color-admin)",
-          lineHeight: 1,
-        }}
-      >
-        {value}
-      </span>
-      <span
-        style={{
-          fontSize: "0.75rem",
-          color: "var(--color-text-muted)",
-          fontWeight: 600,
-          textTransform: "uppercase",
-          letterSpacing: "0.05em",
-        }}
-      >
-        {label}
-      </span>
-      {sub && (
-        <span style={{ fontSize: "0.75rem", color: "#9ca3af", marginTop: "0.1rem" }}>
-          {sub}
-        </span>
-      )}
-    </div>
-  );
-}
-
-function EmptyChart() {
-  const style: CSSProperties = {
-    minHeight: "220px",
-    background: "var(--color-bg-surface)",
-    borderRadius: "0.5rem",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    color: "#9ca3af",
-    fontSize: "0.9375rem",
-  };
-
-  return <div style={style}>Nessun dato disponibile ancora</div>;
-}
-
-function CloudflareCard() {
-  const cardStyle: CSSProperties = {
-    background: "#fff",
-    borderRadius: "12px",
-    padding: "1.5rem",
-    boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
-    marginBottom: "1.5rem",
-  };
-
-  const btnStyle: CSSProperties = {
-    display: "inline-block",
-    marginTop: "1rem",
-    padding: "0.6rem 1.5rem",
-    background: "var(--color-admin)",
-    color: "#fff",
-    fontWeight: 700,
-    fontSize: "0.9rem",
-    borderRadius: "9999px",
-    textDecoration: "none",
-    border: "none",
-    cursor: "pointer",
-  };
-
-  return (
-    <div style={cardStyle}>
-      <h2
-        style={{
-          color: "var(--color-admin)",
-          fontWeight: 800,
-          fontSize: "1.1rem",
-          marginTop: 0,
-          marginBottom: "0.5rem",
-        }}
-      >
-        Analytics avanzate
-      </h2>
-      <p
-        style={{
-          color: "var(--color-text-muted)",
-          margin: 0,
-          fontSize: "0.9375rem",
-          lineHeight: 1.6,
-        }}
-      >
-        Per analytics avanzate (traffico, provenienza geografica, dispositivi), accedi alla
-        dashboard Cloudflare. Nella sezione <strong>Analytics → Traffic</strong> trovi visitatori
-        unici, paesi di origine e dispositivi utilizzati.
-      </p>
-      <a
-        href="https://dash.cloudflare.com"
-        target="_blank"
-        rel="noopener noreferrer"
-        style={btnStyle}
-      >
-        Apri Cloudflare Dashboard →
-      </a>
-    </div>
-  );
 }
 
 // ─── Page component ───────────────────────────────────────────────────────────
