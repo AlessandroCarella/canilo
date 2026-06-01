@@ -11,7 +11,7 @@ import {
   DogFormBody,
   useAnimalForm,
 } from "../../components/admin/DogFormComponents";
-import { useMediaUpload } from "../../components/admin/useMediaUpload";
+import { useMediaUpload } from "../../hooks/useMediaUpload";
 import ExistingMediaSection from "../../components/admin/ExistingMediaSection";
 
 export default function AdminEditDogPage() {

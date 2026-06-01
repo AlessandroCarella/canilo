@@ -10,7 +10,7 @@ import {
   DogFormBody,
   useAnimalForm,
 } from "../../components/admin/DogFormComponents";
-import { useMediaUpload } from "../../components/admin/useMediaUpload";
+import { useMediaUpload } from "../../hooks/useMediaUpload";
 
 export default function AdminAddDogPage() {
   const navigate = useNavigate();
