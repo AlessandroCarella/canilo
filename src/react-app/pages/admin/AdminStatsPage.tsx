@@ -86,7 +86,12 @@ export default function AdminStatsPage() {
   const adottati = useMemo(() => dogs.filter((d) => d.status === "adottato").length, [dogs]);
 
   const totalContacts = useMemo(
-    () => (stats ? Object.values(stats.contacts).reduce((s, n) => s + n, 0) : 0),
+    () =>
+      stats
+        ? Object.entries(stats.contacts)
+            .filter(([id]) => id !== "general")
+            .reduce((s, [, n]) => s + n, 0)
+        : 0,
     [stats]
   );
 
@@ -106,6 +111,7 @@ export default function AdminStatsPage() {
     () =>
       dogs
         .map((d) => ({ name: d.name, id: d.id, contatti: stats?.contacts[d.id] ?? 0 }))
+        .filter(({ id }) => id !== "general")
         .sort((a, b) => b.contatti - a.contatti),
     [dogs, stats]
   );
