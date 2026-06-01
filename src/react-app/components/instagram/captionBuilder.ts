@@ -61,12 +61,9 @@ export function buildCaption(
   }
 
   const healthLines: string[] = [];
-  const vaccinatoLabel   = isCat ? "✅ Vaccinato" : "✅ Vaccinato";
-  const sterilizzatoLabel = isCat ? "✅ Sterilizzato" : "✅ Sterilizzato";
-  const microchipLabel   = isCat ? "✅ Microchippato" : "✅ Microchippato";
-  if (dog.isVaccinated)   healthLines.push(vaccinatoLabel);
-  if (dog.isSterilized)   healthLines.push(sterilizzatoLabel);
-  if (dog.isMicrochipped) healthLines.push(microchipLabel);
+  if (dog.isVaccinated)   healthLines.push("✅ Vaccinato");
+  if (dog.isSterilized)   healthLines.push("✅ Sterilizzato");
+  if (dog.isMicrochipped) healthLines.push("✅ Microchippato");
   if (healthLines.length > 0) {
     lines.push("");
     lines.push(...healthLines);
