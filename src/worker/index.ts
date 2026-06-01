@@ -14,6 +14,8 @@ import { registerBackupRoute } from "./routes/backup";
 
 const app = new Hono<AppType>();
 
+let bootstrapped = false;
+
 // ── Private router: requireAuth applied once for all protected mutations ───────
 const privateRouter = new Hono<AppType>();
 privateRouter.use("*", requireAuth);
@@ -25,7 +27,7 @@ app.get("/api/config", (c) => c.json(getSiteConfig(c.env)));
 
 /** @endpoint POST /api/auth/login */
 app.post("/api/auth/login", async (c) => {
-  await bootstrapAuth(c.env.KV);
+  if (!bootstrapped) { await bootstrapAuth(c.env.KV); bootstrapped = true; }
   const { username, password } = await c.req.json<{ username: string; password: string }>();
   const user = await getUserByUsername(c.env.KV, username);
   if (!user) return c.json({ error: "Credenziali non valide" }, 401);
