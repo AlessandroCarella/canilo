@@ -7,7 +7,7 @@ function DogCard({ dog }: { dog: Dog }) {
   return (
     <Link
       key={dog.id}
-      to={`/animali/${dog.id}`}
+      to={`/adotta/${dog.id}`}
       className="featured-dog-card"
       style={{
         width: "260px",
