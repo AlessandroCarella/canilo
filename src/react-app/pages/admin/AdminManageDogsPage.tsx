@@ -10,7 +10,7 @@ import { useDogs } from "./manage/useDogs";
 import DogsTableDesktop from "./manage/DogsTableDesktop";
 import DogsListMobile from "./manage/DogsListMobile";
 
-const STATUS_ORDER: Record<Dog["status"], number> = { riservato: 0, disponibile: 1, adottato: 2 };
+const STATUS_ORDER: Record<Animal["status"], number> = { riservato: 0, disponibile: 1, adottato: 2 };
 
 function SummaryChip({ label, count, color }: { label: string; count: number; color: string }) {
   return (
@@ -27,10 +27,10 @@ function SummaryChip({ label, count, color }: { label: string; count: number; co
  */
 export default function AdminManageDogsPage() {
   const { dogs, loading, updatingId, deleteConfirm, setDeleteConfirm, toast, setToast, handleStatusChange, handleDelete } = useDogs();
-  const [statusFilter, setStatusFilter] = useState<"" | Dog["status"]>("");
+  const [statusFilter, setStatusFilter] = useState<"" | Animal["status"]>("");
   const [animalTypeFilter, setAnimalTypeFilter] = useState<"" | "cane" | "gatto">("");
   const [nameSearch, setNameSearch] = useState("");
-  const [instagramDog, setInstagramDog] = useState<Dog | null>(null);
+  const [instagramDog, setInstagramDog] = useState<Animal | null>(null);
   const isDesktop = useIsWide();
 
   const filtered = dogs
