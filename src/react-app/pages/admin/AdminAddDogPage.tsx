@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Dog } from "../../../shared/types";
 import { createDog } from "../../../lib/client/api";
@@ -23,6 +23,8 @@ export default function AdminAddDogPage() {
   const [createdDog, setCreatedDog] = useState<Dog | null>(null);
   const [instagramModalOpen, setInstagramModalOpen] = useState(false);
   const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => { if (navTimerRef.current) clearTimeout(navTimerRef.current); }, []);
 
   async function handleSubmit() {
     const newErrors: Record<string, string> = {};

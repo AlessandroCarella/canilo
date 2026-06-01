@@ -37,6 +37,8 @@ export default function AdminEditDogPage() {
   const [instagramModalOpen, setInstagramModalOpen] = useState(false);
   const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  useEffect(() => () => { if (navTimerRef.current) clearTimeout(navTimerRef.current); }, []);
+
   useEffect(() => {
     if (!id) return;
     getDogById(id)
