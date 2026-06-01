@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import "./landing/landing.css";
 import type { Animal } from "../../../shared/types";
 import { getAllAnimals, getPublicStats, type PublicStatsResponse } from "../../../lib/client/api";
@@ -15,21 +15,20 @@ import Map from "./landing/Map";
 
 export default function LandingPage() {
   const [dogs, setDogs] = useState<Animal[]>([]);
-  const [featured, setFeatured] = useState<Animal[]>([]);
   const [stats, setStats] = useState<PublicStatsResponse | null>(null);
   const config = useSiteConfig();
 
   usePageView("/");
 
   useEffect(() => {
-    getAllAnimals()
-      .then((all) => {
-        setDogs(all);
-        setFeatured(all.filter((d) => d.status === "disponibile").slice(0, 4));
-      })
-      .catch(() => {});
+    getAllAnimals().then(setDogs).catch(() => {});
     getPublicStats().then(setStats).catch(() => {});
   }, []);
+
+  const featured = useMemo(
+    () => dogs.filter((d) => d.status === "disponibile").slice(0, 4),
+    [dogs]
+  );
 
   const waUrl = buildWhatsAppUrl(config?.whatsappNumber, config?.whatsappDefaultMessage);
   const mapsUrl = config
