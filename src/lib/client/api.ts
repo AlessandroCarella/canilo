@@ -184,11 +184,11 @@ export async function updateDogStatus(id: string, status: Dog["status"]): Promis
  * Deletes a dog profile and all associated R2 media.
  *
  * @param id - UUID of the dog to delete.
- * @endpoint `DELETE /api/dogs/:id`
+ * @endpoint `DELETE /api/admin/dogs/:id`
  */
 export async function removeDog(id: string): Promise<void> {
-  const res = await authFetch(`/api/dogs/${id}`, { method: "DELETE" });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/dogs/${id}`);
+  const res = await authFetch(`/api/admin/dogs/${id}`, { method: "DELETE" });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/admin/dogs/${id}`);
 }
 
 // ---------------------------------------------------------------------------

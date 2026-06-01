@@ -45,16 +45,6 @@ export function registerPrivateDogRoutes(router: Hono<AppType>): void {
     return c.json(updated);
   });
 
-  /** @endpoint DELETE /api/dogs/:id */
-  router.delete("/api/dogs/:id", async (c) => {
-    const id = c.req.param("id");
-    const existing = await getDogById(c.env.KV, id);
-    if (!existing) return c.json({ error: "Not found" }, 404);
-    await Promise.all(existing.mediaKeys.map((key: string) => c.env.MEDIA.delete(key)));
-    await deleteDog(c.env.KV, id);
-    return c.json({ ok: true });
-  });
-
   /** @endpoint POST /api/imagesVideo/upload */
   router.post("/api/imagesVideo/upload", async (c) => {
     const fd = await c.req.formData();
