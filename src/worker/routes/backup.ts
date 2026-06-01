@@ -1,8 +1,11 @@
 import { zipSync, strToU8 } from "fflate";
+import * as XLSX from "xlsx";
 import { type Hono } from "hono";
 import type { AppType } from "../middleware";
 import { getAllDogs } from "../../lib/server/kv";
 import type { Dog } from "../../shared/types";
+import { ANIMAL_COLS, buildAnimalHeaders, animalToRow } from "../../shared/excel-report";
+import { dogIdFromPageKey } from "../../shared/pageRoutes";
 
 function toSlug(name: string): string {
   return (name ?? "")
@@ -31,10 +34,7 @@ function uniqueFolderNames(animals: Dog[]): string[] {
  *   animals/dogs/{name-slug}/       — dog media files
  *   animals/cats/cats.json          — all cat profiles
  *   animals/cats/{name-slug}/       — cat media files
- *   statistiche.json                — raw all-time stats (views, contacts, unique visitors)
- *
- * Excel generation is intentionally left to the client — the admin stats page
- * already exports the same workbook format, keeping xlsx out of the worker bundle.
+ *   statistiche.xlsx                — all-time stats workbook (Animali sheet + Visite giornaliere sheet)
  *
  * @endpoint GET /api/admin/backup
  */
@@ -115,9 +115,41 @@ export function registerBackupRoute(router: Hono<AppType>): void {
       }
     }
 
-    zipEntries["statistiche.json"] = strToU8(
-      JSON.stringify({ viewsByDate, uniqueVisitorsByDate, contactsMap }, null, 2)
-    );
+    // Aggregate all-time views per dog across all dates
+    const allTimeViewsByDog: Record<string, number> = {};
+    for (const dayData of Object.values(viewsByDate)) {
+      for (const [pageKey, count] of Object.entries(dayData)) {
+        const dogId = dogIdFromPageKey(pageKey);
+        if (dogId) allTimeViewsByDog[dogId] = (allTimeViewsByDog[dogId] ?? 0) + count;
+      }
+    }
+
+    // Build xlsx workbook
+    const wb = XLSX.utils.book_new();
+
+    const headers = buildAnimalHeaders("(tutto il periodo)");
+    const wsAnimali = XLSX.utils.aoa_to_sheet([
+      headers,
+      ...allAnimals.map((a) => animalToRow(a, allTimeViewsByDog[a.id] ?? 0, contactsMap[a.id] ?? 0)),
+    ]);
+    wsAnimali["!cols"] = ANIMAL_COLS;
+    XLSX.utils.book_append_sheet(wb, wsAnimali, "Animali");
+
+    const dailyRows = Object.entries(viewsByDate)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, pageMap]) => {
+        const totalViews = Object.values(pageMap).reduce((s, n) => s + n, 0);
+        return [date, uniqueVisitorsByDate[date] ?? 0, totalViews];
+      });
+    const wsVisite = XLSX.utils.aoa_to_sheet([
+      ["Data", "Visitatori unici", "Pagine visitate"],
+      ...dailyRows,
+    ]);
+    wsVisite["!cols"] = [{ wch: 12 }, { wch: 18 }, { wch: 18 }];
+    XLSX.utils.book_append_sheet(wb, wsVisite, "Visite giornaliere");
+
+    const xlsxBuf = XLSX.write(wb, { type: "array", bookType: "xlsx" }) as Uint8Array;
+    zipEntries["statistiche.xlsx"] = xlsxBuf;
 
     const zipped = zipSync(zipEntries);
     return new Response(zipped, {
