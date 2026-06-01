@@ -81,13 +81,14 @@ export default function AdminStatsPage() {
 
   // ── Derived values ──────────────────────────────────────────────────────────
 
-  const disponibili = dogs.filter((d) => d.status === "disponibile").length;
-  const riservati = dogs.filter((d) => d.status === "riservato").length;
-  const adottati = dogs.filter((d) => d.status === "adottato").length;
+  const disponibili = useMemo(() => dogs.filter((d) => d.status === "disponibile").length, [dogs]);
+  const riservati = useMemo(() => dogs.filter((d) => d.status === "riservato").length, [dogs]);
+  const adottati = useMemo(() => dogs.filter((d) => d.status === "adottato").length, [dogs]);
 
-  const totalContacts = stats
-    ? Object.values(stats.contacts).reduce((s, n) => s + n, 0)
-    : 0;
+  const totalContacts = useMemo(
+    () => (stats ? Object.values(stats.contacts).reduce((s, n) => s + n, 0) : 0),
+    [stats]
+  );
 
   const dogViewTotals = useMemo<Record<string, number>>(() => {
     const totals: Record<string, number> = {};
@@ -101,11 +102,15 @@ export default function AdminStatsPage() {
     return totals;
   }, [stats]);
 
-  const dogContacts = dogs
-    .map((d) => ({ name: d.name, id: d.id, contatti: stats?.contacts[d.id] ?? 0 }))
-    .sort((a, b) => b.contatti - a.contatti);
+  const dogContacts = useMemo(
+    () =>
+      dogs
+        .map((d) => ({ name: d.name, id: d.id, contatti: stats?.contacts[d.id] ?? 0 }))
+        .sort((a, b) => b.contatti - a.contatti),
+    [dogs, stats]
+  );
 
-  const top5Contacted = dogContacts.slice(0, 5);
+  const top5Contacted = useMemo(() => dogContacts.slice(0, 5), [dogContacts]);
 
   const top5Viewed = useMemo(
     () =>
