@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import { PawIcon, HeartIcon } from "../../../components/icons";
+import { PawIcon, HeartIcon, WhatsAppIcon } from "../../../components/icons";
 
-export default function Hero({ mapsUrl }: { waUrl: string; mapsUrl: string }) {
+export default function Hero({ waUrl, mapsUrl }: { waUrl: string; mapsUrl: string }) {
   return (
     <section
       style={{
@@ -58,7 +58,7 @@ export default function Hero({ mapsUrl }: { waUrl: string; mapsUrl: string }) {
             fontFamily: "var(--font-sans)",
           }}
         >
-          Il nostro rifugio accoglie 5 di una casa amorevole.
+          Il nostro rifugio accoglie cani e gatti in cerca di una casa amorevole.
           Trova il tuo compagno di vita.
         </p>
 
@@ -85,6 +85,31 @@ export default function Hero({ mapsUrl }: { waUrl: string; mapsUrl: string }) {
             <HeartIcon size={18} color="var(--color-text-on-primary)" />
             Scopri i nostri cani e gatti
           </Link>
+
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hero-btn-outline"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              border: "2px solid var(--color-primary)",
+              color: "var(--color-primary)",
+              fontFamily: "var(--font-sans)",
+              fontWeight: 700,
+              padding: "0.9rem 2.5rem",
+              borderRadius: "var(--radius-full)",
+              textDecoration: "none",
+              fontSize: "1rem",
+              background: "transparent",
+              transition: "all var(--duration-base) ease-out",
+            }}
+          >
+            <WhatsAppIcon size={18} />
+            Contattaci su WhatsApp
+          </a>
 
           <a
             href={mapsUrl}
