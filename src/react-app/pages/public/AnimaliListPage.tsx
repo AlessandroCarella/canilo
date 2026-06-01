@@ -11,16 +11,22 @@ import { FilterBar, type FilterBarProps } from "./animali/FilterBar";
 
 const STATUS_ORDER: Record<Animal["status"], number> = { disponibile: 0, riservato: 1, adottato: 2 };
 
+interface Filters {
+  animalType: "" | "cane" | "gatto";
+  size: "" | Animal["size"];
+  sex: "" | Animal["sex"];
+  ageCategory: "" | Animal["ageCategory"];
+  query: string;
+  open: boolean;
+}
+
+const DEFAULT_FILTERS: Filters = { animalType: "", size: "", sex: "", ageCategory: "", query: "", open: false };
+
 export default function AnimaliListPage() {
   const [allAnimals, setAllAnimals] = useState<Animal[]>([]);
   const [loading, setLoading] = useState(true);
   const isWide = useIsWide();
-  const [animalTypeFilter, setAnimalTypeFilter] = useState<"" | "cane" | "gatto">("");
-  const [sizeFilter, setSizeFilter] = useState<"" | Animal["size"]>("");
-  const [sexFilter, setSexFilter] = useState<"" | Animal["sex"]>("");
-  const [ageCategoryFilter, setAgeCategoryFilter] = useState<"" | Animal["ageCategory"]>("");
-  const [query, setQuery] = useState("");
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
 
   usePageView("/adotta");
 
@@ -31,31 +37,40 @@ export default function AnimaliListPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  function setFilter<K extends keyof Filters>(key: K, value: Filters[K]) {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+  }
+
   const visibleAnimals = useMemo(() => {
-    const trimmed = query.trim().toLowerCase();
+    const trimmed = filters.query.trim().toLowerCase();
     return allAnimals
       .filter((a) => a.status !== "adottato")
-      .filter((a) => animalTypeFilter === "" || a.animal === animalTypeFilter)
-      .filter((a) => sizeFilter === "" || a.size === sizeFilter)
-      .filter((a) => sexFilter === "" || a.sex === sexFilter)
-      .filter((a) => ageCategoryFilter === "" || a.ageCategory === ageCategoryFilter)
+      .filter((a) => filters.animalType === "" || a.animal === filters.animalType)
+      .filter((a) => filters.size === "" || a.size === filters.size)
+      .filter((a) => filters.sex === "" || a.sex === filters.sex)
+      .filter((a) => filters.ageCategory === "" || a.ageCategory === filters.ageCategory)
       .filter((a) => !trimmed || a.name.toLowerCase().includes(trimmed) || a.breed.toLowerCase().includes(trimmed))
       .sort((a, b) => {
         const statusDiff = STATUS_ORDER[a.status] - STATUS_ORDER[b.status];
         if (statusDiff !== 0) return statusDiff;
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       });
-  }, [allAnimals, animalTypeFilter, sizeFilter, sexFilter, ageCategoryFilter, query]);
+  }, [allAnimals, filters]);
 
   const filterBarProps: FilterBarProps = {
-    animalTypeFilter, setAnimalTypeFilter,
-    sizeFilter, setSizeFilter,
-    sexFilter, setSexFilter,
-    ageCategoryFilter, setAgeCategoryFilter,
-    query, setQuery,
+    animalTypeFilter: filters.animalType,
+    setAnimalTypeFilter: (v) => setFilter("animalType", v),
+    sizeFilter: filters.size,
+    setSizeFilter: (v) => setFilter("size", v),
+    sexFilter: filters.sex,
+    setSexFilter: (v) => setFilter("sex", v),
+    ageCategoryFilter: filters.ageCategory,
+    setAgeCategoryFilter: (v) => setFilter("ageCategory", v),
+    query: filters.query,
+    setQuery: (v) => setFilter("query", v),
     isWide,
-    filtersOpen,
-    onToggleFilters: () => setFiltersOpen((o) => !o),
+    filtersOpen: filters.open,
+    onToggleFilters: () => setFilter("open", !filters.open),
   };
 
   const grid = (
