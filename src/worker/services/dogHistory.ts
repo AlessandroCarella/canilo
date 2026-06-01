@@ -1,4 +1,4 @@
-import type { Dog } from "../../shared/types";
+import type { Animal } from "../../shared/types";
 
 /**
  * Applies a status transition to a dog, maintaining the statusHistory log.
@@ -6,7 +6,7 @@ import type { Dog } from "../../shared/types";
  * happened within 12 hours, the last history entry is popped instead of a new
  * one being appended (undo-style behaviour).
  */
-export function applyStatusChange(existing: Dog, newStatus: Dog["status"], now: string): Dog {
+export function applyStatusChange(existing: Animal, newStatus: Animal["status"], now: string): Animal {
   const history = [...(existing.statusHistory ?? [])];
   const last = history[history.length - 1];
   const withinWindow =

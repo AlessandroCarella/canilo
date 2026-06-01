@@ -2,8 +2,8 @@ import { zipSync, strToU8 } from "fflate";
 import * as XLSX from "xlsx";
 import { type Hono } from "hono";
 import type { AppType } from "../middleware";
-import { getAllDogs } from "../../lib/server/kv";
-import type { Dog } from "../../shared/types";
+import { getAllAnimals } from "../../lib/server/kv";
+import type { Animal } from "../../shared/types";
 import { ANIMAL_COLS, buildAnimalHeaders, animalToRow } from "../../shared/excel-report";
 import { dogIdFromPageKey } from "../../shared/pageRoutes";
 
@@ -16,7 +16,7 @@ function toSlug(name: string): string {
     .replace(/^-+|-+$/g, "") || "animale";
 }
 
-function uniqueFolderNames(animals: Dog[]): string[] {
+function uniqueFolderNames(animals: Animal[]): string[] {
   const seen = new Map<string, number>();
   return animals.map((a) => {
     const base = toSlug(a.name);
@@ -41,7 +41,7 @@ function uniqueFolderNames(animals: Dog[]): string[] {
 export function registerBackupRoute(router: Hono<AppType>): void {
   router.get("/api/admin/backup", async (c) => {
     const today = new Date().toISOString().slice(0, 10);
-    const allAnimals = await getAllDogs(c.env.KV);
+    const allAnimals = await getAllAnimals(c.env.KV);
     const dogs = allAnimals.filter((a) => a.animal === "cane");
     const cats = allAnimals.filter((a) => a.animal === "gatto");
     const dogFolders = uniqueFolderNames(dogs);

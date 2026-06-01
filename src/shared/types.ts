@@ -22,7 +22,8 @@ export type AgeCategory = "cucciolo" | "adulto" | "anziano";
 export type Status      = "disponibile" | "riservato" | "adottato";
 
 /**
- * A dog profile stored in the shelter's KV namespace.
+ * An animal profile stored in the shelter's KV namespace.
+ * Covers both dogs (`animal: "cane"`) and cats (`animal: "gatto"`).
  *
  * `ageYears` and `ageMonths` are kept separate so puppies under one year can
  * be described accurately (e.g. `ageYears: 0, ageMonths: 6`).
@@ -30,7 +31,7 @@ export type Status      = "disponibile" | "riservato" | "adottato";
  * `primaryMediaKey` and `mediaKeys` hold R2 object keys (not URLs).
  * Generate signed or public URLs in the worker layer when needed.
  */
-export interface Dog {
+export interface Animal {
   /** Slug derived from the animal's name (e.g. "buddy", "buddy-1"). Unique within the shelter. */
   id: string;
   /** "cane" for dogs, "gatto" for cats. Legacy records without this field are treated as "cane". */
@@ -77,12 +78,15 @@ export type Role = "admin" | "user";
 
 /** Payload for creating a new animal. Server assigns id, primaryMediaKey, status, isContacted, createdAt, updatedAt. */
 export type CreateAnimalPayload = Omit<
-  Dog,
+  Animal,
   "id" | "primaryMediaKey" | "status" | "isContacted" | "createdAt" | "updatedAt" | "statusHistory"
 >;
 
 /** Payload for a full update of an existing animal. Server updates primaryMediaKey, updatedAt, and status history. */
 export type UpdateAnimalPayload = Omit<
-  Dog,
+  Animal,
   "id" | "primaryMediaKey" | "createdAt" | "updatedAt" | "statusHistory"
 >;
+
+/** @deprecated Use Animal — the type covers both dogs and cats. */
+export type Dog = Animal;

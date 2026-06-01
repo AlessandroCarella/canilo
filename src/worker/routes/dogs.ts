@@ -1,21 +1,21 @@
 import { type Hono } from "hono";
 import type { AppType } from "../middleware";
 import {
-  getAllDogs, getDogById, saveDog, deleteDog, incrementContact,
+  getAllAnimals, getAnimalById, saveAnimal, deleteAnimal, incrementContact,
 } from "../../lib/server/kv";
-import type { Dog, CreateAnimalPayload, UpdateAnimalPayload } from "../../shared/types";
+import type { Animal, CreateAnimalPayload, UpdateAnimalPayload } from "../../shared/types";
 import { applyStatusChange } from "../services/dogHistory";
 
 export function registerPublicDogRoutes(app: Hono<AppType>): void {
   /** @endpoint GET /api/dogs */
   app.get("/api/dogs", async (c) => {
-    const dogs = await getAllDogs(c.env.KV);
+    const dogs = await getAllAnimals(c.env.KV);
     return c.json(dogs);
   });
 
   /** @endpoint GET /api/dogs/:id */
   app.get("/api/dogs/:id", async (c) => {
-    const dog = await getDogById(c.env.KV, c.req.param("id"));
+    const dog = await getAnimalById(c.env.KV, c.req.param("id"));
     if (!dog) return c.json({ error: "Not found" }, 404);
     return c.json(dog);
   });
@@ -24,9 +24,9 @@ export function registerPublicDogRoutes(app: Hono<AppType>): void {
   app.post("/api/dogs/:id/contact", async (c) => {
     const id = c.req.param("id");
     await incrementContact(c.env.KV, id);
-    const dog = await getDogById(c.env.KV, id);
+    const dog = await getAnimalById(c.env.KV, id);
     if (dog && !dog.isContacted) {
-      await saveDog(c.env.KV, { ...dog, isContacted: true, updatedAt: new Date().toISOString() });
+      await saveAnimal(c.env.KV, { ...dog, isContacted: true, updatedAt: new Date().toISOString() });
     }
     return c.json({ ok: true });
   });
@@ -36,12 +36,12 @@ export function registerPrivateDogRoutes(router: Hono<AppType>): void {
   /** @endpoint PATCH /api/dogs/:id */
   router.patch("/api/dogs/:id", async (c) => {
     const id = c.req.param("id");
-    const existing = await getDogById(c.env.KV, id);
+    const existing = await getAnimalById(c.env.KV, id);
     if (!existing) return c.json({ error: "Not found" }, 404);
-    const { status } = await c.req.json<{ status: Dog["status"] }>();
+    const { status } = await c.req.json<{ status: Animal["status"] }>();
     const now = new Date().toISOString();
     const updated = applyStatusChange(existing, status, now);
-    await saveDog(c.env.KV, updated);
+    await saveAnimal(c.env.KV, updated);
     return c.json(updated);
   });
 
@@ -66,13 +66,13 @@ export function registerPrivateDogRoutes(router: Hono<AppType>): void {
       .replace(/\p{M}/gu, "")
       .toLowerCase()
       .replace(/[^a-z0-9]/g, "");
-    const existing = await getAllDogs(c.env.KV);
+    const existing = await getAllAnimals(c.env.KV);
     const sameSlugCount = existing.filter((d) =>
       d.id === slug || (d.id.startsWith(slug + "-") && /^\d+$/.test(d.id.slice(slug.length + 1)))
     ).length;
     const id = sameSlugCount === 0 ? slug : `${slug}-${sameSlugCount}`;
     const now = new Date().toISOString();
-    const dog: Dog = {
+    const dog: Animal = {
       animal: body.animal ?? "cane",
       id,
       ...body,
@@ -82,31 +82,31 @@ export function registerPrivateDogRoutes(router: Hono<AppType>): void {
       createdAt: now,
       updatedAt: now,
     };
-    await saveDog(c.env.KV, dog);
+    await saveAnimal(c.env.KV, dog);
     return c.json(dog, 201);
   });
 
   /** @endpoint GET /api/admin/dogs */
   router.get("/api/admin/dogs", async (c) => {
-    const dogs = await getAllDogs(c.env.KV);
+    const dogs = await getAllAnimals(c.env.KV);
     return c.json(dogs);
   });
 
   /** @endpoint PUT /api/admin/dogs/:id */
   router.put("/api/admin/dogs/:id", async (c) => {
     const id = c.req.param("id");
-    const existing = await getDogById(c.env.KV, id);
+    const existing = await getAnimalById(c.env.KV, id);
     if (!existing) return c.json({ error: "Not found" }, 404);
     const body = await c.req.json<UpdateAnimalPayload>();
     const now = new Date().toISOString();
     const mergedKeys = body.mediaKeys ?? existing.mediaKeys;
-    const incomingStatus: Dog["status"] = body.status ?? existing.status;
+    const incomingStatus: Animal["status"] = body.status ?? existing.status;
     const withHistory =
       incomingStatus !== existing.status
         ? applyStatusChange(existing, incomingStatus, now)
         : existing;
     const { statusHistory: _ignored, ...bodyWithoutHistory } = body;
-    const updated: Dog = {
+    const updated: Animal = {
       ...withHistory,
       ...bodyWithoutHistory,
       id,
@@ -114,17 +114,17 @@ export function registerPrivateDogRoutes(router: Hono<AppType>): void {
       primaryMediaKey: mergedKeys[0] ?? "",
       updatedAt: now,
     };
-    await saveDog(c.env.KV, updated);
+    await saveAnimal(c.env.KV, updated);
     return c.json(updated);
   });
 
   /** @endpoint DELETE /api/admin/dogs/:id */
   router.delete("/api/admin/dogs/:id", async (c) => {
     const id = c.req.param("id");
-    const existing = await getDogById(c.env.KV, id);
+    const existing = await getAnimalById(c.env.KV, id);
     if (!existing) return c.json({ error: "Not found" }, 404);
     await Promise.all(existing.mediaKeys.map((key: string) => c.env.MEDIA.delete(key)));
-    await deleteDog(c.env.KV, id);
+    await deleteAnimal(c.env.KV, id);
     return c.json({ ok: true });
   });
 }

@@ -1,4 +1,4 @@
-import type { Dog } from "./types";
+import type { Animal } from "./types";
 import { fmtDate } from "./format";
 import { SEX_LABELS } from "./constants";
 
@@ -21,7 +21,7 @@ export function buildAnimalHeaders(periodLabel: string): string[] {
 }
 
 export function animalToRow(
-  animal: Dog,
+  animal: Animal,
   viewCount: number,
   contactCount: number
 ): (string | number)[] {
