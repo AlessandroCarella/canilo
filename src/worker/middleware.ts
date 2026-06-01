@@ -1,7 +1,8 @@
 import { type MiddlewareHandler } from "hono";
 import { getSession, deleteSession } from "../lib/server/kv";
+import type { Role } from "../shared/types";
 
-export type Variables = { username: string; role: "admin" | "user" };
+export type Variables = { username: string; role: Role };
 export type AppType = { Bindings: Env; Variables: Variables };
 
 export const requireAuth: MiddlewareHandler<AppType> = async (c, next) => {

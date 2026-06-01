@@ -1,5 +1,10 @@
-import type { Dog, Banner, SiteConfig } from "../../shared/types";
-export type { AnimalType, Sex, Size, AgeCategory, Status, SiteConfig } from "../../shared/types";
+import type { Dog, Banner, SiteConfig, CreateAnimalPayload, UpdateAnimalPayload } from "../../shared/types";
+export type { AnimalType, Sex, Size, AgeCategory, Status, SiteConfig, Role, CreateAnimalPayload, UpdateAnimalPayload } from "../../shared/types";
+
+/** @deprecated Use CreateAnimalPayload from shared/types */
+export type CreateDogPayload = CreateAnimalPayload;
+/** @deprecated Use UpdateAnimalPayload from shared/types */
+export type UpdateDogPayload = UpdateAnimalPayload;
 
 /**
  * Response shape returned by `GET /api/admin/stats`.
@@ -133,12 +138,6 @@ export async function updateBanner(banner: Banner): Promise<Banner> {
   });
 }
 
-/** Payload for creating a new animal via `POST /api/dogs`. */
-export type CreateDogPayload = Omit<
-  Dog,
-  "id" | "primaryMediaKey" | "status" | "isContacted" | "createdAt" | "updatedAt" | "statusHistory"
->;
-
 /**
  * Uploads a single media file to R2 via the worker.
  * @returns The R2 object key assigned to the uploaded file.
@@ -194,15 +193,6 @@ export async function removeDog(id: string): Promise<void> {
 // ---------------------------------------------------------------------------
 // Admin API
 // ---------------------------------------------------------------------------
-
-/**
- * Payload for fully updating an existing animal via `PUT /api/admin/dogs/:id`.
- * All fields must be provided; the worker merges with timestamps automatically.
- */
-export type UpdateDogPayload = Omit<
-  Dog,
-  "id" | "primaryMediaKey" | "createdAt" | "updatedAt" | "statusHistory"
->;
 
 /**
  * Updates an existing dog profile with the provided JSON payload.

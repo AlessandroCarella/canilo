@@ -3,7 +3,7 @@ import type { AppType } from "../middleware";
 import {
   getAllDogs, getDogById, saveDog, deleteDog, incrementContact,
 } from "../../lib/server/kv";
-import type { Dog, AnimalType, Sex, Size, AgeCategory } from "../../shared/types";
+import type { Dog, CreateAnimalPayload, UpdateAnimalPayload } from "../../shared/types";
 import { applyStatusChange } from "../services/dogHistory";
 
 export function registerPublicDogRoutes(app: Hono<AppType>): void {
@@ -60,23 +60,7 @@ export function registerPrivateDogRoutes(router: Hono<AppType>): void {
 
   /** @endpoint POST /api/dogs */
   router.post("/api/dogs", async (c) => {
-    const body = await c.req.json<{
-      animal?: AnimalType;
-      name: string;
-      breed: string;
-      ageYears: number;
-      ageMonths: number;
-      sex: Sex;
-      size: Size;
-      ageCategory: AgeCategory;
-      description: string;
-      isVaccinated: boolean;
-      isSterilized: boolean;
-      isMicrochipped: boolean;
-      personalityTags: string[];
-      arrivalDate: string;
-      mediaKeys: string[];
-    }>();
+    const body = await c.req.json<CreateAnimalPayload>();
     const slug = body.name
       .normalize("NFD")
       .replace(/\p{M}/gu, "")
@@ -113,7 +97,7 @@ export function registerPrivateDogRoutes(router: Hono<AppType>): void {
     const id = c.req.param("id");
     const existing = await getDogById(c.env.KV, id);
     if (!existing) return c.json({ error: "Not found" }, 404);
-    const body = await c.req.json<Partial<Dog>>();
+    const body = await c.req.json<UpdateAnimalPayload>();
     const now = new Date().toISOString();
     const mergedKeys = body.mediaKeys ?? existing.mediaKeys;
     const incomingStatus: Dog["status"] = body.status ?? existing.status;

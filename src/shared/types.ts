@@ -31,7 +31,7 @@ export type Status      = "disponibile" | "riservato" | "adottato";
  * Generate signed or public URLs in the worker layer when needed.
  */
 export interface Dog {
-  /** UUID v4 assigned at creation. */
+  /** Slug derived from the animal's name (e.g. "buddy", "buddy-1"). Unique within the shelter. */
   id: string;
   /** "cane" for dogs, "gatto" for cats. Legacy records without this field are treated as "cane". */
   animal: AnimalType;
@@ -71,3 +71,18 @@ export interface Banner {
   body: string;
   linkUrl: string;
 }
+
+/** User role — "admin" can manage animals and users; "user" has read-only admin access. */
+export type Role = "admin" | "user";
+
+/** Payload for creating a new animal. Server assigns id, primaryMediaKey, status, isContacted, createdAt, updatedAt. */
+export type CreateAnimalPayload = Omit<
+  Dog,
+  "id" | "primaryMediaKey" | "status" | "isContacted" | "createdAt" | "updatedAt" | "statusHistory"
+>;
+
+/** Payload for a full update of an existing animal. Server updates primaryMediaKey, updatedAt, and status history. */
+export type UpdateAnimalPayload = Omit<
+  Dog,
+  "id" | "primaryMediaKey" | "createdAt" | "updatedAt" | "statusHistory"
+>;
