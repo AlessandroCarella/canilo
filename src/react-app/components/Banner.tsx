@@ -15,7 +15,8 @@ export default function Banner() {
     getBanner()
       .then(setBanner)
       .catch(() => {});
-  }, [dismissed]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (dismissed || !banner) return null;
 
