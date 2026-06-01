@@ -96,7 +96,7 @@ Public contact page for the shelter. Tracks a page view on mount via `POST /api/
 
 **Route:** `/privacy`
 
-Static Italian privacy policy text. No API calls. Stub — not yet implemented.
+Static Italian privacy policy text. No API calls.
 
 ---
 
@@ -104,7 +104,7 @@ Static Italian privacy policy text. No API calls. Stub — not yet implemented.
 
 **Route:** `/cookie`
 
-Static Italian cookie policy text. No API calls. Stub — not yet implemented.
+Static Italian cookie policy text. No API calls.
 
 ---
 
@@ -112,7 +112,7 @@ Static Italian cookie policy text. No API calls. Stub — not yet implemented.
 
 **Route:** `/admin` (index)
 
-Admin overview: summary counters and quick links to other admin sections. Stub — not yet implemented.
+Admin overview: summary counters and quick links to other admin sections.
 
 ---
 
@@ -120,7 +120,7 @@ Admin overview: summary counters and quick links to other admin sections. Stub �
 
 **Route:** `/admin/aggiungi`
 
-Form for shelter staff to create a new dog profile including photo/video uploads. Submits via `POST /api/admin/dogs` with `FormData`. Stub — not yet implemented.
+Form for shelter staff to create a new dog profile including photo/video uploads. Submits via `POST /api/admin/dogs` with `FormData`.
 
 ---
 
@@ -128,7 +128,7 @@ Form for shelter staff to create a new dog profile including photo/video uploads
 
 **Route:** `/admin/gestisci`
 
-Table or card list of all dog profiles with inline edit and delete actions. Uses `GET /api/admin/dogs`, `PUT /api/admin/dogs/:id`, and `DELETE /api/admin/dogs/:id`. Stub — not yet implemented.
+Table or card list of all dog profiles with inline edit and delete actions. Uses `GET /api/admin/dogs`, `PUT /api/admin/dogs/:id`, and `DELETE /api/admin/dogs/:id`.
 
 ---
 
@@ -136,7 +136,7 @@ Table or card list of all dog profiles with inline edit and delete actions. Uses
 
 **Route:** `/admin/statistiche`
 
-Date-range picker and charts for page-view and WhatsApp contact analytics. Fetches from `GET /api/admin/stats?from=&to=`. Stub — not yet implemented.
+Date-range picker and charts for page-view and WhatsApp contact analytics. Fetches from `GET /api/admin/stats?from=&to=`.
 
 <!-- auto-generated: do not edit below this line -->
 
