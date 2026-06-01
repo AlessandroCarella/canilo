@@ -6,5 +6,7 @@ import { ConsentContext, type ConsentContextValue } from "../contexts/consentCtx
  * Must be used inside a `<ConsentProvider>`.
  */
 export function useConsentContext(): ConsentContextValue {
-	return useContext(ConsentContext);
+	const ctx = useContext(ConsentContext);
+	if (!ctx) throw new Error("useConsentContext must be used within ConsentProvider");
+	return ctx;
 }

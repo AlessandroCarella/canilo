@@ -6,7 +6,4 @@ export interface ConsentContextValue {
 }
 
 /** Shared React context object used by ConsentProvider and useConsentContext. */
-export const ConsentContext = createContext<ConsentContextValue>({
-	hasConsent: false,
-	grantConsent: () => {},
-});
+export const ConsentContext = createContext<ConsentContextValue | null>(null);
