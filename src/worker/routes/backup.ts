@@ -7,6 +7,17 @@ import type { Animal } from "../../shared/types";
 import { ANIMAL_COLS, buildAnimalHeaders, animalToRow } from "../../shared/excel-report";
 import { dogIdFromPageKey } from "../../shared/pageRoutes";
 
+/** Yields every KV key name under the given prefix, handling pagination automatically. */
+async function* kvScan(kv: KVNamespace, prefix: string): AsyncGenerator<string> {
+  let cursor: string | undefined;
+  while (true) {
+    const result = await kv.list({ prefix, cursor });
+    for (const { name } of result.keys) yield name;
+    if (result.list_complete) break;
+    cursor = result.cursor;
+  }
+}
+
 function toSlug(name: string): string {
   return (name ?? "")
     .toLowerCase()
@@ -49,47 +60,29 @@ export function registerBackupRoute(router: Hono<AppType>): void {
 
     // Collect all-time view counts from KV
     const viewsByDate: Record<string, Record<string, number>> = {};
-    let cursor: string | undefined;
-    while (true) {
-      const result = await c.env.KV.list({ prefix: "stats:views:", cursor });
-      for (const { name } of result.keys) {
-        const raw = await c.env.KV.get(name);
-        if (raw === null) continue;
-        viewsByDate[name.slice("stats:views:".length)] = JSON.parse(raw) as Record<string, number>;
-      }
-      if (result.list_complete) break;
-      cursor = result.cursor;
+    for await (const name of kvScan(c.env.KV, "stats:views:")) {
+      const raw = await c.env.KV.get(name);
+      if (raw === null) continue;
+      viewsByDate[name.slice("stats:views:".length)] = JSON.parse(raw) as Record<string, number>;
     }
 
     // Collect all-time unique-visitor counts from KV
     const uniqueVisitorsByDate: Record<string, number> = {};
-    cursor = undefined;
-    while (true) {
-      const result = await c.env.KV.list({ prefix: "stats:uniq:", cursor });
-      for (const { name } of result.keys) {
-        const raw = await c.env.KV.get(name);
-        if (raw !== null) {
-          uniqueVisitorsByDate[name.slice("stats:uniq:".length)] =
-            Object.keys(JSON.parse(raw) as Record<string, 1>).length;
-        }
+    for await (const name of kvScan(c.env.KV, "stats:uniq:")) {
+      const raw = await c.env.KV.get(name);
+      if (raw !== null) {
+        uniqueVisitorsByDate[name.slice("stats:uniq:".length)] =
+          Object.keys(JSON.parse(raw) as Record<string, 1>).length;
       }
-      if (result.list_complete) break;
-      cursor = result.cursor;
     }
 
     // Collect all-time contact counts from KV
     const contactsMap: Record<string, number> = {};
-    cursor = undefined;
-    while (true) {
-      const result = await c.env.KV.list({ prefix: "stats:contacts:", cursor });
-      for (const { name } of result.keys) {
-        const raw = await c.env.KV.get(name);
-        if (raw !== null) {
-          contactsMap[name.slice("stats:contacts:".length)] = parseInt(raw, 10) || 0;
-        }
+    for await (const name of kvScan(c.env.KV, "stats:contacts:")) {
+      const raw = await c.env.KV.get(name);
+      if (raw !== null) {
+        contactsMap[name.slice("stats:contacts:".length)] = parseInt(raw, 10) || 0;
       }
-      if (result.list_complete) break;
-      cursor = result.cursor;
     }
 
     type ZipEntries = Record<string, Uint8Array>;
