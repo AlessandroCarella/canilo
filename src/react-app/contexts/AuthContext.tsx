@@ -4,9 +4,9 @@ import {
   getStoredToken,
   storeToken,
   clearStoredToken,
-  apiLogin,
-  apiCheckAuth,
-  apiLogout,
+  login as apiLogin,
+  checkAuth as apiCheckAuth,
+  logout as apiLogout,
 } from "../../lib/client/api";
 
 export type AuthState =

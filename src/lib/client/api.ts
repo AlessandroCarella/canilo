@@ -350,7 +350,7 @@ export async function deleteAdminUser(username: string): Promise<void> {
 // ---------------------------------------------------------------------------
 
 /** Logs in and returns the JWT token, username, and role. */
-export async function apiLogin(
+export async function login(
   username: string,
   password: string
 ): Promise<{ token: string; username: string; role: Role }> {
@@ -367,16 +367,20 @@ export async function apiLogin(
 }
 
 /** Verifies a stored token and returns the user info, or null if invalid/expired. */
-export async function apiCheckAuth(token: string): Promise<{ username: string; role: Role } | null> {
+export async function checkAuth(token: string): Promise<{ username: string; role: Role } | null> {
   const res = await fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) return null;
   return res.json() as Promise<{ username: string; role: Role }>;
 }
 
 /** Invalidates the token server-side. Ignores network errors. */
-export async function apiLogout(token: string): Promise<void> {
+export async function logout(token: string): Promise<void> {
   await fetch("/api/auth/logout", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
   }).catch(() => {});
 }
+
+/** @deprecated Use login */ export const apiLogin = login;
+/** @deprecated Use checkAuth */ export const apiCheckAuth = checkAuth;
+/** @deprecated Use logout */ export const apiLogout = logout;
