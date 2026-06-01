@@ -8,8 +8,8 @@ import { Toast } from "../../components/ui";
 import { useDogs } from "./manage/useDogs";
 import { type DeleteConfirm } from "./manage/_shared";
 import { Pill } from "../../components/admin/DogFormComponents";
-import DogsTableDesktop from "./manage/DogsTableDesktop";
-import DogsListMobile from "./manage/DogsListMobile";
+import AnimalsTableDesktop from "./manage/DogsTableDesktop";
+import AnimalsListMobile from "./manage/DogsListMobile";
 
 const STATUS_ORDER: Record<Animal["status"], number> = { riservato: 0, disponibile: 1, adottato: 2 };
 
@@ -113,8 +113,8 @@ export default function AdminManageDogsPage() {
 
         {!loading && filtered.length > 0 && (
           isDesktop
-            ? <DogsTableDesktop {...listProps} />
-            : <DogsListMobile  {...listProps} />
+            ? <AnimalsTableDesktop {...listProps} />
+            : <AnimalsListMobile  {...listProps} />
         )}
       </div>
 

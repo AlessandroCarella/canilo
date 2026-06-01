@@ -16,7 +16,7 @@ interface Props {
   handleDelete: (id: string) => void;
 }
 
-export default function DogsTableDesktop({ filtered, updatingId, deleteConfirm, setDeleteConfirm, setInstagramDog, handleStatusChange, handleDelete }: Props) {
+export default function AnimalsTableDesktop({ filtered, updatingId, deleteConfirm, setDeleteConfirm, setInstagramDog, handleStatusChange, handleDelete }: Props) {
   const navigate = useNavigate();
 
   return (

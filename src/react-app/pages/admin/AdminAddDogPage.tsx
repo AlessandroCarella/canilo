@@ -8,13 +8,13 @@ import {
   MediaUploader,
   Toast,
   DogFormBody,
-  useDogForm,
+  useAnimalForm,
 } from "../../components/admin/DogFormComponents";
 import { useMediaUpload } from "../../components/admin/useMediaUpload";
 
 export default function AdminAddDogPage() {
   const navigate = useNavigate();
-  const form = useDogForm();
+  const form = useAnimalForm();
   const media = useMediaUpload();
 
   const [submitting, setSubmitting] = useState(false);

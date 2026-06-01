@@ -54,14 +54,16 @@ const DEFAULT_FORM_STATE: DogFormState = {
   arrivalDate: new Date().toISOString().slice(0, 10),
 };
 
-// ── useDogForm hook ────────────────────────────────────────────────────────
+// ── useAnimalForm hook ─────────────────────────────────────────────────────
 
-export function useDogForm() {
+export function useAnimalForm() {
   const [state, setState] = useState<DogFormState>(DEFAULT_FORM_STATE);
   const setField: SetField = (key, value) => setState((prev) => ({ ...prev, [key]: value }));
   const resetForm = (patch: Partial<DogFormState>) => setState((prev) => ({ ...prev, ...patch }));
   return { ...state, setField, resetForm };
 }
+
+/** @deprecated Use useAnimalForm */ export const useDogForm = useAnimalForm;
 
 // ── Internal form-layout helpers ───────────────────────────────────────────
 

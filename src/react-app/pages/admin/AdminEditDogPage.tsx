@@ -9,7 +9,7 @@ import {
   MediaUploader,
   Toast,
   DogFormBody,
-  useDogForm,
+  useAnimalForm,
 } from "../../components/admin/DogFormComponents";
 import { useMediaUpload } from "../../components/admin/useMediaUpload";
 import ExistingMediaSection from "../../components/admin/ExistingMediaSection";
@@ -22,7 +22,7 @@ export default function AdminEditDogPage() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
-  const form = useDogForm();
+  const form = useAnimalForm();
 
   const [existingKeys, setExistingKeys] = useState<string[]>([]);
   const newMedia = useMediaUpload();
