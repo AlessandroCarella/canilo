@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { PERSONALITY_TAGS } from "../../../shared/constants";
+import type { AnimalType, Sex, Size, AgeCategory } from "../../../shared/types";
 import { SectionCard, Toast } from "../ui";
 export { SectionCard, Toast };
 
@@ -14,14 +15,14 @@ export interface MediaItem {
 }
 
 export interface DogFormState {
-  animalType: "cane" | "gatto";
+  animalType: AnimalType;
   name: string;
   breed: string;
   ageYears: number;
   ageMonths: number;
-  sex: "M" | "F";
-  size: "piccolo" | "medio" | "grande";
-  ageCategory: "cucciolo" | "adulto" | "anziano";
+  sex: Sex;
+  size: Size;
+  ageCategory: AgeCategory;
   isVaccinated: boolean;
   isSterilized: boolean;
   isMicrochipped: boolean;
@@ -32,63 +33,34 @@ export interface DogFormState {
   arrivalDate: string;
 }
 
-export type DogFormSetters = {
-  setAnimalType: (v: "cane" | "gatto") => void;
-  setName: (v: string) => void;
-  setBreed: (v: string) => void;
-  setAgeYears: (v: number) => void;
-  setAgeMonths: (v: number) => void;
-  setSex: (v: "M" | "F") => void;
-  setSize: (v: "piccolo" | "medio" | "grande") => void;
-  setAgeCategory: (v: "cucciolo" | "adulto" | "anziano") => void;
-  setIsVaccinated: (v: boolean) => void;
-  setIsSterilized: (v: boolean) => void;
-  setIsMicrochipped: (v: boolean) => void;
-  setSelectedTags: React.Dispatch<React.SetStateAction<string[]>>;
-  setCustomTags: React.Dispatch<React.SetStateAction<string[]>>;
-  setCustomTag: (v: string) => void;
-  setDescription: (v: string) => void;
-  setArrivalDate: (v: string) => void;
+export type SetField = <K extends keyof DogFormState>(key: K, value: DogFormState[K]) => void;
+
+const DEFAULT_FORM_STATE: DogFormState = {
+  animalType: "cane",
+  name: "",
+  breed: "",
+  ageYears: 0,
+  ageMonths: 0,
+  sex: "M",
+  size: "medio",
+  ageCategory: "adulto",
+  isVaccinated: false,
+  isSterilized: false,
+  isMicrochipped: false,
+  selectedTags: [],
+  customTags: [],
+  customTag: "",
+  description: "",
+  arrivalDate: new Date().toISOString().slice(0, 10),
 };
 
 // ── useDogForm hook ────────────────────────────────────────────────────────
 
-export function useDogForm(): DogFormState & DogFormSetters {
-  const [animalType, setAnimalType] = useState<"cane" | "gatto">("cane");
-  const [name, setName] = useState("");
-  const [breed, setBreed] = useState("");
-  const [ageYears, setAgeYears] = useState(0);
-  const [ageMonths, setAgeMonths] = useState(0);
-  const [sex, setSex] = useState<"M" | "F">("M");
-  const [size, setSize] = useState<"piccolo" | "medio" | "grande">("medio");
-  const [ageCategory, setAgeCategory] = useState<"cucciolo" | "adulto" | "anziano">("adulto");
-  const [isVaccinated, setIsVaccinated] = useState(false);
-  const [isSterilized, setIsSterilized] = useState(false);
-  const [isMicrochipped, setIsMicrochipped] = useState(false);
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [customTags, setCustomTags] = useState<string[]>([]);
-  const [customTag, setCustomTag] = useState("");
-  const [description, setDescription] = useState("");
-  const [arrivalDate, setArrivalDate] = useState(new Date().toISOString().slice(0, 10));
-
-  return {
-    animalType, setAnimalType,
-    name, setName,
-    breed, setBreed,
-    ageYears, setAgeYears,
-    ageMonths, setAgeMonths,
-    sex, setSex,
-    size, setSize,
-    ageCategory, setAgeCategory,
-    isVaccinated, setIsVaccinated,
-    isSterilized, setIsSterilized,
-    isMicrochipped, setIsMicrochipped,
-    selectedTags, setSelectedTags,
-    customTags, setCustomTags,
-    customTag, setCustomTag,
-    description, setDescription,
-    arrivalDate, setArrivalDate,
-  };
+export function useDogForm() {
+  const [state, setState] = useState<DogFormState>(DEFAULT_FORM_STATE);
+  const setField: SetField = (key, value) => setState((prev) => ({ ...prev, [key]: value }));
+  const resetForm = (patch: Partial<DogFormState>) => setState((prev) => ({ ...prev, ...patch }));
+  return { ...state, setField, resetForm };
 }
 
 // ── Internal form-layout helpers ───────────────────────────────────────────
@@ -147,51 +119,40 @@ function Pill({ active, onClick, children }: { active: boolean; onClick: () => v
 
 /** Renders the shared form sections: tipo, info base, salute, personalità, descrizione, data arrivo. */
 export function DogFormBody({
-  animalType, setAnimalType,
-  name, setName,
-  breed, setBreed,
-  ageYears, setAgeYears,
-  ageMonths, setAgeMonths,
-  sex, setSex,
-  size, setSize,
-  ageCategory, setAgeCategory,
-  isVaccinated, setIsVaccinated,
-  isSterilized, setIsSterilized,
-  isMicrochipped, setIsMicrochipped,
-  selectedTags, setSelectedTags,
-  customTags, setCustomTags,
-  customTag, setCustomTag,
-  description, setDescription,
-  arrivalDate, setArrivalDate,
+  animalType, name, breed, ageYears, ageMonths, sex, size, ageCategory,
+  isVaccinated, isSterilized, isMicrochipped, selectedTags, customTags, customTag,
+  description, arrivalDate,
+  setField,
   errors,
   namePlaceholder = "Es. Fido",
   breedPlaceholder = "Es. Labrador",
-}: DogFormState & DogFormSetters & {
+}: DogFormState & {
+  setField: SetField;
   errors: Record<string, string>;
   namePlaceholder?: string;
   breedPlaceholder?: string;
 }) {
   function handleToggleTag(tag: string) {
-    setSelectedTags((prev) => prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]);
+    setField("selectedTags", selectedTags.includes(tag) ? selectedTags.filter((t: string) => t !== tag) : [...selectedTags, tag]);
   }
 
   function handleAddCustomTag() {
     const trimmed = customTag.trim();
     if (!trimmed || customTags.includes(trimmed) || selectedTags.includes(trimmed)) return;
-    setCustomTags((prev) => [...prev, trimmed]);
-    setCustomTag("");
+    setField("customTags", [...customTags, trimmed]);
+    setField("customTag", "");
   }
 
   function handleRemoveCustomTag(tag: string) {
-    setCustomTags((prev) => prev.filter((t) => t !== tag));
+    setField("customTags", customTags.filter((t: string) => t !== tag));
   }
 
   return (
     <>
       <SectionCard title="Tipo di animale">
         <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-          <Pill active={animalType === "cane"} onClick={() => setAnimalType("cane")}>Cane</Pill>
-          <Pill active={animalType === "gatto"} onClick={() => setAnimalType("gatto")}>Gatto</Pill>
+          <Pill active={animalType === "cane"} onClick={() => setField("animalType", "cane")}>Cane</Pill>
+          <Pill active={animalType === "gatto"} onClick={() => setField("animalType", "gatto")}>Gatto</Pill>
         </div>
       </SectionCard>
 
@@ -201,7 +162,7 @@ export function DogFormBody({
           <input
             type="text"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => setField("name", e.target.value)}
             placeholder={namePlaceholder}
             style={{ ...inputStyle, borderColor: errors.name ? "var(--color-danger)" : "var(--color-border-strong)" }}
           />
@@ -215,7 +176,7 @@ export function DogFormBody({
           <input
             type="text"
             value={breed}
-            onChange={(e) => setBreed(e.target.value)}
+            onChange={(e) => setField("breed", e.target.value)}
             placeholder={breedPlaceholder}
             style={inputStyle}
           />
@@ -229,7 +190,7 @@ export function DogFormBody({
               min={0}
               max={30}
               value={ageYears}
-              onChange={(e) => setAgeYears(Number(e.target.value))}
+              onChange={(e) => setField("ageYears", Number(e.target.value))}
               style={inputStyle}
             />
           </div>
@@ -240,7 +201,7 @@ export function DogFormBody({
               min={0}
               max={11}
               value={ageMonths}
-              onChange={(e) => setAgeMonths(Number(e.target.value))}
+              onChange={(e) => setField("ageMonths", Number(e.target.value))}
               style={inputStyle}
             />
           </div>
@@ -249,35 +210,35 @@ export function DogFormBody({
         <div style={{ marginBottom: "1rem" }}>
           {fieldLabel("Sesso")}
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            <Pill active={sex === "M"} onClick={() => setSex("M")}>♂ Maschio</Pill>
-            <Pill active={sex === "F"} onClick={() => setSex("F")}>♀ Femmina</Pill>
+            <Pill active={sex === "M"} onClick={() => setField("sex", "M")}>♂ Maschio</Pill>
+            <Pill active={sex === "F"} onClick={() => setField("sex", "F")}>♀ Femmina</Pill>
           </div>
         </div>
 
         <div style={{ marginBottom: "1rem" }}>
           {fieldLabel("Taglia")}
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            <Pill active={size === "piccolo"} onClick={() => setSize("piccolo")}>Piccolo</Pill>
-            <Pill active={size === "medio"} onClick={() => setSize("medio")}>Medio</Pill>
-            <Pill active={size === "grande"} onClick={() => setSize("grande")}>Grande</Pill>
+            <Pill active={size === "piccolo"} onClick={() => setField("size", "piccolo")}>Piccolo</Pill>
+            <Pill active={size === "medio"} onClick={() => setField("size", "medio")}>Medio</Pill>
+            <Pill active={size === "grande"} onClick={() => setField("size", "grande")}>Grande</Pill>
           </div>
         </div>
 
         <div>
           {fieldLabel("Fascia d'età")}
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            <Pill active={ageCategory === "cucciolo"} onClick={() => setAgeCategory("cucciolo")}>Cucciolo</Pill>
-            <Pill active={ageCategory === "adulto"} onClick={() => setAgeCategory("adulto")}>Adulto</Pill>
-            <Pill active={ageCategory === "anziano"} onClick={() => setAgeCategory("anziano")}>Anziano</Pill>
+            <Pill active={ageCategory === "cucciolo"} onClick={() => setField("ageCategory", "cucciolo")}>Cucciolo</Pill>
+            <Pill active={ageCategory === "adulto"} onClick={() => setField("ageCategory", "adulto")}>Adulto</Pill>
+            <Pill active={ageCategory === "anziano"} onClick={() => setField("ageCategory", "anziano")}>Anziano</Pill>
           </div>
         </div>
       </SectionCard>
 
       <SectionCard title="Salute">
         <div style={{ display: "flex", flexDirection: "column" as const, gap: "0.85rem" }}>
-          <Toggle value={isVaccinated} onChange={setIsVaccinated} label="Vaccinato" />
-          <Toggle value={isSterilized} onChange={setIsSterilized} label="Sterilizzato" />
-          <Toggle value={isMicrochipped} onChange={setIsMicrochipped} label="Microchippato" />
+          <Toggle value={isVaccinated} onChange={(v) => setField("isVaccinated", v)} label="Vaccinato" />
+          <Toggle value={isSterilized} onChange={(v) => setField("isSterilized", v)} label="Sterilizzato" />
+          <Toggle value={isMicrochipped} onChange={(v) => setField("isMicrochipped", v)} label="Microchippato" />
         </div>
       </SectionCard>
 
@@ -286,7 +247,7 @@ export function DogFormBody({
           selected={selectedTags}
           onToggle={handleToggleTag}
           customTag={customTag}
-          onCustomTagChange={setCustomTag}
+          onCustomTagChange={(v) => setField("customTag", v)}
           onAddCustom={handleAddCustomTag}
           onRemoveCustom={handleRemoveCustomTag}
           customTags={customTags}
@@ -296,7 +257,7 @@ export function DogFormBody({
       <SectionCard title="Descrizione">
         <textarea
           value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          onChange={(e) => setField("description", e.target.value)}
           placeholder="Descrivi il carattere, la storia e le esigenze del cane…"
           rows={5}
           style={{ ...inputStyle, resize: "vertical" as const, fontFamily: "inherit", lineHeight: 1.6 }}
@@ -307,7 +268,7 @@ export function DogFormBody({
         <input
           type="date"
           value={arrivalDate}
-          onChange={(e) => setArrivalDate(e.target.value)}
+          onChange={(e) => setField("arrivalDate", e.target.value)}
           style={{ ...inputStyle, maxWidth: "220px" }}
         />
       </SectionCard>

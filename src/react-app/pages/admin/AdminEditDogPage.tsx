@@ -23,11 +23,6 @@ export default function AdminEditDogPage() {
   const [notFound, setNotFound] = useState(false);
 
   const form = useDogForm();
-  const {
-    setAnimalType, setName, setBreed, setAgeYears, setAgeMonths, setSex,
-    setSize, setAgeCategory, setIsVaccinated, setIsSterilized, setIsMicrochipped,
-    setDescription, setArrivalDate, setSelectedTags, setCustomTags,
-  } = form;
 
   const [existingKeys, setExistingKeys] = useState<string[]>([]);
   const newMedia = useMediaUpload();
@@ -45,31 +40,29 @@ export default function AdminEditDogPage() {
       .then((d) => {
         if (!d) { setNotFound(true); return; }
         setDog(d);
-        setAnimalType(d.animal ?? "cane");
-        setName(d.name);
-        setBreed(d.breed);
-        setAgeYears(d.ageYears);
-        setAgeMonths(d.ageMonths);
-        setSex(d.sex);
-        setSize(d.size);
-        setAgeCategory(d.ageCategory);
-        setIsVaccinated(d.isVaccinated);
-        setIsSterilized(d.isSterilized);
-        setIsMicrochipped(d.isMicrochipped);
-        setDescription(d.description);
-        setArrivalDate(d.arrivalDate);
+        form.resetForm({
+          animalType: d.animal ?? "cane",
+          name: d.name,
+          breed: d.breed,
+          ageYears: d.ageYears,
+          ageMonths: d.ageMonths,
+          sex: d.sex,
+          size: d.size,
+          ageCategory: d.ageCategory,
+          isVaccinated: d.isVaccinated,
+          isSterilized: d.isSterilized,
+          isMicrochipped: d.isMicrochipped,
+          description: d.description,
+          arrivalDate: d.arrivalDate,
+          selectedTags: d.personalityTags.filter((t) => PERSONALITY_TAGS.includes(t)),
+          customTags: d.personalityTags.filter((t) => !PERSONALITY_TAGS.includes(t)),
+        });
         setExistingKeys(d.mediaKeys ?? []);
-        setSelectedTags(d.personalityTags.filter((t) => PERSONALITY_TAGS.includes(t)));
-        setCustomTags(d.personalityTags.filter((t) => !PERSONALITY_TAGS.includes(t)));
       })
       .catch(() => setNotFound(true))
       .finally(() => setLoading(false));
-  }, [
-    id,
-    setAnimalType, setName, setBreed, setAgeYears, setAgeMonths, setSex,
-    setSize, setAgeCategory, setIsVaccinated, setIsSterilized, setIsMicrochipped,
-    setDescription, setArrivalDate, setSelectedTags, setCustomTags,
-  ]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   function handleMoveExisting(key: string, dir: -1 | 1) {
     setExistingKeys((prev) => {
