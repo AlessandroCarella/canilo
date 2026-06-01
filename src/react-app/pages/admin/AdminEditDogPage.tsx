@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import type { Dog } from "../../../shared/types";
-import { getDogById, adminUpdateDog } from "../../../lib/client/api";
+import type { Animal } from "../../../shared/types";
+import { getAnimalById, adminUpdateAnimal } from "../../../lib/client/api";
 import { PERSONALITY_TAGS } from "../../../shared/constants";
 import { InstagramGenerator } from "../../components/InstagramGenerator";
 import {
@@ -18,7 +18,7 @@ export default function AdminEditDogPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const [dog, setDog] = useState<Dog | null>(null);
+  const [dog, setDog] = useState<Animal | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
@@ -36,7 +36,7 @@ export default function AdminEditDogPage() {
 
   useEffect(() => {
     if (!id) return;
-    getDogById(id)
+    getAnimalById(id)
       .then((d) => {
         if (!d) { setNotFound(true); return; }
         setDog(d);
@@ -87,7 +87,7 @@ export default function AdminEditDogPage() {
     setSubmitting(true);
     try {
       const newKeys = newMedia.items.filter((m) => m.status === "done" && m.key).map((m) => m.key!);
-      const updated = await adminUpdateDog(id!, {
+      const updated = await adminUpdateAnimal(id!, {
         animal: form.animalType,
         name: form.name.trim(),
         breed: form.breed.trim(),

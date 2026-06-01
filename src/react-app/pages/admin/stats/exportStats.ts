@@ -1,11 +1,11 @@
 import * as XLSX from "xlsx";
-import type { Dog } from "../../../../shared/types";
+import type { Animal } from "../../../../shared/types";
 import type { StatsResponse } from "../../../../lib/client/api";
 import { fmtDate } from "../../../../shared/format";
 import { ANIMAL_COLS, buildAnimalHeaders, animalToRow } from "../../../../shared/excel-report";
 
 export interface ExportStatsParams {
-  dogs: Dog[];
+  dogs: Animal[];
   stats: StatsResponse | null;
   dogViewTotals: Record<string, number>;
   dailyViews: { date: string; visite: number; visitatori: number }[];

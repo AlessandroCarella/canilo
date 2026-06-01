@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import type { Dog } from "../../../../shared/types";
+import type { Animal } from "../../../../shared/types";
 import { SIZE_LABELS } from "../../../../shared/constants";
 import { formatAge, fmtDate } from "../../../../shared/format";
 import { StatusBadge, AnimalTypeBadge } from "../../../components/ui";
@@ -7,12 +7,12 @@ import type { DeleteConfirm } from "./useDogs";
 import { selectStyle, actionBtn, DogThumbnail, ConfirmDialog } from "./_shared";
 
 interface Props {
-  filtered: Dog[];
+  filtered: Animal[];
   updatingId: string | null;
   deleteConfirm: DeleteConfirm | null;
   setDeleteConfirm: (c: DeleteConfirm | null) => void;
-  setInstagramDog: (dog: Dog | null) => void;
-  handleStatusChange: (id: string, status: Dog["status"]) => Promise<void>;
+  setInstagramDog: (dog: Animal | null) => void;
+  handleStatusChange: (id: string, status: Animal["status"]) => Promise<void>;
   handleDelete: (id: string) => Promise<void>;
 }
 
@@ -42,7 +42,7 @@ export default function DogsListMobile({ filtered, updatingId, deleteConfirm, se
             </div>
           </div>
           <div style={{ borderTop: "1px solid #f3f4f6", padding: "0.75rem 1rem", display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
-            <select value={dog.status} disabled={updatingId === dog.id} onChange={(e) => handleStatusChange(dog.id, e.target.value as Dog["status"])} style={selectStyle}>
+            <select value={dog.status} disabled={updatingId === dog.id} onChange={(e) => handleStatusChange(dog.id, e.target.value as Animal["status"])} style={selectStyle}>
               <option value="disponibile">Disponibile</option>
               <option value="riservato">Riservato</option>
               <option value="adottato">Adottato</option>

@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
-import type { Dog } from "../../../../shared/types";
+import type { Animal } from "../../../../shared/types";
 import { formatAge } from "../../../../shared/format";
 import { PawIcon, HeartIcon } from "../../../components/icons";
 
-function DogCard({ dog }: { dog: Dog }) {
+function DogCard({ dog }: { dog: Animal }) {
   return (
     <Link
       key={dog.id}
@@ -90,7 +90,7 @@ function DogCard({ dog }: { dog: Dog }) {
   );
 }
 
-export default function FeaturedDogs({ featured, hasAnimals }: { featured: Dog[]; hasAnimals: boolean }) {
+export default function FeaturedDogs({ featured, hasAnimals }: { featured: Animal[]; hasAnimals: boolean }) {
   return (
     <section style={{ background: "var(--color-bg-muted)", padding: "5rem 1.5rem" }}>
       <h2

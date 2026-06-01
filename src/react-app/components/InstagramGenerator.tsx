@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import type { CSSProperties } from "react";
-import type { Dog } from "../../shared/types";
+import type { Animal } from "../../shared/types";
 import { buildCaption } from "./instagram/captionBuilder";
 import { useSiteConfig } from "../hooks/useSiteConfig";
 
@@ -51,7 +51,7 @@ const labelStyle: CSSProperties = {
  * a shelter dog. Auto-generates an Italian caption on open; all text is editable.
  * Fetches shelter config from `GET /api/config` for the caption footer.
  */
-export function InstagramGenerator({ dog, onClose }: { dog: Dog; onClose: () => void }) {
+export function InstagramGenerator({ dog, onClose }: { dog: Animal; onClose: () => void }) {
   const config = useSiteConfig();
   const [fullText, setFullText] = useState("");
   const [copiedCaption, setCopiedCaption] = useState(false);

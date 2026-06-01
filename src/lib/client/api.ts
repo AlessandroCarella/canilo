@@ -1,6 +1,8 @@
-import type { Dog, Banner, SiteConfig, CreateAnimalPayload, UpdateAnimalPayload } from "../../shared/types";
-export type { AnimalType, Sex, Size, AgeCategory, Status, SiteConfig, Role, CreateAnimalPayload, UpdateAnimalPayload } from "../../shared/types";
+import type { Animal, Banner, SiteConfig, CreateAnimalPayload, UpdateAnimalPayload } from "../../shared/types";
+export type { AnimalType, Sex, Size, AgeCategory, Status, SiteConfig, Role, Animal, CreateAnimalPayload, UpdateAnimalPayload } from "../../shared/types";
 
+/** @deprecated Use Animal */
+export type Dog = Animal;
 /** @deprecated Use CreateAnimalPayload from shared/types */
 export type CreateDogPayload = CreateAnimalPayload;
 /** @deprecated Use UpdateAnimalPayload from shared/types */
@@ -77,28 +79,34 @@ export async function getSiteConfig(): Promise<SiteConfig> {
 }
 
 /**
- * Returns every dog profile available for adoption.
+ * Returns every animal profile available for adoption.
  *
- * @returns Array of `Dog` objects in insertion order, or `[]` if none exist.
+ * @returns Array of `Animal` objects in insertion order, or `[]` if none exist.
  * @endpoint `GET /api/dogs`
  */
-export async function getAllDogs(): Promise<Dog[]> {
-  return fetchJSON<Dog[]>("/api/dogs");
+export async function getAllAnimals(): Promise<Animal[]> {
+  return fetchJSON<Animal[]>("/api/dogs");
 }
 
+/** @deprecated Use getAllAnimals */
+export const getAllDogs = getAllAnimals;
+
 /**
- * Returns a single dog profile by its UUID.
+ * Returns a single animal profile by its slug id.
  *
- * @param id - The dog's UUID.
- * @returns The matching `Dog`, or `null` if the worker returned 404.
+ * @param id - The animal's slug id.
+ * @returns The matching `Animal`, or `null` if the worker returned 404.
  * @endpoint `GET /api/dogs/:id`
  */
-export async function getDogById(id: string): Promise<Dog | null> {
+export async function getAnimalById(id: string): Promise<Animal | null> {
   const res = await fetch(`/api/dogs/${id}`);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/dogs/${id}`);
-  return res.json() as Promise<Dog>;
+  return res.json() as Promise<Animal>;
 }
+
+/** @deprecated Use getAnimalById */
+export const getDogById = getAnimalById;
 
 /**
  * Records a WhatsApp contact-link click for a dog.
@@ -150,66 +158,78 @@ export async function uploadMedia(file: File): Promise<{ key: string }> {
 }
 
 /**
- * Creates a new dog profile in KV with the given payload.
+ * Creates a new animal profile in KV with the given payload.
  * Media must be uploaded first via `uploadMedia()`; pass their keys in `mediaKeys`.
- * @returns The newly created `Dog` as persisted.
+ * @returns The newly created `Animal` as persisted.
  * @endpoint `POST /api/dogs`
  */
-export async function createDog(payload: CreateDogPayload): Promise<Dog> {
-  return authFetchJSON<Dog>("/api/dogs", {
+export async function createAnimal(payload: CreateAnimalPayload): Promise<Animal> {
+  return authFetchJSON<Animal>("/api/dogs", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
 }
 
+/** @deprecated Use createAnimal */
+export const createDog = createAnimal;
+
 /**
- * Updates the adoption status of a dog.
+ * Updates the adoption status of an animal.
  *
- * @param id - UUID of the dog to update.
+ * @param id - Slug id of the animal.
  * @param status - The new adoption status.
- * @returns The updated `Dog` as persisted.
+ * @returns The updated `Animal` as persisted.
  * @endpoint `PATCH /api/dogs/:id`
  */
-export async function updateDogStatus(id: string, status: Dog["status"]): Promise<Dog> {
-  return authFetchJSON<Dog>(`/api/dogs/${id}`, {
+export async function updateAnimalStatus(id: string, status: Animal["status"]): Promise<Animal> {
+  return authFetchJSON<Animal>(`/api/dogs/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ status }),
   });
 }
 
+/** @deprecated Use updateAnimalStatus */
+export const updateDogStatus = updateAnimalStatus;
+
 /**
- * Deletes a dog profile and all associated R2 media.
+ * Deletes an animal profile and all associated R2 media.
  *
- * @param id - UUID of the dog to delete.
+ * @param id - Slug id of the animal.
  * @endpoint `DELETE /api/admin/dogs/:id`
  */
-export async function removeDog(id: string): Promise<void> {
+export async function removeAnimal(id: string): Promise<void> {
   const res = await authFetch(`/api/admin/dogs/${id}`, { method: "DELETE" });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/admin/dogs/${id}`);
 }
+
+/** @deprecated Use removeAnimal */
+export const removeDog = removeAnimal;
 
 // ---------------------------------------------------------------------------
 // Admin API
 // ---------------------------------------------------------------------------
 
 /**
- * Updates an existing dog profile with the provided JSON payload.
+ * Updates an existing animal profile with the provided JSON payload.
  *
- * @param id - UUID of the dog to update.
- * @param payload - All dog fields. Media must be uploaded first via
+ * @param id - Slug id of the animal.
+ * @param payload - All animal fields. Media must be uploaded first via
  *   `uploadMedia()`; pass their keys in `payload.mediaKeys`.
- * @returns The updated `Dog` as persisted in KV.
+ * @returns The updated `Animal` as persisted in KV.
  * @endpoint `PUT /api/admin/dogs/:id`
  */
-export async function adminUpdateDog(id: string, payload: UpdateDogPayload): Promise<Dog> {
-  return authFetchJSON<Dog>(`/api/admin/dogs/${id}`, {
+export async function adminUpdateAnimal(id: string, payload: UpdateAnimalPayload): Promise<Animal> {
+  return authFetchJSON<Animal>(`/api/admin/dogs/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
 }
+
+/** @deprecated Use adminUpdateAnimal */
+export const adminUpdateDog = adminUpdateAnimal;
 
 /**
  * Returns the current public shelter stats: available and adopted dog counts.

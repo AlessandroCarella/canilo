@@ -1,7 +1,7 @@
 import { useState, useEffect, Fragment } from "react";
 import { Link, useParams } from "react-router-dom";
 import "./AnimalDetailPage.css";
-import type { Dog } from "../../../shared/types";
+import type { Animal } from "../../../shared/types";
 import {
   getDogById,
   getSiteConfig,
@@ -15,7 +15,7 @@ import { formatAge } from "../../../shared/format";
 import { PawIcon, CheckIcon, XIcon, WhatsAppIcon } from "../../components/icons";
 import { StatusBadge, AnimalTypeBadge } from "../../components/ui";
 
-function PhotoGallery({ animal, isWide }: { animal: Dog; isWide: boolean }) {
+function PhotoGallery({ animal, isWide }: { animal: Animal; isWide: boolean }) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   if (animal.mediaKeys.length === 0) {
@@ -141,7 +141,7 @@ function HealthBadge({ ok, label }: { ok: boolean; label: string }) {
   );
 }
 
-function InfoPanel({ animal }: { animal: Dog }) {
+function InfoPanel({ animal }: { animal: Animal }) {
   const arrivalFormatted = new Date(animal.arrivalDate).toLocaleDateString("it-IT", {
     day: "numeric",
     month: "long",
@@ -293,7 +293,7 @@ function WhatsAppCTA({
   onContact,
   sticky,
 }: {
-  animal: Dog;
+  animal: Animal;
   config: SiteConfig | null;
   onContact: () => void;
   sticky: boolean;
@@ -388,7 +388,7 @@ export default function AnimalDetailPage() {
   usePageView(id ? `/adotta/${id}` : "/adotta");
 
   useEffect(() => {
-    Promise.all([getDogById(id!), getSiteConfig()])
+    Promise.all([getAnimalById(id!), getSiteConfig()])
       .then(([d, cfg]) => {
         if (!d) setNotFound(true);
         else setAnimal(d);

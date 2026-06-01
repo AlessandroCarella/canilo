@@ -1,4 +1,4 @@
-import type { Dog } from "../../../shared/types";
+import type { Animal } from "../../../shared/types";
 import type { SiteConfig } from "../../../lib/client/api";
 
 const DOG_HASHTAG_POOL = [
@@ -15,20 +15,20 @@ const CAT_HASHTAG_POOL = [
   "#adozionigatti", "#nonsivendeadotta",
 ];
 
-const DOG_SIZE_HASHTAGS: Record<Dog["size"], string[]> = {
+const DOG_SIZE_HASHTAGS: Record<Animal["size"], string[]> = {
   piccolo: ["#canipiccoliadozione", "#razzepiccole"],
   medio:   ["#canimediadozione", "#tagliaMedia"],
   grande:  ["#canigrandiadozione", "#razzeGrandi"],
 };
 
-const CAT_SIZE_HASHTAGS: Record<Dog["size"], string[]> = {
+const CAT_SIZE_HASHTAGS: Record<Animal["size"], string[]> = {
   piccolo: ["#gattipiccoli", "#razzepiccole"],
   medio:   ["#gattimedi", "#tagliaMedia"],
   grande:  ["#gattigrandi", "#razzeGrandi"],
 };
 
 export function buildCaption(
-  dog: Dog,
+  dog: Animal,
   config: SiteConfig | null,
 ): { caption: string; hashtags: string } {
   const isCat = dog.animal === "gatto";

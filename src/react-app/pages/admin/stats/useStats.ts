@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
-import type { Dog } from "../../../../shared/types";
+import type { Animal } from "../../../../shared/types";
 import type { StatsResponse } from "../../../../lib/client/api";
 import { getAllDogs, adminGetStats } from "../../../../lib/client/api";
 
 export function useStats(
   from: string,
   to: string,
-): { dogs: Dog[]; stats: StatsResponse | null; loading: boolean; error: string | null } {
-  const [dogs, setDogs] = useState<Dog[]>([]);
+): { dogs: Animal[]; stats: StatsResponse | null; loading: boolean; error: string | null } {
+  const [dogs, setDogs] = useState<Animal[]>([]);
   const [stats, setStats] = useState<StatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

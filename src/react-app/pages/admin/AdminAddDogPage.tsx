@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import type { Dog } from "../../../shared/types";
-import { createDog } from "../../../lib/client/api";
+import type { Animal } from "../../../shared/types";
+import { createAnimal } from "../../../lib/client/api";
 import { InstagramGenerator } from "../../components/InstagramGenerator";
 import {
   SectionCard,
@@ -20,7 +20,7 @@ export default function AdminAddDogPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
-  const [createdDog, setCreatedDog] = useState<Dog | null>(null);
+  const [createdDog, setCreatedDog] = useState<Animal | null>(null);
   const [instagramModalOpen, setInstagramModalOpen] = useState(false);
   const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -37,7 +37,7 @@ export default function AdminAddDogPage() {
     setSubmitting(true);
     try {
       const mediaKeys = media.items.filter((m) => m.status === "done" && m.key).map((m) => m.key!);
-      const dog = await createDog({
+      const dog = await createAnimal({
         animal: form.animalType,
         name: form.name.trim(),
         breed: form.breed.trim(),

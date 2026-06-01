@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { Dog } from "../../../shared/types";
+import type { Animal } from "../../../shared/types";
 import { STATUS_LABELS, STATUS_COLORS } from "../../../shared/constants";
 
 export function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
@@ -64,7 +64,7 @@ export function StatusBadge({
   status,
   style: extraStyle,
 }: {
-  status: Dog["status"];
+  status: Animal["status"];
   style?: React.CSSProperties;
 }) {
   const { bg, color } = STATUS_COLORS[status];
@@ -91,7 +91,7 @@ export function AnimalTypeBadge({
   animal,
   style: extraStyle,
 }: {
-  animal: Dog["animal"];
+  animal: Animal["animal"];
   style?: React.CSSProperties;
 }) {
   const isGatto = animal === "gatto";

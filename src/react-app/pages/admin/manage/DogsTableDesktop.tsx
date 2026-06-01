@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { useNavigate } from "react-router-dom";
-import type { Dog } from "../../../../shared/types";
+import type { Animal } from "../../../../shared/types";
 import { SIZE_LABELS } from "../../../../shared/constants";
 import { formatAge, fmtDate } from "../../../../shared/format";
 import { StatusBadge, AnimalTypeBadge } from "../../../components/ui";
@@ -8,12 +8,12 @@ import type { DeleteConfirm } from "./useDogs";
 import { selectStyle, actionBtn, DogThumbnail, ConfirmDialog } from "./_shared";
 
 interface Props {
-  filtered: Dog[];
+  filtered: Animal[];
   updatingId: string | null;
   deleteConfirm: DeleteConfirm | null;
   setDeleteConfirm: (c: DeleteConfirm | null) => void;
-  setInstagramDog: (dog: Dog | null) => void;
-  handleStatusChange: (id: string, status: Dog["status"]) => Promise<void>;
+  setInstagramDog: (dog: Animal | null) => void;
+  handleStatusChange: (id: string, status: Animal["status"]) => Promise<void>;
   handleDelete: (id: string) => Promise<void>;
 }
 
@@ -51,7 +51,7 @@ export default function DogsTableDesktop({ filtered, updatingId, deleteConfirm, 
                 <td style={{ padding: "0.75rem 1rem", color: "var(--color-text-muted)", fontSize: "0.8rem", whiteSpace: "nowrap" }}>{fmtDate(dog.arrivalDate)}</td>
                 <td style={{ padding: "0.75rem 1rem" }}>
                   <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center" }}>
-                    <select value={dog.status} disabled={updatingId === dog.id} onChange={(e) => handleStatusChange(dog.id, e.target.value as Dog["status"])} style={selectStyle}>
+                    <select value={dog.status} disabled={updatingId === dog.id} onChange={(e) => handleStatusChange(dog.id, e.target.value as Animal["status"])} style={selectStyle}>
                       <option value="disponibile">Disponibile</option>
                       <option value="riservato">Riservato</option>
                       <option value="adottato">Adottato</option>

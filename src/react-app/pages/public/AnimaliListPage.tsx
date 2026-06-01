@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import "./AnimaliListPage.css";
-import type { Dog } from "../../../shared/types";
+import type { Animal } from "../../../shared/types";
 import { getAllDogs } from "../../../lib/client/api";
 import { usePageView } from "../../hooks/usePageView";
 import { useIsWide } from "../../hooks/useIsWide";
@@ -10,7 +10,7 @@ import { formatAge } from "../../../shared/format";
 import { PawIcon, HeartIcon } from "../../components/icons";
 import { StatusBadge, AnimalTypeBadge } from "../../components/ui";
 
-const STATUS_ORDER: Record<Dog["status"], number> = { disponibile: 0, riservato: 1, adottato: 2 };
+const STATUS_ORDER: Record<Animal["status"], number> = { disponibile: 0, riservato: 1, adottato: 2 };
 
 function SkeletonCard() {
   return (
@@ -36,7 +36,7 @@ function SkeletonCard() {
   );
 }
 
-function AnimalCard({ animal }: { animal: Dog }) {
+function AnimalCard({ animal }: { animal: Animal }) {
   return (
     <Link
       to={`/adotta/${animal.id}`}
@@ -206,7 +206,7 @@ const animalTypeOptions: Array<["" | "cane" | "gatto", string]> = [
   ["gatto", "Gatti"],
 ];
 
-const sizeOptions: Array<["" | Dog["size"], string]> = [
+const sizeOptions: Array<["" | Animal["size"], string]> = [
   ["", "Tutti"],
   ["piccolo", "Piccolo"],
   ["medio", "Medio"],
@@ -229,8 +229,8 @@ const ageCategoryOptions: Array<["" | Dog["ageCategory"], string]> = [
 interface FilterBarProps {
   animalTypeFilter: "" | "cane" | "gatto";
   setAnimalTypeFilter: (v: "" | "cane" | "gatto") => void;
-  sizeFilter: "" | Dog["size"];
-  setSizeFilter: (v: "" | Dog["size"]) => void;
+  sizeFilter: "" | Animal["size"];
+  setSizeFilter: (v: "" | Animal["size"]) => void;
   sexFilter: "" | Dog["sex"];
   setSexFilter: (v: "" | Dog["sex"]) => void;
   ageCategoryFilter: "" | Dog["ageCategory"];
@@ -419,11 +419,11 @@ function FilterBar(props: FilterBarProps) {
 }
 
 export default function AnimaliListPage() {
-  const [allAnimals, setAllAnimals] = useState<Dog[]>([]);
+  const [allAnimals, setAllAnimals] = useState<Animal[]>([]);
   const [loading, setLoading] = useState(true);
   const isWide = useIsWide();
   const [animalTypeFilter, setAnimalTypeFilter] = useState<"" | "cane" | "gatto">("");
-  const [sizeFilter, setSizeFilter] = useState<"" | Dog["size"]>("");
+  const [sizeFilter, setSizeFilter] = useState<"" | Animal["size"]>("");
   const [sexFilter, setSexFilter] = useState<"" | Dog["sex"]>("");
   const [ageCategoryFilter, setAgeCategoryFilter] = useState<"" | Dog["ageCategory"]>("");
   const [query, setQuery] = useState("");

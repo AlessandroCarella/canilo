@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import "./landing/landing.css";
-import type { Dog } from "../../../shared/types";
-import { getAllDogs, getPublicStats, type PublicStatsResponse } from "../../../lib/client/api";
+import type { Animal } from "../../../shared/types";
+import { getAllAnimals, getPublicStats, type PublicStatsResponse } from "../../../lib/client/api";
 import { useSiteConfig } from "../../hooks/useSiteConfig";
 import { usePageView } from "../../hooks/usePageView";
 import { SHELTER_LINKS, buildWhatsAppUrl } from "../../../shared/shelter";
@@ -14,15 +14,15 @@ import Cta from "./landing/Cta";
 import Map from "./landing/Map";
 
 export default function LandingPage() {
-  const [dogs, setDogs] = useState<Dog[]>([]);
-  const [featured, setFeatured] = useState<Dog[]>([]);
+  const [dogs, setDogs] = useState<Animal[]>([]);
+  const [featured, setFeatured] = useState<Animal[]>([]);
   const [stats, setStats] = useState<PublicStatsResponse | null>(null);
   const config = useSiteConfig();
 
   usePageView("/");
 
   useEffect(() => {
-    getAllDogs()
+    getAllAnimals()
       .then((all) => {
         setDogs(all);
         setFeatured(all.filter((d) => d.status === "disponibile").slice(0, 4));
