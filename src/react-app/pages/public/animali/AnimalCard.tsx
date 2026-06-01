@@ -2,8 +2,9 @@ import { Link } from "react-router-dom";
 import type { Animal } from "../../../../shared/types";
 import { SIZE_LABELS, SEX_LABELS } from "../../../../shared/constants";
 import { formatAge } from "../../../../shared/format";
-import { PawIcon, HeartIcon } from "../../../components/icons";
+import { HeartIcon } from "../../../components/icons";
 import { StatusBadge, AnimalTypeBadge } from "../../../components/ui";
+import { AnimalImage } from "../../../components/AnimalImage";
 
 export function AnimalCard({ animal }: { animal: Animal }) {
   return (
@@ -31,17 +32,11 @@ export function AnimalCard({ animal }: { animal: Animal }) {
         />
       )}
 
-      {animal.primaryMediaKey ? (
-        <img
-          src={`/r2/${animal.primaryMediaKey}`}
-          alt={animal.name}
-          style={{ width: "100%", height: "200px", objectFit: "cover", display: "block", borderRadius: "var(--radius-lg) var(--radius-lg) 0 0" }}
-        />
-      ) : (
-        <div style={{ height: "200px", background: "var(--color-bg-muted)", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--radius-lg) var(--radius-lg) 0 0" }}>
-          <PawIcon size={48} color="var(--color-primary)" />
-        </div>
-      )}
+      <AnimalImage
+        mediaKey={animal.primaryMediaKey}
+        name={animal.name}
+        style={{ borderRadius: "var(--radius-lg) var(--radius-lg) 0 0" }}
+      />
 
       <div style={{ padding: "1.25rem" }}>
         <div style={{ fontFamily: "var(--font-display)", fontWeight: 600, fontSize: "1.1rem", color: "var(--color-text-primary)", marginBottom: "0.25rem" }}>

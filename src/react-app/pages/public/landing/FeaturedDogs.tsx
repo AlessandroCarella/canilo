@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import type { Animal } from "../../../../shared/types";
 import { formatAge } from "../../../../shared/format";
-import { PawIcon, HeartIcon } from "../../../components/icons";
+import { HeartIcon } from "../../../components/icons";
+import { AnimalImage } from "../../../components/AnimalImage";
 
 function DogCard({ dog }: { dog: Animal }) {
   return (
@@ -23,32 +24,11 @@ function DogCard({ dog }: { dog: Animal }) {
         transition: "all var(--duration-base) ease-out",
       }}
     >
-      {dog.primaryMediaKey ? (
-        <img
-          src={`/r2/${dog.primaryMediaKey}`}
-          alt={dog.name}
-          style={{
-            width: "100%",
-            height: "200px",
-            objectFit: "cover",
-            display: "block",
-            borderRadius: "var(--radius-lg) var(--radius-lg) 0 0",
-          }}
-        />
-      ) : (
-        <div
-          style={{
-            height: "200px",
-            background: "var(--color-bg-muted)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: "var(--radius-lg) var(--radius-lg) 0 0",
-          }}
-        >
-          <PawIcon size={48} color="var(--color-primary)" />
-        </div>
-      )}
+      <AnimalImage
+        mediaKey={dog.primaryMediaKey}
+        name={dog.name}
+        style={{ borderRadius: "var(--radius-lg) var(--radius-lg) 0 0" }}
+      />
       <div style={{ padding: "1.25rem" }}>
         <div
           style={{
