@@ -1,4 +1,4 @@
-import type { Animal, Banner, SiteConfig, CreateAnimalPayload, UpdateAnimalPayload } from "../../shared/types";
+import type { Animal, Banner, SiteConfig, CreateAnimalPayload, UpdateAnimalPayload, Role } from "../../shared/types";
 export type { AnimalType, Sex, Size, AgeCategory, Status, SiteConfig, Role, Animal, CreateAnimalPayload, UpdateAnimalPayload } from "../../shared/types";
 
 /** @deprecated Use Animal */
@@ -353,7 +353,7 @@ export async function deleteAdminUser(username: string): Promise<void> {
 export async function apiLogin(
   username: string,
   password: string
-): Promise<{ token: string; username: string; role: "admin" | "user" }> {
+): Promise<{ token: string; username: string; role: Role }> {
   const res = await fetch("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -363,14 +363,14 @@ export async function apiLogin(
     const err = (await res.json()) as { error: string };
     throw new Error(err.error || "Login fallito");
   }
-  return res.json() as Promise<{ token: string; username: string; role: "admin" | "user" }>;
+  return res.json() as Promise<{ token: string; username: string; role: Role }>;
 }
 
 /** Verifies a stored token and returns the user info, or null if invalid/expired. */
-export async function apiCheckAuth(token: string): Promise<{ username: string; role: "admin" | "user" } | null> {
+export async function apiCheckAuth(token: string): Promise<{ username: string; role: Role } | null> {
   const res = await fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) return null;
-  return res.json() as Promise<{ username: string; role: "admin" | "user" }>;
+  return res.json() as Promise<{ username: string; role: Role }>;
 }
 
 /** Invalidates the token server-side. Ignores network errors. */

@@ -81,9 +81,10 @@ export default function AdminManageDogsPage() {
             <Pill key={val} active={animalTypeFilter === val} onClick={() => setAnimalTypeFilter(val)}>{label}</Pill>
           ))}
           <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--color-text-muted)", marginLeft: "0.5rem" }}>Stato:</span>
-          {(["", "disponibile", "riservato", "adottato"] as const).map((s) => (
+          <Pill active={statusFilter === ""} onClick={() => setStatusFilter("")}>Tutti</Pill>
+          {(["disponibile", "riservato", "adottato"] as const).map((s) => (
             <Pill key={s} active={statusFilter === s} onClick={() => setStatusFilter(s)}>
-              {s === "" ? "Tutti" : STATUS_LABELS[s]}
+              {STATUS_LABELS[s]}
             </Pill>
           ))}
           <input
