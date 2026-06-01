@@ -299,7 +299,6 @@ function WhatsAppCTA({
   sticky: boolean;
 }) {
   const animalUrl = `${window.location.origin}/adotta/${animal.id}`;
-  const tipoLabel = animal.animal === "gatto" ? "gatto" : "cane";
   const message = encodeURIComponent(
     `Ciao! Sono interessato/a ad adottare ${animal.name}.\n\n` +
     `Tipo: ${animal.animal === "gatto" ? "Gatto" : "Cane"} · Razza: ${animal.breed} · Età: ${formatAge(animal.ageYears, animal.ageMonths)} · Sesso: ${SEX_LABELS[animal.sex]} · Taglia: ${SIZE_LABELS[animal.size]}\n` +
@@ -349,7 +348,7 @@ function WhatsAppCTA({
             fontFamily: "var(--font-sans)",
           }}
         >
-          Qualcuno ha già mostrato interesse per {tipoLabel === "gatto" ? "questo gatto" : "questo cane"}
+          Qualcuno ha già mostrato interesse per {animal.animal === "gatto" ? "questo gatto" : "questo cane"}
         </p>
       )}
     </div>
