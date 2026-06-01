@@ -65,7 +65,7 @@ export function registerBackupRoute(router: Hono<AppType>): void {
     const uniqueVisitorsByDate: Record<string, number> = {};
     cursor = undefined;
     while (true) {
-      const result: KVNamespaceListResult<unknown, string> = await c.env.KV.list({ prefix: "stats:uniq:", cursor });
+      const result = await c.env.KV.list({ prefix: "stats:uniq:", cursor });
       for (const { name } of result.keys) {
         const raw = await c.env.KV.get(name);
         if (raw !== null) {
@@ -81,7 +81,7 @@ export function registerBackupRoute(router: Hono<AppType>): void {
     const contactsMap: Record<string, number> = {};
     cursor = undefined;
     while (true) {
-      const result: KVNamespaceListResult<unknown, string> = await c.env.KV.list({ prefix: "stats:contacts:", cursor });
+      const result = await c.env.KV.list({ prefix: "stats:contacts:", cursor });
       for (const { name } of result.keys) {
         const raw = await c.env.KV.get(name);
         if (raw !== null) {
