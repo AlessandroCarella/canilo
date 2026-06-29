@@ -73,7 +73,6 @@ export function registerPrivateDogRoutes(router: Hono<AppType>): void {
     const id = sameSlugCount === 0 ? slug : `${slug}-${sameSlugCount}`;
     const now = new Date().toISOString();
     const dog: Animal = {
-      animal: body.animal ?? "cane",
       id,
       ...body,
       primaryMediaKey: body.mediaKeys[0] ?? "",
@@ -105,10 +104,9 @@ export function registerPrivateDogRoutes(router: Hono<AppType>): void {
       incomingStatus !== existing.status
         ? applyStatusChange(existing, incomingStatus, now)
         : existing;
-    const { statusHistory: _ignored, ...bodyWithoutHistory } = body;
     const updated: Animal = {
       ...withHistory,
-      ...bodyWithoutHistory,
+      ...body,
       id,
       animal: body.animal ?? existing.animal,
       primaryMediaKey: mergedKeys[0] ?? "",
