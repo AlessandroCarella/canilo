@@ -15,10 +15,8 @@ export function registerPublicStatsRoutes(app: Hono<AppType>): void {
   app.get("/api/stats", async (c) => {
     const dogs = await getAllDogs(c.env.KV);
     return c.json({
-      caniDisponibili: dogs.filter((d) => d.animal === "cane" && d.status === "disponibile").length,
-      caniAdottati: dogs.filter((d) => d.animal === "cane" && d.status === "adottato").length,
-      gattiDisponibili: dogs.filter((d) => d.animal === "gatto" && d.status === "disponibile").length,
-      gattiAdottati: dogs.filter((d) => d.animal === "gatto" && d.status === "adottato").length,
+      disponibili: dogs.filter((d) => d.status === "disponibile").length,
+      adottati:    dogs.filter((d) => d.status === "adottato").length,
     });
   });
 

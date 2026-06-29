@@ -24,10 +24,8 @@ export interface StatsResponse {
  * Response shape returned by `GET /api/stats`.
  */
 export interface PublicStatsResponse {
-  caniDisponibili: number;
-  caniAdottati: number;
-  gattiDisponibili: number;
-  gattiAdottati: number;
+  disponibili: number;
+  adottati: number;
 }
 
 // ---------------------------------------------------------------------------

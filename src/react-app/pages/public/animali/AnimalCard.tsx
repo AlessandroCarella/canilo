@@ -3,7 +3,7 @@ import type { Animal } from "../../../../shared/types";
 import { SIZE_LABELS, SEX_LABELS } from "../../../../shared/constants";
 import { formatAge } from "../../../../shared/format";
 import { HeartIcon } from "../../../components/icons";
-import { StatusBadge, AnimalTypeBadge } from "../../../components/ui";
+import { StatusBadge } from "../../../components/ui";
 import { AnimalImage } from "../../../components/AnimalImage";
 
 export function AnimalCard({ animal }: { animal: Animal }) {
@@ -46,7 +46,6 @@ export function AnimalCard({ animal }: { animal: Animal }) {
           {animal.breed} · {formatAge(animal.ageYears, animal.ageMonths)}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" as const, marginTop: "0.875rem" }}>
-          <AnimalTypeBadge animal={animal.animal} />
           <span style={{ background: "var(--color-bg-muted)", color: "var(--color-text-secondary)", fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.65rem", borderRadius: "var(--radius-full)", fontFamily: "var(--font-sans)", letterSpacing: "0.01em" }}>
             {SIZE_LABELS[animal.size]}
           </span>

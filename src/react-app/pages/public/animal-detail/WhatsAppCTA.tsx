@@ -15,7 +15,7 @@ export function WhatsAppCTA({
   const animalUrl = `${window.location.origin}/adotta/${animal.id}`;
   const message = encodeURIComponent(
     `Ciao! Sono interessato/a ad adottare ${animal.name}.\n\n` +
-    `Tipo: ${animal.animal === "gatto" ? "Gatto" : "Cane"} · Razza: ${animal.breed} · Età: ${formatAge(animal.ageYears, animal.ageMonths)} · Sesso: ${SEX_LABELS[animal.sex]} · Taglia: ${SIZE_LABELS[animal.size]}\n` +
+    `Razza: ${animal.breed} · Età: ${formatAge(animal.ageYears, animal.ageMonths)} · Sesso: ${SEX_LABELS[animal.sex]} · Taglia: ${SIZE_LABELS[animal.size]}\n` +
     `Profilo: ${animalUrl}`
   );
   const waUrl = `https://wa.me/${config?.whatsappNumber ?? ""}?text=${message}`;
@@ -37,7 +37,7 @@ export function WhatsAppCTA({
       </button>
       {animal.isContacted && (
         <p style={{ fontSize: "0.8rem", color: "var(--color-text-secondary)", textAlign: "center" as const, margin: "0.5rem 0 0", fontFamily: "var(--font-sans)" }}>
-          Qualcuno ha già mostrato interesse per {animal.animal === "gatto" ? "questo gatto" : "questo cane"}
+          Qualcuno ha già mostrato interesse per questo animale
         </p>
       )}
     </div>

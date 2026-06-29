@@ -3,7 +3,7 @@ import type { Animal } from "../../../../shared/types";
 import { SIZE_LABELS, SEX_LABELS, AGE_CATEGORY_LABELS } from "../../../../shared/constants";
 import { formatAge } from "../../../../shared/format";
 import { CheckIcon, XIcon } from "../../../components/icons";
-import { StatusBadge, AnimalTypeBadge } from "../../../components/ui";
+import { StatusBadge } from "../../../components/ui";
 
 function HealthBadge({ ok, label }: { ok: boolean; label: string }) {
   return (
@@ -24,7 +24,6 @@ export function InfoPanel({ animal }: { animal: Animal }) {
       </h1>
       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" as const, marginBottom: "0.875rem" }}>
         <StatusBadge status={animal.status} style={{ fontSize: "0.8rem", padding: "0.3rem 1rem" }} />
-        <AnimalTypeBadge animal={animal.animal} style={{ fontSize: "0.8rem", padding: "0.3rem 1rem" }} />
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "0.5rem 1rem", margin: "1.25rem 0", alignItems: "baseline" }}>
         {([["RAZZA", animal.breed], ["ETÀ", formatAge(animal.ageYears, animal.ageMonths)], ["SESSO", `${SEX_LABELS[animal.sex]} ${animal.sex === "M" ? "♂" : "♀"}`], ["TAGLIA", SIZE_LABELS[animal.size]]] as [string, string][]).map(([label, value]) => (

@@ -52,10 +52,8 @@ export default function AdminBackupPage() {
           Contenuto dell'archivio
         </h2>
         <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#374151", fontSize: "0.9rem", lineHeight: 1.8 }}>
-          <li><code>animals/dogs/dogs.json</code> — profili di tutti i cani</li>
-          <li><code>animals/dogs/{"{nome}"}/</code> — foto di ogni cane</li>
-          <li><code>animals/cats/cats.json</code> — profili di tutti i gatti</li>
-          <li><code>animals/cats/{"{nome}"}/</code> — foto di ogni gatto</li>
+          <li><code>animals/animals.json</code> — profili di tutti gli animali</li>
+          <li><code>animals/{"{nome}"}/</code> — foto di ogni animale</li>
           <li><code>statistiche.xlsx</code> — statistiche complete (dall'inizio ad oggi)</li>
         </ul>
       </div>

@@ -8,33 +8,19 @@ const DOG_HASHTAG_POOL = [
   "#adozionicuccioli", "#nonsivendeadotta",
 ];
 
-const CAT_HASHTAG_POOL = [
-  "#adottaunmicio", "#rescuecat", "#saveatcat", "#gattiitaliani",
-  "#rifugiogatti", "#ioadoroigatti", "#bestfriend", "#gattoadozione",
-  "#catsofinstagram", "#animalidomestici", "#pelosi", "#gattoitaliano",
-  "#adozionigatti", "#nonsivendeadotta",
-];
-
 const DOG_SIZE_HASHTAGS: Record<Animal["size"], string[]> = {
   piccolo: ["#canipiccoliadozione", "#razzepiccole"],
   medio:   ["#canimediadozione", "#tagliaMedia"],
   grande:  ["#canigrandiadozione", "#razzeGrandi"],
 };
 
-const CAT_SIZE_HASHTAGS: Record<Animal["size"], string[]> = {
-  piccolo: ["#gattipiccoli", "#razzepiccole"],
-  medio:   ["#gattimedi", "#tagliaMedia"],
-  grande:  ["#gattigrandi", "#razzeGrandi"],
-};
-
 export function buildCaption(
   dog: Animal,
   config: SiteConfig | null,
 ): { caption: string; hashtags: string } {
-  const isCat = dog.animal === "gatto";
   const shelterName = config?.shelterName ?? "Il nostro rifugio";
   const shelterCity = config?.shelterCity ?? "";
-  const animalWord = isCat ? "gatto" : "cane";
+  const animalWord = "cane";
   const lines: string[] = [];
 
   lines.push(`✨ Ciao, sono ${dog.name}! 🐾`);
@@ -79,7 +65,7 @@ export function buildCaption(
   lines.push("");
   lines.push(`📍 ${shelterName}${shelterCity ? ` — ${shelterCity}` : ""}`);
   lines.push("💬 Scrivici su WhatsApp per info");
-  lines.push(`🔗 Link in bio per conoscere tutti i nostri ${isCat ? "gatti" : "cani"}`);
+  lines.push("🔗 Link in bio per conoscere tutti i nostri cani");
 
   const personalityHashtags = dog.personalityTags
     .slice(0, 5)
@@ -90,13 +76,13 @@ export function buildCaption(
     ? `#${animalWord}maschio`
     : `#${animalWord}femmina`;
 
-  const sizeHashtags = isCat ? CAT_SIZE_HASHTAGS[dog.size] : DOG_SIZE_HASHTAGS[dog.size];
-  const pool = isCat ? CAT_HASHTAG_POOL : DOG_HASHTAG_POOL;
+  const sizeHashtags = DOG_SIZE_HASHTAGS[dog.size];
+  const pool = DOG_HASHTAG_POOL;
 
   const all = [
     "#adottanonshopping",
-    isCat ? "#gattiinrescue" : "#caniinrescue",
-    isCat ? "#adozionigatti" : "#adozionicani",
+    "#caniinrescue",
+    "#adozionicani",
     "#rifugio",
     "#cercafamiglia",
     ...sizeHashtags,

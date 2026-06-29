@@ -41,10 +41,8 @@ function uniqueFolderNames(animals: Animal[]): string[] {
  * Registers the admin backup endpoint.
  *
  * Returns a ZIP containing:
- *   animals/dogs/dogs.json          — all dog profiles
- *   animals/dogs/{name-slug}/       — dog media files
- *   animals/cats/cats.json          — all cat profiles
- *   animals/cats/{name-slug}/       — cat media files
+ *   animals/animals.json            — all animal profiles
+ *   animals/{name-slug}/            — animal media files
  *   statistiche.xlsx                — all-time stats workbook (Animali sheet + Visite giornaliere sheet)
  *
  * @endpoint GET /api/admin/backup
@@ -53,10 +51,7 @@ export function registerBackupRoute(router: Hono<AppType>): void {
   router.get("/api/admin/backup", async (c) => {
     const today = new Date().toISOString().slice(0, 10);
     const allAnimals = await getAllAnimals(c.env.KV);
-    const dogs = allAnimals.filter((a) => a.animal === "cane");
-    const cats = allAnimals.filter((a) => a.animal === "gatto");
-    const dogFolders = uniqueFolderNames(dogs);
-    const catFolders = uniqueFolderNames(cats);
+    const allFolders = uniqueFolderNames(allAnimals);
 
     // Collect all-time view counts from KV
     const viewsByDate: Record<string, Record<string, number>> = {};
@@ -88,23 +83,13 @@ export function registerBackupRoute(router: Hono<AppType>): void {
     type ZipEntries = Record<string, Uint8Array>;
     const zipEntries: ZipEntries = {};
 
-    zipEntries["animals/dogs/dogs.json"] = strToU8(JSON.stringify(dogs, null, 2));
-    for (let i = 0; i < dogs.length; i++) {
-      for (const mediaKey of dogs[i].mediaKeys ?? []) {
+    zipEntries["animals/animals.json"] = strToU8(JSON.stringify(allAnimals, null, 2));
+    for (let i = 0; i < allAnimals.length; i++) {
+      for (const mediaKey of allAnimals[i].mediaKeys ?? []) {
         if (!mediaKey) continue;
         const obj = await c.env.MEDIA.get(mediaKey);
         if (!obj) continue;
-        zipEntries[`animals/dogs/${dogFolders[i]}/${mediaKey}`] = new Uint8Array(await obj.arrayBuffer());
-      }
-    }
-
-    zipEntries["animals/cats/cats.json"] = strToU8(JSON.stringify(cats, null, 2));
-    for (let i = 0; i < cats.length; i++) {
-      for (const mediaKey of cats[i].mediaKeys ?? []) {
-        if (!mediaKey) continue;
-        const obj = await c.env.MEDIA.get(mediaKey);
-        if (!obj) continue;
-        zipEntries[`animals/cats/${catFolders[i]}/${mediaKey}`] = new Uint8Array(await obj.arrayBuffer());
+        zipEntries[`animals/${allFolders[i]}/${mediaKey}`] = new Uint8Array(await obj.arrayBuffer());
       }
     }
 

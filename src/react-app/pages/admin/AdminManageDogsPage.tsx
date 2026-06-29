@@ -29,7 +29,6 @@ function SummaryChip({ label, count, color }: { label: string; count: number; co
 export default function AdminManageDogsPage() {
   const { dogs, loading, updatingId, handleStatusChange, handleDelete } = useDogs();
   const [statusFilter, setStatusFilter] = useState<"" | Animal["status"]>("");
-  const [animalTypeFilter, setAnimalTypeFilter] = useState<"" | "cane" | "gatto">("");
   const [nameSearch, setNameSearch] = useState("");
   const [instagramDog, setInstagramDog] = useState<Animal | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<DeleteConfirm | null>(null);
@@ -38,7 +37,6 @@ export default function AdminManageDogsPage() {
 
   const filtered = dogs
     .filter((d) => statusFilter === "" || d.status === statusFilter)
-    .filter((d) => animalTypeFilter === "" || d.animal === animalTypeFilter)
     .filter((d) => {
       const q = nameSearch.trim().toLowerCase();
       return q === "" || d.name.toLowerCase().includes(q);
@@ -76,11 +74,7 @@ export default function AdminManageDogsPage() {
 
         {/* Filter bar */}
         <div style={{ background: "#fff", borderRadius: "0.75rem", padding: "1rem 1.5rem", boxShadow: "0 1px 4px rgba(0,0,0,0.08)", marginBottom: "1.5rem", display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
-          <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--color-text-muted)" }}>Tipo:</span>
-          {([["", "Tutti"], ["cane", "Cani"], ["gatto", "Gatti"]] as const).map(([val, label]) => (
-            <Pill key={val} active={animalTypeFilter === val} onClick={() => setAnimalTypeFilter(val)}>{label}</Pill>
-          ))}
-          <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--color-text-muted)", marginLeft: "0.5rem" }}>Stato:</span>
+          <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--color-text-muted)" }}>Stato:</span>
           <Pill active={statusFilter === ""} onClick={() => setStatusFilter("")}>Tutti</Pill>
           {(["disponibile", "riservato", "adottato"] as const).map((s) => (
             <Pill key={s} active={statusFilter === s} onClick={() => setStatusFilter(s)}>

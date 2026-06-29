@@ -42,7 +42,7 @@ interface AnimalFormBodyProps extends DogFormState {
 
 /** Renders the shared form sections: tipo, info base, salute, personalità, descrizione, data arrivo. */
 export function AnimalFormBody({
-  animalType, name, breed, ageYears, ageMonths, sex, size, ageCategory,
+  name, breed, ageYears, ageMonths, sex, size, ageCategory,
   isVaccinated, isSterilized, isMicrochipped, selectedTags, customTags, customTag,
   description, arrivalDate,
   setField,
@@ -67,13 +67,6 @@ export function AnimalFormBody({
 
   return (
     <>
-      <SectionCard title="Tipo di animale">
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-          <Pill active={animalType === "cane"} onClick={() => setField("animalType", "cane")}>Cane</Pill>
-          <Pill active={animalType === "gatto"} onClick={() => setField("animalType", "gatto")}>Gatto</Pill>
-        </div>
-      </SectionCard>
-
       <SectionCard title="Informazioni base">
         <div style={{ marginBottom: "1rem" }}>
           {fieldLabel("Nome", true)}

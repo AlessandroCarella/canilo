@@ -4,11 +4,9 @@ const ANNI_ATTIVITA = 10;
 
 export default function StatsStrip({ stats }: { stats: PublicStatsResponse | null }) {
   const items = [
-    { value: stats?.caniDisponibili ?? "…", label: "Cani disponibili" },
-    { value: stats?.caniAdottati ?? "…", label: "Cani adottati" },
-    { value: stats?.gattiDisponibili ?? "…", label: "Gatti disponibili" },
-    { value: stats?.gattiAdottati ?? "…", label: "Gatti adottati" },
-    { value: ANNI_ATTIVITA, label: "Anni di attività" },
+    { value: stats?.disponibili ?? "…", label: "Animali disponibili" },
+    { value: stats?.adottati ?? "…",    label: "Animali adottati" },
+    { value: ANNI_ATTIVITA,             label: "Anni di attività" },
   ];
 
   return (

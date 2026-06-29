@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import type { Animal } from "../../../../shared/types";
 import { SIZE_LABELS } from "../../../../shared/constants";
 import { formatAge, fmtDate } from "../../../../shared/format";
-import { StatusBadge, AnimalTypeBadge } from "../../../components/ui";
+import { StatusBadge } from "../../../components/ui";
 import { selectStyle, actionBtn, DogThumbnail, ConfirmDialog, type DeleteConfirm } from "./_shared";
 
 interface Props {
@@ -33,7 +33,6 @@ export default function AnimalsListMobile({ filtered, updatingId, deleteConfirm,
                 <StatusBadge status={dog.status} />
               </div>
               <div style={{ marginTop: "0.4rem", display: "flex", gap: "0.5rem", fontSize: "0.8rem", color: "var(--color-text-muted)", flexWrap: "wrap", alignItems: "center" }}>
-                <AnimalTypeBadge animal={dog.animal} />
                 <span>{formatAge(dog.ageYears, dog.ageMonths)}</span>
                 <span>{SIZE_LABELS[dog.size]}</span>
                 <span>Aggiunto: {fmtDate(dog.arrivalDate)}</span>

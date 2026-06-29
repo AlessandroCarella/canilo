@@ -47,19 +47,12 @@ export function exportStats(p: ExportStatsParams): void {
   XLSX.utils.book_append_sheet(wb, wsDaily, "Visite giornaliere");
 
   const headers = buildAnimalHeaders("nel periodo");
-  const wsCani = XLSX.utils.aoa_to_sheet([
+  const wsAnimali = XLSX.utils.aoa_to_sheet([
     headers,
-    ...p.dogs.filter((d) => d.animal !== "gatto").map((d) => animalToRow(d, p.dogViewTotals[d.id] ?? 0, p.stats?.contacts[d.id] ?? 0)),
+    ...p.dogs.map((d) => animalToRow(d, p.dogViewTotals[d.id] ?? 0, p.stats?.contacts[d.id] ?? 0)),
   ]);
-  wsCani["!cols"] = ANIMAL_COLS;
-  XLSX.utils.book_append_sheet(wb, wsCani, "Cani");
-
-  const wsGatti = XLSX.utils.aoa_to_sheet([
-    headers,
-    ...p.dogs.filter((d) => d.animal === "gatto").map((d) => animalToRow(d, p.dogViewTotals[d.id] ?? 0, p.stats?.contacts[d.id] ?? 0)),
-  ]);
-  wsGatti["!cols"] = ANIMAL_COLS;
-  XLSX.utils.book_append_sheet(wb, wsGatti, "Gatti");
+  wsAnimali["!cols"] = ANIMAL_COLS;
+  XLSX.utils.book_append_sheet(wb, wsAnimali, "Animali");
 
   XLSX.writeFile(wb, "canilo-statistiche.xlsx");
 }

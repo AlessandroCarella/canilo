@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import type { Animal } from "../../../../shared/types";
 import { SIZE_LABELS } from "../../../../shared/constants";
 import { formatAge, fmtDate } from "../../../../shared/format";
-import { StatusBadge, AnimalTypeBadge } from "../../../components/ui";
+import { StatusBadge } from "../../../components/ui";
 import { selectStyle, actionBtn, DogThumbnail, ConfirmDialog, type DeleteConfirm } from "./_shared";
 
 interface Props {
@@ -24,7 +24,7 @@ export default function AnimalsTableDesktop({ filtered, updatingId, deleteConfir
       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem" }}>
         <thead>
           <tr style={{ background: "var(--color-bg-surface)", borderBottom: "1px solid #e5e7eb" }}>
-            {["", "Nome", "Tipo", "Età", "Taglia", "Stato", "", "Aggiunto", "Azioni"].map((h, i) => (
+            {["", "Nome", "Età", "Taglia", "Stato", "", "Aggiunto", "Azioni"].map((h, i) => (
               <th key={i} style={{ padding: "0.75rem 1rem", textAlign: "left", fontWeight: 600, color: "var(--color-text-muted)", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.04em", whiteSpace: "nowrap" }}>
                 {h}
               </th>
@@ -42,7 +42,6 @@ export default function AnimalsTableDesktop({ filtered, updatingId, deleteConfir
                   <div style={{ fontWeight: 700, color: "var(--color-admin)" }}>{dog.name}</div>
                   <div style={{ color: "var(--color-text-muted)", fontSize: "0.8rem" }}>{dog.breed || "—"}</div>
                 </td>
-                <td style={{ padding: "0.75rem 1rem" }}><AnimalTypeBadge animal={dog.animal} /></td>
                 <td style={{ padding: "0.75rem 1rem", color: "var(--color-text-primary)", whiteSpace: "nowrap" }}>{formatAge(dog.ageYears, dog.ageMonths)}</td>
                 <td style={{ padding: "0.75rem 1rem", color: "var(--color-text-primary)" }}>{SIZE_LABELS[dog.size]}</td>
                 <td style={{ padding: "0.75rem 1rem" }}><StatusBadge status={dog.status} /></td>
@@ -63,7 +62,7 @@ export default function AnimalsTableDesktop({ filtered, updatingId, deleteConfir
               </tr>
               {deleteConfirm?.id === dog.id && (
                 <tr>
-                  <td colSpan={9} style={{ padding: "0 1rem 0.75rem" }}>
+                  <td colSpan={8} style={{ padding: "0 1rem 0.75rem" }}>
                     <ConfirmDialog dogName={dog.name} onConfirm={() => handleDelete(dog.id)} onCancel={() => setDeleteConfirm(null)} />
                   </td>
                 </tr>

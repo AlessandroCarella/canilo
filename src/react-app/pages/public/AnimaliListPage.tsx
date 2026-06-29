@@ -12,7 +12,6 @@ import { FilterBar, type FilterBarProps } from "./animali/FilterBar";
 const STATUS_ORDER: Record<Animal["status"], number> = { disponibile: 0, riservato: 1, adottato: 2 };
 
 interface Filters {
-  animalType: "" | "cane" | "gatto";
   size: "" | Animal["size"];
   sex: "" | Animal["sex"];
   ageCategory: "" | Animal["ageCategory"];
@@ -20,7 +19,7 @@ interface Filters {
   open: boolean;
 }
 
-const DEFAULT_FILTERS: Filters = { animalType: "", size: "", sex: "", ageCategory: "", query: "", open: false };
+const DEFAULT_FILTERS: Filters = { size: "", sex: "", ageCategory: "", query: "", open: false };
 
 export default function AnimaliListPage() {
   const [allAnimals, setAllAnimals] = useState<Animal[]>([]);
@@ -45,7 +44,6 @@ export default function AnimaliListPage() {
     const trimmed = filters.query.trim().toLowerCase();
     return allAnimals
       .filter((a) => a.status !== "adottato")
-      .filter((a) => filters.animalType === "" || a.animal === filters.animalType)
       .filter((a) => filters.size === "" || a.size === filters.size)
       .filter((a) => filters.sex === "" || a.sex === filters.sex)
       .filter((a) => filters.ageCategory === "" || a.ageCategory === filters.ageCategory)
@@ -58,8 +56,6 @@ export default function AnimaliListPage() {
   }, [allAnimals, filters]);
 
   const filterBarProps: FilterBarProps = {
-    animalTypeFilter: filters.animalType,
-    setAnimalTypeFilter: (v) => setFilter("animalType", v),
     sizeFilter: filters.size,
     setSizeFilter: (v) => setFilter("size", v),
     sexFilter: filters.sex,
@@ -85,7 +81,7 @@ export default function AnimaliListPage() {
     <div style={{ textAlign: "center", padding: "4rem 1rem" }}>
       <PawIcon size={56} color="var(--color-text-muted)" />
       <p style={{ fontFamily: "var(--font-display)", fontSize: "1.25rem", fontWeight: 600, color: "var(--color-text-primary)", margin: "1rem 0 0.5rem" }}>
-        Nessun cane o gatto trovato
+        Nessun animale trovato
       </p>
       <p style={{ color: "var(--color-text-secondary)", fontSize: "0.95rem", margin: 0, fontFamily: "var(--font-sans)" }}>
         Prova a modificare i filtri o torna più tardi.
@@ -100,7 +96,7 @@ export default function AnimaliListPage() {
       <div style={{ background: "var(--color-primary)", padding: "3rem 1.5rem 2rem" }}>
         <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
           <h1 style={{ fontFamily: "var(--font-display)", color: "var(--color-text-on-primary)", fontWeight: 700, fontSize: "clamp(1.75rem, 1rem + 2.5vw, 2.5rem)", margin: 0 }}>
-            Cani e gatti in cerca di casa
+            Cani in cerca di casa
           </h1>
           <p style={{ color: "rgba(253, 247, 237, 0.85)", marginTop: "0.5rem", marginBottom: 0, fontFamily: "var(--font-sans)" }}>
             Trova il tuo compagno di vita

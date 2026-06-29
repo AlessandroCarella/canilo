@@ -27,10 +27,6 @@ function pillStyle(active: boolean): React.CSSProperties {
   };
 }
 
-const animalTypeOptions: Array<["" | "cane" | "gatto", string]> = [
-  ["", "Tutti"], ["cane", "Cani"], ["gatto", "Gatti"],
-];
-
 const sizeOptions: Array<["" | Animal["size"], string]> = [
   ["", "Tutti"], ["piccolo", "Piccolo"], ["medio", "Medio"], ["grande", "Grande"],
 ];
@@ -47,8 +43,6 @@ const ageCategoryOptions: Array<["" | Animal["ageCategory"], string]> = [
 ];
 
 export interface FilterBarProps {
-  animalTypeFilter: "" | "cane" | "gatto";
-  setAnimalTypeFilter: (v: "" | "cane" | "gatto") => void;
   sizeFilter: "" | Animal["size"];
   setSizeFilter: (v: "" | Animal["size"]) => void;
   sexFilter: "" | Animal["sex"];
@@ -63,7 +57,6 @@ export interface FilterBarProps {
 }
 
 function FilterGroups({
-  animalTypeFilter, setAnimalTypeFilter,
   sizeFilter, setSizeFilter,
   sexFilter, setSexFilter,
   ageCategoryFilter, setAgeCategoryFilter,
@@ -71,14 +64,6 @@ function FilterGroups({
 }: Omit<FilterBarProps, "isWide" | "filtersOpen" | "onToggleFilters">) {
   return (
     <>
-      <div>
-        <p style={labelStyle}>Animale</p>
-        <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
-          {animalTypeOptions.map(([val, label]) => (
-            <button key={val} style={pillStyle(animalTypeFilter === val)} onClick={() => setAnimalTypeFilter(val)}>{label}</button>
-          ))}
-        </div>
-      </div>
       <div>
         <p style={labelStyle}>Taglia</p>
         <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>

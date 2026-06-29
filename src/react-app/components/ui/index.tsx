@@ -85,31 +85,3 @@ export function StatusBadge({
     </span>
   );
 }
-
-/** Pill badge showing whether an animal is a cane or gatto. */
-export function AnimalTypeBadge({
-  animal,
-  style: extraStyle,
-}: {
-  animal: Animal["animal"];
-  style?: React.CSSProperties;
-}) {
-  const isGatto = animal === "gatto";
-  return (
-    <span
-      style={{
-        background: isGatto ? "#f0f4ff" : "#fff7ed",
-        color: isGatto ? "#3b5bdb" : "#c2410c",
-        fontSize: "0.75rem",
-        fontWeight: 700,
-        padding: "0.2rem 0.65rem",
-        borderRadius: "9999px",
-        fontFamily: "var(--font-sans)",
-        letterSpacing: "0.01em",
-        ...extraStyle,
-      }}
-    >
-      {isGatto ? "Gatto" : "Cane"}
-    </span>
-  );
-}
