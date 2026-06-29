@@ -83,7 +83,7 @@ export default function FeaturedDogs({ featured, hasAnimals }: { featured: Anima
           textAlign: "center",
         }}
       >
-        Cani e gatti in cerca di casa
+        Cani in cerca di casa
       </h2>
 
       {featured.length === 0 && hasAnimals ? (
@@ -126,7 +126,7 @@ export default function FeaturedDogs({ featured, hasAnimals }: { featured: Anima
             transition: "all var(--duration-base) ease-out",
           }}
         >
-          Vedi tutti i cani e gatti
+          Vedi tutti i cani
         </Link>
       </div>
     </section>

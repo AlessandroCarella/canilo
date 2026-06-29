@@ -61,8 +61,6 @@ export default function App() {
                 <Route path="/animali/:id" element={<Navigate to="/adotta" replace />} />
                 <Route path="/cani" element={<Navigate to="/adotta" replace />} />
                 <Route path="/cani/:id" element={<Navigate to="/adotta" replace />} />
-                <Route path="/gatti" element={<Navigate to="/adotta" replace />} />
-                <Route path="/gatti/:id" element={<Navigate to="/adotta" replace />} />
                 <Route path="/contatti" element={<ContactPage />} />
                 <Route path="/privacy" element={<PrivacyPolicyPage />} />
                 <Route path="/cookie" element={<CookiePolicyPage />} />

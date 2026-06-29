@@ -15,7 +15,7 @@ export interface SiteConfig {
   whatsappDefaultMessage: string;
 }
 
-export type AnimalType  = "cane" | "gatto";
+export type AnimalType  = "cane";
 export type Sex         = "M" | "F";
 export type Size        = "piccolo" | "medio" | "grande";
 export type AgeCategory = "cucciolo" | "adulto" | "anziano";
@@ -23,7 +23,6 @@ export type Status      = "disponibile" | "riservato" | "adottato";
 
 /**
  * An animal profile stored in the shelter's KV namespace.
- * Covers both dogs (`animal: "cane"`) and cats (`animal: "gatto"`).
  *
  * `ageYears` and `ageMonths` are kept separate so puppies under one year can
  * be described accurately (e.g. `ageYears: 0, ageMonths: 6`).
@@ -34,7 +33,7 @@ export type Status      = "disponibile" | "riservato" | "adottato";
 export interface Animal {
   /** Slug derived from the animal's name (e.g. "buddy", "buddy-1"). Unique within the shelter. */
   id: string;
-  /** "cane" for dogs, "gatto" for cats. Legacy records without this field are treated as "cane". */
+  /** Always "cane". Legacy records without this field are treated as "cane". */
   animal: AnimalType;
   name: string;
   breed: string;
@@ -88,5 +87,5 @@ export type UpdateAnimalPayload = Omit<
   "id" | "primaryMediaKey" | "createdAt" | "updatedAt" | "statusHistory"
 >;
 
-/** @deprecated Use Animal — the type covers both dogs and cats. */
+/** @deprecated Use Animal. */
 export type Dog = Animal;

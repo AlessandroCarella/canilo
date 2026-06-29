@@ -58,7 +58,7 @@ export default function Hero({ waUrl, mapsUrl }: { waUrl: string; mapsUrl: strin
             fontFamily: "var(--font-sans)",
           }}
         >
-          Il nostro rifugio accoglie cani e gatti in cerca di una casa amorevole.
+          Il nostro rifugio accoglie cani in cerca di una casa amorevole.
           Trova il tuo compagno di vita.
         </p>
 
@@ -83,7 +83,7 @@ export default function Hero({ waUrl, mapsUrl }: { waUrl: string; mapsUrl: strin
             }}
           >
             <HeartIcon size={18} color="var(--color-text-on-primary)" />
-            Scopri i nostri cani e gatti
+            Scopri i nostri cani
           </Link>
 
           <a

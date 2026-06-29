@@ -109,8 +109,8 @@ export default function HowItWorks({ waUrl, mapsUrl }: { waUrl: string; mapsUrl:
       >
         <StepCard
           n="1"
-          title="Scopri i nostri cani e gatti"
-          desc="Esplora i profili dei cani e gatti disponibili e scopri il loro carattere, età e storia."
+          title="Scopri i nostri cani"
+          desc="Esplora i profili dei cani disponibili e scopri il loro carattere, età e storia."
           href="/adotta"
         />
         <StepCard
@@ -123,7 +123,7 @@ export default function HowItWorks({ waUrl, mapsUrl }: { waUrl: string; mapsUrl:
         <StepCard
           n="3"
           title="Vieni a conoscerli"
-          desc="Vieni al rifugio, conosci i cani e gatti e inizia la tua nuova avventura."
+          desc="Vieni al rifugio, conosci i cani e inizia la tua nuova avventura."
           href={mapsUrl}
           external
         />

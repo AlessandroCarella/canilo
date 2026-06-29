@@ -20,7 +20,7 @@ export default function Cta() {
           color: "var(--color-text-on-primary)",
         }}
       >
-        Hai del materiale per cani o gatti che non usi? Scrivici!
+        Hai del materiale per cani che non usi? Scrivici!
       </h2>
       <br />
       <Link
