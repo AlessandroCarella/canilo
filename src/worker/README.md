@@ -39,7 +39,7 @@ Cloudflare Worker backend. A single Hono v4 application (`index.ts`) that handle
 | Method | Path | Description |
 | --- | --- | --- |
 | POST | `/api/dogs` | Create a new dog profile; body matches `Dog` fields minus `id`/`createdAt`/`updatedAt`; returns full `Dog` with status 201 |
-| PATCH | `/api/dogs/:id` | Update dog `status` (`disponibile` / `riservato` / `adottato`); returns updated `Dog` |
+| PATCH | `/api/dogs/:id` | Update dog `status` (`disponibile` / `adottato`); returns updated `Dog` |
 | DELETE | `/api/dogs/:id` | Delete dog profile from KV and all associated R2 media objects |
 | GET | `/api/admin/stats` | Admin stats: daily view counts + per-dog contact counts for a date range; query params `?from=YYYY-MM-DD&to=YYYY-MM-DD` (defaults to last 30 days) |
 | POST | `/api/imagesVideo/upload` | Upload a single file (`multipart/form-data`, field `file`) to R2; returns `{ key: string }` |

@@ -116,17 +116,6 @@ export function registerPrivateDogRoutes(router: Hono<AppType>): void {
     return c.json(updated);
   });
 
-  /** @endpoint DELETE /api/admin/purge-cats — TEMPORARY, remove after running once */
-  router.delete("/api/admin/purge-cats", async (c) => {
-    const all = await getAllAnimals(c.env.KV);
-    const cats = all.filter((a) => (a.animal as string) === "gatto");
-    for (const cat of cats) {
-      await Promise.all(cat.mediaKeys.map((k: string) => c.env.MEDIA.delete(k)));
-      await deleteAnimal(c.env.KV, cat.id);
-    }
-    return c.json({ deleted: cats.length, ids: cats.map((cat) => cat.id) });
-  });
-
   /** @endpoint DELETE /api/admin/dogs/:id */
   router.delete("/api/admin/dogs/:id", async (c) => {
     const id = c.req.param("id");

@@ -7,7 +7,7 @@ export const ANIMAL_COLS = [
   { wch: 18 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 12 },
   { wch: 14 }, { wch: 14 }, { wch: 30 }, { wch: 40 }, { wch: 14 },
   { wch: 18 }, { wch: 22 }, { wch: 20 }, { wch: 26 },
-  { wch: 24 }, { wch: 20 }, { wch: 60 },
+  { wch: 20 }, { wch: 60 },
 ];
 
 export function buildAnimalHeaders(periodLabel: string): string[] {
@@ -16,7 +16,7 @@ export function buildAnimalHeaders(periodLabel: string): string[] {
     "Stato", "Vaccinato", "Sterilizzato", "Microchippato", "Tag personalità", "Descrizione",
     "Data arrivo", "Data creazione", "Ultimo aggiornamento",
     `Visite ${periodLabel}`, `Clic contatta ${periodLabel}`,
-    "Data ultima prenotazione", "Data ultima adozione", "Storico stati completo",
+    "Data ultima adozione", "Storico stati completo",
   ];
 }
 
@@ -26,7 +26,6 @@ export function animalToRow(
   contactCount: number
 ): (string | number)[] {
   const history = animal.statusHistory ?? [];
-  const lastReserved = [...history].reverse().find((e) => e.status === "riservato");
   const lastAdopted = [...history].reverse().find((e) => e.status === "adottato");
   const historyStr = history
     .map((e) => `${e.status} ${fmtDate(e.changedAt.slice(0, 10))} ${e.changedAt.slice(11, 16)}`)
@@ -45,7 +44,6 @@ export function animalToRow(
     fmtDate(animal.updatedAt.slice(0, 10)),
     viewCount,
     contactCount,
-    lastReserved ? fmtDate(lastReserved.changedAt.slice(0, 10)) : "",
     lastAdopted ? fmtDate(lastAdopted.changedAt.slice(0, 10)) : "",
     historyStr,
   ];

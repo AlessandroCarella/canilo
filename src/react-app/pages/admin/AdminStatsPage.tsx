@@ -82,7 +82,6 @@ export default function AdminStatsPage() {
   // ── Derived values ──────────────────────────────────────────────────────────
 
   const disponibili = useMemo(() => dogs.filter((d) => d.status === "disponibile").length, [dogs]);
-  const riservati = useMemo(() => dogs.filter((d) => d.status === "riservato").length, [dogs]);
   const adottati = useMemo(() => dogs.filter((d) => d.status === "adottato").length, [dogs]);
 
   const totalContacts = useMemo(
@@ -274,7 +273,6 @@ export default function AdminStatsPage() {
               }}
             >
               <KpiCard label="Disponibili" value={disponibili} />
-              <KpiCard label="Riservati" value={riservati} />
               <KpiCard label="Adottati" value={adottati} />
               <KpiCard
                 label="Hanno cliccato sul bottone contatta"
@@ -423,7 +421,7 @@ export default function AdminStatsPage() {
             <div style={{ textAlign: "center", marginTop: "0.5rem", marginBottom: "2rem" }}>
               <button
                 onClick={() =>
-                  exportStats({ dogs, stats, dogViewTotals, dailyViews, dateRange, fromInput, toInput, disponibili, riservati, adottati, totalContacts })
+                  exportStats({ dogs, stats, dogViewTotals, dailyViews, dateRange, fromInput, toInput, disponibili, adottati, totalContacts })
                 }
                 style={{
                   padding: "0.75rem 2rem",

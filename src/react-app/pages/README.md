@@ -35,7 +35,7 @@ Lists all non-adopted shelter dogs in a responsive grid. Fetches all dogs on mou
 - Sesso: Tutti / Maschio / Femmina
 - Text search by name or breed
 
-**Grid:** 2 columns on mobile, 3 columns on desktop. Each card shows the primary photo (amber paw-icon placeholder until `GET /r2/:key` is implemented), name, breed, age, size badge, sex icon, "Riservato" badge when applicable, and a subtle "Qualcuno è interessato 💬" line when `isContacted` is true.
+**Grid:** 2 columns on mobile, 3 columns on desktop. Each card shows the primary photo (amber paw-icon placeholder until `GET /r2/:key` is implemented), name, breed, age, size badge, sex icon, status badge, and a subtle "Qualcuno è interessato 💬" line when `isContacted` is true.
 
 **Loading state:** 6 static skeleton cards.
 

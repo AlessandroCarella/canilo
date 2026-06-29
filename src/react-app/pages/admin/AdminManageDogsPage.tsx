@@ -11,7 +11,7 @@ import { Pill } from "../../components/admin/DogFormComponents";
 import AnimalsTableDesktop from "./manage/DogsTableDesktop";
 import AnimalsListMobile from "./manage/DogsListMobile";
 
-const STATUS_ORDER: Record<Animal["status"], number> = { riservato: 0, disponibile: 1, adottato: 2 };
+const STATUS_ORDER: Record<Animal["status"], number> = { disponibile: 0, adottato: 1 };
 
 function SummaryChip({ label, count, color }: { label: string; count: number; color: string }) {
   return (
@@ -44,7 +44,6 @@ export default function AdminManageDogsPage() {
     .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
 
   const disponibili = dogs.filter((d) => d.status === "disponibile").length;
-  const riservati   = dogs.filter((d) => d.status === "riservato").length;
   const adottati    = dogs.filter((d) => d.status === "adottato").length;
 
   const onStatus = (id: string, status: Animal["status"]) =>
@@ -68,7 +67,6 @@ export default function AdminManageDogsPage() {
       <div style={{ maxWidth: "960px", margin: "0 auto", padding: "2rem 1.5rem" }}>
         <div style={{ display: "flex", gap: "1rem", marginBottom: "1.5rem", flexWrap: "wrap" }}>
           <SummaryChip label="disponibili" count={disponibili} color="var(--color-success)" />
-          <SummaryChip label="riservati"   count={riservati}   color="var(--color-accent)" />
           <SummaryChip label="adottati"    count={adottati}    color="var(--color-text-muted)" />
         </div>
 
@@ -76,7 +74,7 @@ export default function AdminManageDogsPage() {
         <div style={{ background: "#fff", borderRadius: "0.75rem", padding: "1rem 1.5rem", boxShadow: "0 1px 4px rgba(0,0,0,0.08)", marginBottom: "1.5rem", display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
           <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--color-text-muted)" }}>Stato:</span>
           <Pill active={statusFilter === ""} onClick={() => setStatusFilter("")}>Tutti</Pill>
-          {(["disponibile", "riservato", "adottato"] as const).map((s) => (
+          {(["disponibile", "adottato"] as const).map((s) => (
             <Pill key={s} active={statusFilter === s} onClick={() => setStatusFilter(s)}>
               {STATUS_LABELS[s]}
             </Pill>

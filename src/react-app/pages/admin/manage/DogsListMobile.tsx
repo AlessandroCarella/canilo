@@ -42,7 +42,6 @@ export default function AnimalsListMobile({ filtered, updatingId, deleteConfirm,
           <div style={{ borderTop: "1px solid #f3f4f6", padding: "0.75rem 1rem", display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
             <select value={dog.status} disabled={updatingId === dog.id} onChange={(e) => handleStatusChange(dog.id, e.target.value as Animal["status"])} style={selectStyle}>
               <option value="disponibile">Disponibile</option>
-              <option value="riservato">Riservato</option>
               <option value="adottato">Adottato</option>
             </select>
             <button onClick={() => navigate(`/admin/modifica/${dog.id}`)} style={{ ...actionBtn, background: "var(--color-info-bg)", color: "var(--color-admin)" }}>✏️ Modifica</button>

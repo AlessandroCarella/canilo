@@ -9,7 +9,7 @@ import { SkeletonCard } from "./animali/SkeletonCard";
 import { AnimalCard } from "./animali/AnimalCard";
 import { FilterBar, type FilterBarProps } from "./animali/FilterBar";
 
-const STATUS_ORDER: Record<Animal["status"], number> = { disponibile: 0, riservato: 1, adottato: 2 };
+const STATUS_ORDER: Record<Animal["status"], number> = { disponibile: 0, adottato: 1 };
 
 interface Filters {
   size: "" | Animal["size"];

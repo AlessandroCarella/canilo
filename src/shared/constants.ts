@@ -23,14 +23,12 @@ export const AGE_CATEGORY_LABELS: Record<Dog["ageCategory"], string> = {
 /** Italian display labels for adoption status values. */
 export const STATUS_LABELS: Record<Dog["status"], string> = {
   disponibile: "Disponibile",
-  riservato: "Riservato",
   adottato: "Adottato",
 };
 
 /** Background and text colors for each adoption status. */
 export const STATUS_COLORS: Record<Dog["status"], { bg: string; color: string }> = {
   disponibile: { bg: "var(--color-success)",  color: "#fff" },
-  riservato:   { bg: "var(--color-accent)",   color: "#fff" },
   adottato:    { bg: "var(--color-text-muted)", color: "#fff" },
 };
 

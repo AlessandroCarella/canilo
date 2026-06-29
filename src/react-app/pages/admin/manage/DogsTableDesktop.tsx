@@ -51,7 +51,6 @@ export default function AnimalsTableDesktop({ filtered, updatingId, deleteConfir
                   <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center" }}>
                     <select value={dog.status} disabled={updatingId === dog.id} onChange={(e) => handleStatusChange(dog.id, e.target.value as Animal["status"])} style={selectStyle}>
                       <option value="disponibile">Disponibile</option>
-                      <option value="riservato">Riservato</option>
                       <option value="adottato">Adottato</option>
                     </select>
                     <button onClick={() => navigate(`/admin/modifica/${dog.id}`)} style={{ ...actionBtn, background: "var(--color-info-bg)", color: "var(--color-admin)" }}>Modifica</button>

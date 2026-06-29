@@ -47,9 +47,9 @@ Form for shelter staff to create a new dog profile. Uses controlled React state 
 
 Dog management table (desktop) / card list (mobile) for shelter staff. Fetches all profiles on mount via `GET /api/dogs` and supports filtering by status and name search.
 
-**Summary strip:** Three `SummaryChip` counters — X disponibili / Y riservati / Z adottati — derived from the fetched list.
+**Summary strip:** Two `SummaryChip` counters — X disponibili / Y adottati — derived from the fetched list.
 
-**Filter bar:** Status pill buttons (Tutti / Disponibile / Riservato / Adottato) + name search input (case-insensitive substring match). Both filters compose.
+**Filter bar:** Status pill buttons (Tutti / Disponibile / Adottato) + name search input (case-insensitive substring match). Both filters compose.
 
 **Desktop table columns:** thumbnail, nome + razza, età, taglia, stato badge, 💬 (if contacted), data aggiunta, azioni.
 
@@ -57,7 +57,7 @@ Dog management table (desktop) / card list (mobile) for shelter staff. Fetches a
 
 **Actions per dog:**
 
-- **Status `<select>`** — Disponibile / Riservato / Adottato → `PATCH /api/dogs/:id { status }`, optimistically updates row badge.
+- **Status `<select>`** — Disponibile / Adottato → `PATCH /api/dogs/:id { status }`, optimistically updates row badge.
 - **Modifica** — navigates to `/admin/modifica/:id` (full pre-populated edit form).
 - **Genera post Instagram** — opens the `InstagramGenerator` modal.
 - **Elimina** — shows `ConfirmDialog` inline below the row/card (no `window.confirm()`). On confirm: optimistically removes dog from list, calls `DELETE /api/dogs/:id`. On error: restores list and shows error toast.
@@ -79,7 +79,7 @@ Dog management table (desktop) / card list (mobile) for shelter staff. Fetches a
 
 Admin statistics dashboard. Fetches `GET /api/dogs` and `GET /api/admin/stats` (last 30 days) in parallel on mount via the `useStats()` hook.
 
-**KPI strip:** 7 cards — Disponibili / Riservati / Adottati / Contatti WhatsApp totali / Visite totali (30 gg) / Cane più visto (name + count) / Cane più richiesto (name + count).
+**KPI strip:** 6 cards — Disponibili / Adottati / Contatti WhatsApp totali / Visite totali (30 gg) / Cane più visto (name + count) / Cane più richiesto (name + count).
 
 **Top 5 contattati:** Horizontal recharts `BarChart` (`layout="vertical"`) of the 5 most-WhatsApp-contacted dogs. Empty state: "Nessun dato disponibile ancora".
 

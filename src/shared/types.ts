@@ -19,7 +19,7 @@ export type AnimalType  = "cane";
 export type Sex         = "M" | "F";
 export type Size        = "piccolo" | "medio" | "grande";
 export type AgeCategory = "cucciolo" | "adulto" | "anziano";
-export type Status      = "disponibile" | "riservato" | "adottato";
+export type Status      = "disponibile" | "adottato";
 
 /**
  * An animal profile stored in the shelter's KV namespace.

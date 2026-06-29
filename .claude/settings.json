@@ -3,7 +3,6 @@
     "allow": [
       "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\alex1\\\\Desktop\\\\canilo\" -Force)",
       "Bash(Select-Object Name, FullName, PSIsContainer)",
-      "Bash(npx wrangler *)",
       "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\alex1\\\\Desktop\\\\canilo\" -Recurse -Directory)",
       "Bash(Select-Object FullName)",
       "Bash(Sort-Object FullName)",

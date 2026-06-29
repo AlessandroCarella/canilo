@@ -13,7 +13,6 @@ export interface ExportStatsParams {
   fromInput: string;
   toInput: string;
   disponibili: number;
-  riservati: number;
   adottati: number;
   totalContacts: number;
 }
@@ -28,7 +27,6 @@ export function exportStats(p: ExportStatsParams): void {
     ["Giorni", p.dateRange.length],
     [],
     ["Animali disponibili", p.disponibili],
-    ["Animali riservati", p.riservati],
     ["Animali adottati", p.adottati],
     [],
     ["Pagine visitate (totale periodo)", totalVisite],
