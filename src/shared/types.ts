@@ -13,6 +13,9 @@ export interface SiteConfig {
   whatsappNumber: string;
   /** URL-encoded default message pre-filled in the WhatsApp chat window. */
   whatsappDefaultMessage: string;
+  /** Google reCAPTCHA v2 public site key, sourced from `[vars].RECAPTCHA_SITE_KEY`.
+   *  Empty string disables the captcha challenge entirely. */
+  recaptchaSiteKey: string;
 }
 
 export type AnimalType  = "cane";

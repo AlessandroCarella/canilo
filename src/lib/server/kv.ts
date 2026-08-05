@@ -16,6 +16,8 @@ export const KV_KEYS = {
   STATS_CONTACTS: (dogId: string) => `stats:contacts:${dogId}`,
   STATS_UNIQ: (date: string) => `stats:uniq:${date}`,
   BANNER: "banner:current",
+  LOGIN_ATTEMPTS: (ip: string) => `auth:login-attempts:${ip}`,
+  PAGE_LOADS: (ip: string) => `ratelimit:pageview:${ip}`,
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -148,6 +150,26 @@ export async function incrementPageView(
   const counts: Record<string, number> = raw ? (JSON.parse(raw) as Record<string, number>) : {};
   counts[page] = (counts[page] ?? 0) + 1;
   await kv.put(key, JSON.stringify(counts));
+}
+
+/** Sentinel `dogId` used for the non-dog-specific "general" contact counter. */
+export const GENERAL_CONTACT_TARGET = "general";
+
+/**
+ * Reports whether `dogId` is a legitimate target for a contact-click counter.
+ *
+ * Accepts the literal {@link GENERAL_CONTACT_TARGET} sentinel (used by the
+ * contact page) or any id that resolves to a real animal. Rejecting everything
+ * else stops an unauthenticated caller from creating unbounded
+ * `stats:contacts:{dogId}` KV keys or poisoning the per-dog counts.
+ *
+ * @param kv - The `KV` namespace binding from the Workers runtime.
+ * @param dogId - The candidate contact target id to validate.
+ * @returns `true` if the id is the general sentinel or an existing animal.
+ */
+export async function isValidContactTarget(kv: KVNamespace, dogId: string): Promise<boolean> {
+  if (dogId === GENERAL_CONTACT_TARGET) return true;
+  return (await getAnimalById(kv, dogId)) !== null;
 }
 
 /**
@@ -332,4 +354,203 @@ export async function saveSession(kv: KVNamespace, token: string, session: Sessi
 
 export async function deleteSession(kv: KVNamespace, token: string): Promise<void> {
   await kv.delete(`auth:session:${token}`);
+}
+
+// ---------------------------------------------------------------------------
+// Rate limiting (per-IP fixed window)
+// ---------------------------------------------------------------------------
+
+interface RateLimitRecord {
+  /** Requests recorded so far in the current window. */
+  count: number;
+  /** Epoch-ms timestamp at which the window ends and the counter resets. */
+  resetAt: number;
+}
+
+export interface RateLimitResult {
+  /** `false` once the bucket has used up all its requests for the window. */
+  allowed: boolean;
+  /** Seconds until the window resets and the bucket may try again. */
+  retryAfterSeconds: number;
+}
+
+/**
+ * Records one request against `bucketKey` and reports whether it is allowed.
+ *
+ * Implements a fixed-window counter: the first request opens a window of
+ * `windowSeconds` seconds during which up to `maxAttempts` requests are
+ * permitted. Once the limit is reached the bucket is blocked until the window
+ * expires — the KV entry carries an `expirationTtl`, so it cleans itself up and
+ * a blocked request never extends the window.
+ *
+ * Counting uses KV, which is eventually consistent; under a fast burst against a
+ * single bucket the effective limit may end up slightly higher than configured.
+ * That is an acceptable trade-off for the mitigations this app relies on.
+ *
+ * @param kv - The `KV` namespace binding from the Workers runtime.
+ * @param bucketKey - The KV key identifying the rate-limit bucket.
+ * @param maxAttempts - Requests permitted per window before blocking.
+ * @param windowSeconds - Length of the fixed window, in seconds.
+ */
+export async function registerRateLimit(
+  kv: KVNamespace,
+  bucketKey: string,
+  maxAttempts: number,
+  windowSeconds: number
+): Promise<RateLimitResult> {
+  const now = Date.now();
+
+  const raw = await kv.get(bucketKey);
+  let record = raw ? (JSON.parse(raw) as RateLimitRecord) : null;
+
+  // No record yet, or the previous window has elapsed → open a fresh window.
+  if (!record || now >= record.resetAt) {
+    record = { count: 0, resetAt: now + windowSeconds * 1000 };
+  }
+
+  const retryAfterSeconds = Math.max(1, Math.ceil((record.resetAt - now) / 1000));
+
+  // Already exhausted: block without re-writing so the window stays fixed.
+  if (record.count >= maxAttempts) {
+    return { allowed: false, retryAfterSeconds };
+  }
+
+  record.count += 1;
+  // KV enforces a 60 s minimum TTL; clamp so a future shorter window stays valid.
+  await kv.put(bucketKey, JSON.stringify(record), {
+    expirationTtl: Math.max(60, retryAfterSeconds),
+  });
+
+  return { allowed: true, retryAfterSeconds };
+}
+
+// ---------------------------------------------------------------------------
+// Login rate limiting
+// ---------------------------------------------------------------------------
+
+/** Maximum number of login attempts permitted per IP within one window. */
+export const LOGIN_RATE_LIMIT_MAX_ATTEMPTS = 10;
+
+/** Length of the rate-limit window, in seconds (15 minutes). */
+export const LOGIN_RATE_LIMIT_WINDOW_S = 15 * 60;
+
+/** @deprecated Use {@link RateLimitResult}. Kept as an alias for callers. */
+export type LoginRateLimitResult = RateLimitResult;
+
+/**
+ * Records one login attempt for `ip` and reports whether it is allowed.
+ *
+ * Thin wrapper over {@link registerRateLimit} keyed on the login bucket: the
+ * first attempt opens a window of {@link LOGIN_RATE_LIMIT_WINDOW_S} seconds
+ * during which up to {@link LOGIN_RATE_LIMIT_MAX_ATTEMPTS} attempts are
+ * permitted, after which the IP is blocked until the window expires.
+ *
+ * @param kv - The `KV` namespace binding from the Workers runtime.
+ * @param ip - Client IP address used as the bucket key.
+ */
+export async function registerLoginAttempt(
+  kv: KVNamespace,
+  ip: string
+): Promise<LoginRateLimitResult> {
+  return registerRateLimit(
+    kv,
+    KV_KEYS.LOGIN_ATTEMPTS(ip),
+    LOGIN_RATE_LIMIT_MAX_ATTEMPTS,
+    LOGIN_RATE_LIMIT_WINDOW_S
+  );
+}
+
+/**
+ * Clears the login-attempt counter for `ip`. Call after a successful login so
+ * legitimate users are never locked out by their own earlier typos.
+ *
+ * @param kv - The `KV` namespace binding from the Workers runtime.
+ * @param ip - Client IP address whose counter should be reset.
+ */
+export async function clearLoginAttempts(kv: KVNamespace, ip: string): Promise<void> {
+  await kv.delete(KV_KEYS.LOGIN_ATTEMPTS(ip));
+}
+
+// ---------------------------------------------------------------------------
+// Page-load rate limiting (captcha trigger)
+// ---------------------------------------------------------------------------
+
+/** Page loads permitted per IP within one window before a captcha is required. */
+export const PAGE_LOAD_RATE_LIMIT_MAX_LOADS = 3;
+
+/** Length of the page-load rate-limit window, in seconds (1 minute). */
+export const PAGE_LOAD_RATE_LIMIT_WINDOW_S = 60;
+
+interface PageLoadRecord {
+  /** Loads recorded so far in the current window. */
+  count: number;
+  /** Epoch-ms timestamp at which the window ends and the counter resets. */
+  resetAt: number;
+}
+
+export interface PageLoadRateLimitResult {
+  /** `false` once the IP has loaded the site more than the permitted number of
+   *  times in the window — the caller should then require a captcha. */
+  allowed: boolean;
+  /** Seconds until the window resets and the IP is no longer rate limited. */
+  retryAfterSeconds: number;
+}
+
+/**
+ * Records one page load for `ip` and reports whether it is still allowed.
+ *
+ * Uses the same fixed-window counter as {@link registerLoginAttempt}: the first
+ * load opens a window of {@link PAGE_LOAD_RATE_LIMIT_WINDOW_S} seconds during
+ * which up to {@link PAGE_LOAD_RATE_LIMIT_MAX_LOADS} loads are permitted. The
+ * load that pushes the count past the limit returns `allowed: false`, signalling
+ * the caller to require a captcha. A blocked load does not re-write the record,
+ * so it never extends the window.
+ *
+ * Counting uses KV, which is eventually consistent; under a fast burst from a
+ * single IP the effective limit may end up slightly higher than configured.
+ * That is an acceptable trade-off for this app.
+ *
+ * @param kv - The `KV` namespace binding from the Workers runtime.
+ * @param ip - Client IP address used as the bucket key.
+ */
+export async function registerPageLoad(
+  kv: KVNamespace,
+  ip: string
+): Promise<PageLoadRateLimitResult> {
+  const key = KV_KEYS.PAGE_LOADS(ip);
+  const now = Date.now();
+
+  const raw = await kv.get(key);
+  let record = raw ? (JSON.parse(raw) as PageLoadRecord) : null;
+
+  // No record yet, or the previous window has elapsed → open a fresh window.
+  if (!record || now >= record.resetAt) {
+    record = { count: 0, resetAt: now + PAGE_LOAD_RATE_LIMIT_WINDOW_S * 1000 };
+  }
+
+  const retryAfterSeconds = Math.max(1, Math.ceil((record.resetAt - now) / 1000));
+
+  // Over the limit: block without re-writing so the window stays fixed.
+  if (record.count >= PAGE_LOAD_RATE_LIMIT_MAX_LOADS) {
+    return { allowed: false, retryAfterSeconds };
+  }
+
+  record.count += 1;
+  // KV enforces a 60 s minimum TTL; clamp so the entry self-cleans on schedule.
+  await kv.put(key, JSON.stringify(record), {
+    expirationTtl: Math.max(60, retryAfterSeconds),
+  });
+
+  return { allowed: true, retryAfterSeconds };
+}
+
+/**
+ * Clears the page-load counter for `ip`. Call after the visitor solves the
+ * captcha so they can keep browsing without being challenged again immediately.
+ *
+ * @param kv - The `KV` namespace binding from the Workers runtime.
+ * @param ip - Client IP address whose counter should be reset.
+ */
+export async function clearPageLoads(kv: KVNamespace, ip: string): Promise<void> {
+  await kv.delete(KV_KEYS.PAGE_LOADS(ip));
 }

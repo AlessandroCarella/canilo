@@ -29,6 +29,7 @@
 		"SHELTER_ADDRESS": "Via dei Fiordalisi 24 Zona industriale",
 		"SHELTER_CITY": "Bari",
 		"WHATSAPP_NUMBER": "393518053605",
-		"WHATSAPP_DEFAULT_MESSAGE": "Ciao! Sono interessato/a ad adottare un cane dal vostro rifugio."
+		"WHATSAPP_DEFAULT_MESSAGE": "Ciao! Sono interessato/a ad adottare un cane dal vostro rifugio.",
+		"RECAPTCHA_SITE_KEY": ""
 	}
 }

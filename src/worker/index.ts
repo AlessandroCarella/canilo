@@ -1,9 +1,10 @@
 import { Hono } from "hono";
 import { getSiteConfig } from "../../config/site.config";
-import { type AppType, requireAuth } from "./middleware";
+import { type AppType, requireAuth, getClientIp } from "./middleware";
 import { bootstrapAuth, verifyPassword } from "./password";
 import {
   getUserByUsername, saveSession, deleteSession,
+  registerLoginAttempt, clearLoginAttempts,
   type SessionRecord,
 } from "../lib/server/kv";
 import { registerPublicDogRoutes, registerPrivateDogRoutes } from "./routes/dogs";
@@ -28,11 +29,26 @@ app.get("/api/config", (c) => c.json(getSiteConfig(c.env)));
 /** @endpoint POST /api/auth/login */
 app.post("/api/auth/login", async (c) => {
   if (!bootstrapped) { await bootstrapAuth(c.env.KV); bootstrapped = true; }
+
+  // Throttle brute-force attempts per IP before touching credentials.
+  const ip = getClientIp(c);
+  const limit = await registerLoginAttempt(c.env.KV, ip);
+  if (!limit.allowed) {
+    const minutes = Math.ceil(limit.retryAfterSeconds / 60);
+    c.header("Retry-After", String(limit.retryAfterSeconds));
+    return c.json(
+      { error: `Troppi tentativi di accesso. Riprova tra ${minutes} ${minutes === 1 ? "minuto" : "minuti"}.` },
+      429
+    );
+  }
+
   const { username, password } = await c.req.json<{ username: string; password: string }>();
   const user = await getUserByUsername(c.env.KV, username);
   if (!user) return c.json({ error: "Credenziali non valide" }, 401);
   const valid = await verifyPassword(password, user.salt, user.passwordHash);
   if (!valid) return c.json({ error: "Credenziali non valide" }, 401);
+  // Successful login: wipe the counter so earlier typos don't count against the user.
+  await clearLoginAttempts(c.env.KV, ip);
   const token = crypto.randomUUID();
   const session: SessionRecord = { username, role: user.role, expiresAt: Date.now() + 86_400_000 };
   await saveSession(c.env.KV, token, session, 86_400);

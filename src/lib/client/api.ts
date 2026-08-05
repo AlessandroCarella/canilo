@@ -261,17 +261,44 @@ function getOrCreateVisitorId(): string {
  * Records a page view for the given page identifier.
  * Call this on mount for every public page.
  *
+ * When the caller's IP has loaded the site too many times in a short window the
+ * worker replies `429 { captchaRequired: true }` instead of recording the view;
+ * this function then resolves with `{ captchaRequired: true }` so the UI can
+ * present a captcha. All other non-OK responses throw.
+ *
  * @param page - Free-form page identifier (e.g. `"/"`, `"dog:abc123"`).
  * @endpoint `POST /api/stats/pageview`
  */
-export async function recordPageView(page: string): Promise<void> {
+export async function recordPageView(page: string): Promise<{ captchaRequired: boolean }> {
   const visitorId = getOrCreateVisitorId();
   const res = await fetch("/api/stats/pageview", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ page, visitorId }),
   });
+  if (res.status === 429) {
+    const data = (await res.json().catch(() => ({}))) as { captchaRequired?: boolean };
+    if (data.captchaRequired) return { captchaRequired: true };
+  }
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} — /api/stats/pageview`);
+  return { captchaRequired: false };
+}
+
+/**
+ * Submits a solved reCAPTCHA v2 token to the worker. On success the caller's
+ * page-load rate-limit counter is cleared and tracking resumes.
+ *
+ * @param token - The `g-recaptcha-response` token from the widget.
+ * @returns `true` if the worker accepted the token.
+ * @endpoint `POST /api/captcha/verify`
+ */
+export async function verifyCaptcha(token: string): Promise<boolean> {
+  const res = await fetch("/api/captcha/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+  return res.ok;
 }
 
 /**

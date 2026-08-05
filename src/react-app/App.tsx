@@ -1,8 +1,10 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ConsentProvider } from "./contexts/ConsentContext";
+import { CaptchaProvider } from "./contexts/CaptchaContext";
 import { AuthProvider } from "./contexts/AuthContext";
 import CookieBanner from "./components/CookieBanner";
+import CaptchaOverlay from "./components/ui/CaptchaOverlay";
 import ScrollToTop from "./components/ScrollToTop";
 import Layout from "./components/layout/Layout";
 import AdminLayout from "./components/layout/AdminLayout";
@@ -46,6 +48,7 @@ function PageLoader() {
 export default function App() {
   return (
     <ConsentProvider>
+      <CaptchaProvider>
       <AuthProvider>
         <BrowserRouter>
           <ScrollToTop />
@@ -55,12 +58,6 @@ export default function App() {
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/adotta" element={<AnimaliListPage />} />
                 <Route path="/adotta/:id" element={<AnimalDetailPage />} />
-                {/* Legacy redirects — these URLs are live and may have inbound links.
-                    TODO(2027-01): check analytics; remove if zero hits since 2026. */}
-                <Route path="/animali" element={<Navigate to="/adotta" replace />} />
-                <Route path="/animali/:id" element={<Navigate to="/adotta" replace />} />
-                <Route path="/cani" element={<Navigate to="/adotta" replace />} />
-                <Route path="/cani/:id" element={<Navigate to="/adotta" replace />} />
                 <Route path="/contatti" element={<ContactPage />} />
                 <Route path="/privacy" element={<PrivacyPolicyPage />} />
                 <Route path="/cookie" element={<CookiePolicyPage />} />
@@ -80,8 +77,10 @@ export default function App() {
             </Routes>
           </Suspense>
           <CookieBanner />
+          <CaptchaOverlay />
         </BrowserRouter>
       </AuthProvider>
+      </CaptchaProvider>
     </ConsentProvider>
   );
 }

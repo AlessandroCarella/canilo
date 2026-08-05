@@ -14,6 +14,8 @@ export interface SiteEnv {
   WHATSAPP_NUMBER?: string;
   /** Pre-filled message sent when a visitor taps the WhatsApp CTA, sourced from `[vars].WHATSAPP_DEFAULT_MESSAGE`. */
   WHATSAPP_DEFAULT_MESSAGE?: string;
+  /** Google reCAPTCHA v2 public site key, sourced from `[vars].RECAPTCHA_SITE_KEY`. */
+  RECAPTCHA_SITE_KEY?: string;
 }
 
 import type { SiteConfig } from "../src/shared/types";
@@ -48,5 +50,6 @@ export function getSiteConfig(env: SiteEnv): SiteConfig {
     whatsappDefaultMessage:
       env.WHATSAPP_DEFAULT_MESSAGE ??
       "Ciao! Sono interessato/a ad adottare un cane dal vostro rifugio.",
+    recaptchaSiteKey: env.RECAPTCHA_SITE_KEY ?? "",
   };
 }

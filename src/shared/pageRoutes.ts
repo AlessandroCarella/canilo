@@ -26,3 +26,21 @@ export function dogIdFromPageKey(page: string): string | null {
   }
   return null;
 }
+
+/**
+ * The app's known static (non-dog-detail) public page paths, mirroring the
+ * public <Route> definitions in src/react-app/App.tsx. Shared by the SPA's
+ * page-view tracking and the worker's pageview validation so both agree on the
+ * allow-list — any page key that is neither a dog detail nor a member of this
+ * set is rejected, bounding the cardinality of analytics keys.
+ */
+export const STATIC_PAGE_PATHS = [
+  "/",
+  "/adotta",
+  "/contatti",
+  "/privacy",
+  "/cookie",
+] as const;
+
+/** Set view of {@link STATIC_PAGE_PATHS} for O(1) membership checks. */
+export const STATIC_PAGE_PATH_SET: ReadonlySet<string> = new Set(STATIC_PAGE_PATHS);
