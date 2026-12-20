@@ -1,8 +1,8 @@
 {
-	"name": "canilo-template-temp",
-	"description": "A template for building a React application with Vite, Hono, and Cloudflare Workers",
+	"name": "canilo",
+	"description": "Adoption website for a dog shelter, built with React, Hono and Cloudflare Workers.",
 	"cloudflare": {
-		"label": "Vite React Template",
+		"label": "canilo",
 		"products": [
 			"Workers"
 		],
